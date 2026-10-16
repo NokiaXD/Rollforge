@@ -223,11 +223,17 @@ export const SKILL_CATEGORY_NAMES: Record<SkillCategory, string> = {
   technique: "Técnicas",
 };
 
-// 8 IP to spend at character creation (Quickstart). x2 skills cost double;
-// the first instance of a basic+repeatable starts at 2 for free.
+// Cyberpunk RED Complete Package (Method 3) skill rules:
+// 86 total skill points to allocate. 13 mandatory skills start at level 2 (cost 26 points total).
+// Native language (cultural origin) grants 4 levels for free (cost 0).
+// Skills max out at level 6 during character creation (can advance up to 10 in gameplay).
+// Skills marked x2 cost double (2 points per level).
 export const SKILL_BASIC_START = 2;
-export const SKILL_POOL = 8;
+export const SKILL_POOL = 86;
+export const SKILL_CREATION_MAX = 6;
+export const SKILL_MANDATORY_MIN = 2;
 export const SKILL_MAX = 10;
+export const CULTURAL_LANGUAGE_FREE_LEVELS = 4;
 
 export type SkillInstance = { name: string; level: number };
 export type SkillValue = number | SkillInstance[];
@@ -263,13 +269,13 @@ export const SKILLS = [
   ["criminology", "Criminología", "education", "int", false, false, false],
   ["cryptography", "Criptografía", "education", "int", false, false, false],
   ["deduction", "Deducción", "education", "int", false, false, false],
-  ["education", "Educación", "education", "int", true, false, false],
+  ["education", "Cultura", "education", "int", true, false, false],
   ["gamble", "Juego", "education", "int", false, false, false],
   ["language", "Idioma", "education", "int", true, false, true],
   ["librarySearch", "Búsqueda en Biblioteca", "education", "int", false, false, false],
   ["localExpert", "Experto Local", "education", "int", true, false, true],
   ["science", "Ciencia", "education", "int", false, false, true],
-  ["tactics", "Táctica", "education", "int", false, false, false],
+  ["tactics", "Tácticas", "education", "int", false, false, false],
   ["wilderness", "Supervivencia", "education", "int", false, false, false],
   // FIGHTING
   ["brawling", "Pelea", "fighting", "des", true, false, false],
@@ -282,9 +288,9 @@ export const SKILLS = [
   // RANGED
   ["archery", "Tiro con Arco", "ranged", "ref", false, false, false],
   ["autofire", "Disparo Automático", "ranged", "ref", false, true, false],
-  ["handgun", "Pistola", "ranged", "ref", false, false, false],
+  ["handgun", "Armas Cortas", "ranged", "ref", false, false, false],
   ["heavyWeapons", "Armas Pesadas", "ranged", "ref", false, true, false],
-  ["shoulderArms", "Armas de Hombro", "ranged", "ref", false, false, false],
+  ["shoulderArms", "Armas Largas", "ranged", "ref", false, false, false],
   // SOCIAL
   ["bribery", "Soborno", "social", "fri", false, false, false],
   ["conversation", "Conversación", "social", "emp", true, false, false],
@@ -315,21 +321,18 @@ export const SKILLS = [
 
 export type SkillDef = (typeof SKILLS)[number];
 
-// ponytail: only the two basic+repeatable skills get a seeded instance; the
-// other two are empty so the user picks what they want. Hardcoded map beats
-// adding an 8th field to the tuple just for two defaults.
-const REPEATABLE_DEFAULT_NAME: Record<string, string> = {
-  language: "Streetslang",
-  localExpert: "Tu hogar",
-};
-
 export function initialSkills(): Skills {
   const out: Record<string, SkillValue> = {};
   for (const [key, , , , basic, , repeatable] of SKILLS) {
     if (!repeatable) {
       out[key] = basic ? SKILL_BASIC_START : 0;
-    } else if (basic) {
-      out[key] = [{ name: REPEATABLE_DEFAULT_NAME[key] ?? "", level: SKILL_BASIC_START }];
+    } else if (key === "language") {
+      out[key] = [
+        { name: "Origen cultural", level: CULTURAL_LANGUAGE_FREE_LEVELS },
+        { name: "Jerga callejera", level: SKILL_BASIC_START },
+      ];
+    } else if (key === "localExpert") {
+      out[key] = [{ name: "Tu hogar", level: SKILL_BASIC_START }];
     } else {
       out[key] = [];
     }
@@ -352,19 +355,29 @@ export function derivedSkills(skills: Skills | undefined): DerivedSkills {
       });
       clean[key] = instances;
       instances.forEach((inst, i) => {
-        // Only the first instance of a basic+repeatable inherits the free
-        // baseline. Every other instance (and non-basic) starts at 0.
-        const baseline = i === 0 && basic ? SKILL_BASIC_START : 0;
-        spent += Math.max(0, inst.level - baseline) * mult;
+        // Native language (first language instance) has 4 levels free.
+        // Levels above 4 cost normal point cost. All other language instances
+        // and repeatable skills cost level * mult.
+        if (key === "language" && i === 0) {
+          spent += Math.max(0, inst.level - CULTURAL_LANGUAGE_FREE_LEVELS) * mult;
+        } else {
+          spent += inst.level * mult;
+        }
       });
     } else {
-      const v = typeof candidate === "number" ? candidate : Number(candidate);
-      const level = Number.isFinite(v)
-        ? Math.min(SKILL_MAX, Math.max(0, Math.round(v)))
-        : (basic ? SKILL_BASIC_START : 0);
+      // `undefined` means absent from the stored document — treat as 0.
+      // A present non-numeric value (garbage from an old save) falls back to
+      // SKILL_BASIC_START for mandatory skills, 0 for optional ones.
+      // The UI also renders mandatory skills as 2 via its own display logic.
+      let level: number;
+      if (candidate === undefined) {
+        level = 0;
+      } else {
+        const v = typeof candidate === "number" ? candidate : Number(candidate);
+        level = Number.isFinite(v) ? Math.min(SKILL_MAX, Math.max(0, Math.round(v))) : (basic ? SKILL_BASIC_START : 0);
+      }
       clean[key] = level;
-      const baseline = basic ? SKILL_BASIC_START : 0;
-      spent += Math.max(0, level - baseline) * mult;
+      spent += level * mult;
     }
   }
   return { skills: clean, spent, left: SKILL_POOL - spent };

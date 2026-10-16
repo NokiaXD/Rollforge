@@ -571,7 +571,7 @@ export function CharacterSheet({ documentId }: { documentId: string }) {
       {/* Tab 2: Skills */}
       {activeTab === "skills" && (
         <div class="cpr-space-y-3">
-          {draft && <BudgetBar left={skillsDerived.left} total={SKILL_POOL} label="Puntos de habilidad (PI inicial)" />}
+          {draft && <BudgetBar left={skillsDerived.left} total={SKILL_POOL} label="Puntos de habilidad (Método 3)" />}
 
           {/* Filters & Search */}
           <div class="cpr-flex cpr-flex-wrap cpr-gap-2 cpr-items-center">
@@ -624,6 +624,11 @@ export function CharacterSheet({ documentId }: { documentId: string }) {
                             <div class="cpr-flex cpr-items-center cpr-justify-between">
                               <div class="cpr-flex cpr-items-center cpr-gap-15">
                                 <span class="cpr-font-medium cpr-text-white">{name}</span>
+                                {basic && (
+                                  <span class="cpr-tactical-badge cpr-tactical-badge-cyan">
+                                    OBLIGATORIA
+                                  </span>
+                                )}
                                 {x2 && (
                                   <span class="cpr-tactical-badge cpr-tactical-badge-amber">
                                     x2
@@ -736,6 +741,11 @@ export function CharacterSheet({ documentId }: { documentId: string }) {
                         <div key={key} class="cpr-skill-row">
                           <div class="cpr-skill-info">
                             <span class="cpr-skill-name cpr-truncate">{name}</span>
+                            {basic && (
+                              <span class="cpr-tactical-badge cpr-tactical-badge-cyan">
+                                OBLIGATORIA
+                              </span>
+                            )}
                             {x2 && (
                               <span class="cpr-tactical-badge cpr-tactical-badge-amber">
                                 x2

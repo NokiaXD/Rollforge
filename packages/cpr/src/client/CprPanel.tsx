@@ -8,6 +8,7 @@ import { BudgetBar, StatTile } from "./CharacterSheet";
 import { api, h, useEffect, useMemo, useRef, useState } from "./host";
 import {
   CHAR_TYPE,
+  CULTURAL_LANGUAGE_FREE_LEVELS,
   DRAFT_STATUS,
   EMPTY_ENEMY,
   ENEMY_FIELDS,
@@ -16,6 +17,9 @@ import {
   ROLES,
   SKILL_CATEGORIES,
   SKILL_CATEGORY_NAMES,
+  SKILL_CREATION_MAX,
+  SKILL_MANDATORY_MIN,
+  SKILL_MAX,
   SKILL_POOL,
   SKILLS,
   STATS,
@@ -297,15 +301,13 @@ const skillBtnCls = "cpr-btn-icon";
 
 function SkillLevelControl({
   level,
-  baseline,
   busy,
-  poolEmpty,
+  canBumpUp,
   onBump,
 }: {
   level: number;
-  baseline: number;
   busy: boolean;
-  poolEmpty: boolean;
+  canBumpUp: boolean;
   onBump: (delta: number) => void;
 }) {
   return (
@@ -313,7 +315,7 @@ function SkillLevelControl({
       <button
         type="button"
         class={skillBtnCls}
-        disabled={busy || level <= baseline}
+        disabled={busy || level <= 0}
         onClick={() => onBump(-1)}
         title="Reducir nivel"
       >
@@ -323,7 +325,7 @@ function SkillLevelControl({
       <button
         type="button"
         class={skillBtnCls}
-        disabled={busy || poolEmpty || level >= 10}
+        disabled={busy || !canBumpUp || level >= SKILL_MAX}
         onClick={() => onBump(1)}
         title="Aumentar nivel"
       >
@@ -338,19 +340,23 @@ function SingleSkillRow({
   level,
   statValue,
   busy,
-  poolEmpty,
+  pointsLeft,
   onBump,
 }: {
   skill: SkillDef;
   level: number;
   statValue: number;
   busy: boolean;
-  poolEmpty: boolean;
+  pointsLeft: number;
   onBump: (delta: number) => void;
 }) {
   const [, name, , linkedStat, basic, x2] = skill;
-  const baseline = basic ? 2 : 0;
+  const mult = x2 ? 2 : 1;
+  const cost = level * mult;
   const totalBase = skillBase(statValue, level);
+  const canBumpUp = pointsLeft >= mult && level < SKILL_MAX;
+  const isBelowMandatory = basic && level < SKILL_MANDATORY_MIN;
+  const isAboveCreationLimit = level > SKILL_CREATION_MAX;
 
   return (
     <div class="cpr-skill-row">
@@ -358,7 +364,7 @@ function SingleSkillRow({
         <span class="cpr-skill-name cpr-truncate">{name}</span>
         {basic && (
           <span class="cpr-tactical-badge cpr-tactical-badge-cyan">
-            BÁSICA
+            OBLIGATORIA
           </span>
         )}
         {x2 && (
@@ -366,9 +372,23 @@ function SingleSkillRow({
             x2
           </span>
         )}
+        {isBelowMandatory && (
+          <span class="cpr-badge cpr-badge-amber" title="Sugerencia oficial: mínimo nivel 2 (el DJ puede aprobar excepciones)">
+            ⚠ &lt; 2
+          </span>
+        )}
+        {isAboveCreationLimit && (
+          <span class="cpr-badge cpr-badge-amber" title="Límite estándar de creación: nivel 6 (niveles superiores requieren aprobación del DJ)">
+            ⚠ &gt; 6
+          </span>
+        )}
       </div>
 
       <div class="cpr-skill-meta">
+        <span class="cpr-font-mono cpr-text-nano cpr-text-dim">
+          {cost} pts
+        </span>
+
         <div
           class="cpr-skill-base"
           title={`Base de tirada: 1d10 + ${totalBase} (${linkedStat.toUpperCase()} ${statValue} + Nivel ${level})`}
@@ -381,9 +401,8 @@ function SingleSkillRow({
 
         <SkillLevelControl
           level={level}
-          baseline={baseline}
           busy={busy}
-          poolEmpty={poolEmpty}
+          canBumpUp={canBumpUp}
           onBump={onBump}
         />
       </div>
@@ -396,18 +415,18 @@ function RepeatableSkillRow({
   instances,
   statValue,
   busy,
-  poolEmpty,
+  pointsLeft,
   onChange,
 }: {
   skill: SkillDef;
   instances: readonly SkillInstance[];
   statValue: number;
   busy: boolean;
-  poolEmpty: boolean;
+  pointsLeft: number;
   onChange: (next: SkillInstance[]) => void;
 }) {
-  const [, name, , linkedStat, basic, x2] = skill;
-  const firstBaseline = basic ? 2 : 0;
+  const [key, name, , linkedStat, basic, x2] = skill;
+  const mult = x2 ? 2 : 1;
   const updateAt = (i: number, patch: Partial<SkillInstance>) =>
     onChange(instances.map((inst, idx) => (idx === i ? { ...inst, ...patch } : inst)));
   const removeAt = (i: number) =>
@@ -421,7 +440,7 @@ function RepeatableSkillRow({
           <span class="cpr-text-xs cpr-font-bold cpr-text-white">{name}</span>
           {basic && (
             <span class="cpr-tactical-badge cpr-tactical-badge-cyan">
-              BÁSICA
+              OBLIGATORIA
             </span>
           )}
           {x2 && (
@@ -438,18 +457,55 @@ function RepeatableSkillRow({
       ) : (
         <div class="cpr-space-y-2">
           {instances.map((inst, i) => {
-            const isLockedFirst = i === 0 && basic;
-            const baseline = isLockedFirst ? firstBaseline : 0;
+            const isNativeLanguage = key === "language" && i === 0;
+            const isStreetslang = key === "language" && i === 1;
+            const isTuHogar = key === "localExpert" && i === 0;
+
+            const cost = isNativeLanguage
+              ? Math.max(0, inst.level - CULTURAL_LANGUAGE_FREE_LEVELS) * mult
+              : inst.level * mult;
+
+            const nextLevelCosts = isNativeLanguage && inst.level < CULTURAL_LANGUAGE_FREE_LEVELS ? 0 : mult;
+            const canBumpUp = pointsLeft >= nextLevelCosts && inst.level < SKILL_MAX;
+            const isBelowMandatory = (isStreetslang || isTuHogar) && inst.level < SKILL_MANDATORY_MIN;
+            const isAboveCreationLimit = inst.level > SKILL_CREATION_MAX;
             const totalBase = skillBase(statValue, inst.level);
+
+            const placeholderText = isNativeLanguage
+              ? "Origen cultural (Idioma natal)"
+              : isStreetslang
+              ? "Jerga callejera (Streetslang)"
+              : isTuHogar
+              ? "Tu hogar (Zona inicial)"
+              : "Especificar (ej. Japonés, Distrito Zero...)";
+
             return (
               <div key={i} class="cpr-repeatable-row">
                 <input
                   type="text"
                   class={`cpr-flex-1 ${INPUT_CLS}`}
                   value={inst.name}
-                  placeholder={isLockedFirst ? "Streetslang (Lengua común)" : "Especificar (ej. Japonés, Distrito Zero...)"}
+                  placeholder={placeholderText}
                   onInput={(e) => updateAt(i, { name: e.currentTarget.value })}
                 />
+                {isNativeLanguage && (
+                  <span class="cpr-badge cpr-badge-emerald" title="4 niveles gratis por origen cultural">
+                    4 gratis
+                  </span>
+                )}
+                {isBelowMandatory && (
+                  <span class="cpr-badge cpr-badge-amber" title="Sugerencia oficial: mínimo nivel 2 (el DJ puede aprobar excepciones)">
+                    ⚠ &lt; 2
+                  </span>
+                )}
+                {isAboveCreationLimit && (
+                  <span class="cpr-badge cpr-badge-amber" title="Límite estándar de creación: nivel 6">
+                    ⚠ &gt; 6
+                  </span>
+                )}
+                <span class="cpr-font-mono cpr-text-nano cpr-text-dim">
+                  {cost} pts
+                </span>
                 <div
                   class="cpr-skill-base"
                   title={`Base = ${linkedStat.toUpperCase()} (${statValue}) + Nivel (${inst.level})`}
@@ -460,17 +516,16 @@ function RepeatableSkillRow({
                 </div>
                 <SkillLevelControl
                   level={inst.level}
-                  baseline={baseline}
                   busy={busy}
-                  poolEmpty={poolEmpty}
+                  canBumpUp={canBumpUp}
                   onBump={(delta) => updateAt(i, { level: inst.level + delta })}
                 />
                 <button
                   type="button"
                   class="cpr-btn-danger"
-                  disabled={isLockedFirst || busy}
+                  disabled={isNativeLanguage || busy}
                   onClick={() => removeAt(i)}
-                  title={isLockedFirst ? "Instancia obligatoria del sistema" : "Quitar instancia"}
+                  title={isNativeLanguage ? "Idioma de origen cultural no eliminable" : "Quitar instancia"}
                 >
                   ×
                 </button>
@@ -497,7 +552,7 @@ function SkillRow({
   value,
   statValue,
   busy,
-  poolEmpty,
+  pointsLeft,
   onChange,
   onBump,
 }: {
@@ -505,7 +560,7 @@ function SkillRow({
   value: SkillValue;
   statValue: number;
   busy: boolean;
-  poolEmpty: boolean;
+  pointsLeft: number;
   onChange: (next: SkillValue) => void;
   onBump: (delta: number) => void;
 }) {
@@ -518,7 +573,7 @@ function SkillRow({
         instances={list}
         statValue={statValue}
         busy={busy}
-        poolEmpty={poolEmpty}
+        pointsLeft={pointsLeft}
         onChange={(next) => onChange(next)}
       />
     );
@@ -530,7 +585,7 @@ function SkillRow({
       level={level}
       statValue={statValue}
       busy={busy}
-      poolEmpty={poolEmpty}
+      pointsLeft={pointsLeft}
       onBump={onBump}
     />
   );
@@ -754,6 +809,46 @@ export function BuildModal({ close }: { close: () => void }) {
 
   const effectiveEmp = Math.floor(combat.maxHumanity / 10);
   const movVal = stats["mov"] ?? STAT_START;
+
+  // Skill points breakdown: 13 mandatory skills (26 pts standard baseline) + additional skills (60 pts)
+  const { mandatorySpent, additionalSpent } = useMemo(() => {
+    let mand = 0;
+    let add = 0;
+    for (const [key, , , , basic, x2, repeatable] of SKILLS) {
+      const mult = x2 ? 2 : 1;
+      const val = ds.skills[key];
+      if (repeatable) {
+        const instances = Array.isArray(val) ? val : [];
+        instances.forEach((inst, i) => {
+          if (key === "language") {
+            if (i === 0) {
+              mand += Math.max(0, inst.level - CULTURAL_LANGUAGE_FREE_LEVELS) * mult;
+            } else if (i === 1) {
+              mand += inst.level * mult;
+            } else {
+              add += inst.level * mult;
+            }
+          } else if (key === "localExpert") {
+            if (i === 0) {
+              mand += inst.level * mult;
+            } else {
+              add += inst.level * mult;
+            }
+          } else {
+            add += inst.level * mult;
+          }
+        });
+      } else {
+        const level = typeof val === "number" ? val : 0;
+        if (basic) {
+          mand += level * mult;
+        } else {
+          add += level * mult;
+        }
+      }
+    }
+    return { mandatorySpent: mand, additionalSpent: add };
+  }, [ds.skills]);
 
   // Categorize profile fields into thematic groups
   const STYLE_KEYS = ["culturalOrigin", "clothing", "hairStyle", "alias"];
@@ -1168,6 +1263,24 @@ export function BuildModal({ close }: { close: () => void }) {
             {/* STEP 2: SKILLS & SOFTWARE */}
             {step === 2 && (
               <div class="cpr-space-y-4">
+                {/* Method 3 Allocation Summary Banner */}
+                <div class="cpr-card-subtle cpr-p-3 cpr-space-y-2">
+                  <div class="cpr-flex cpr-flex-wrap cpr-items-center cpr-justify-between cpr-gap-2">
+                    <div class="cpr-flex cpr-items-center cpr-gap-2">
+                      <span class="cpr-font-mono cpr-text-nano cpr-font-bold cpr-uppercase cpr-tracking-wider cpr-text-white">
+                        Método 3: Paquete Completo (86 Puntos)
+                      </span>
+                    </div>
+                    <div class="cpr-flex cpr-flex-wrap cpr-items-center cpr-gap-2 cpr-font-mono cpr-text-nano">
+                      <span>Obligatorias: <strong class="cpr-text-white">{mandatorySpent}/26 pts</strong></span>
+                      <span>·</span>
+                      <span>Adicionales: <strong class="cpr-text-white">{additionalSpent}/60 pts</strong></span>
+                      <span>·</span>
+                      <span>Restantes: <strong class={ds.left === 0 ? "cpr-text-emerald" : ds.left > 0 ? "cpr-text-cyan" : "cpr-text-red"}>{ds.left} pts</strong></span>
+                    </div>
+                  </div>
+                </div>
+
                 {/* Search & Horizontal Category Filter Pills */}
                 <div class="cpr-card-subtle cpr-space-y-3">
                   <div class="cpr-relative">
@@ -1241,7 +1354,7 @@ export function BuildModal({ close }: { close: () => void }) {
                                 value={ds.skills[key]!}
                                 statValue={statVal}
                                 busy={busy}
-                                poolEmpty={ds.left <= 0}
+                                pointsLeft={ds.left}
                                 onChange={(next) => setSkill(key, next)}
                                 onBump={(delta) => bumpSkill(key, delta)}
                               />

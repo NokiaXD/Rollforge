@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  CULTURAL_LANGUAGE_FREE_LEVELS,
   POINT_POOL,
+  SKILL_CREATION_MAX,
+  SKILL_MANDATORY_MIN,
+  SKILL_POOL,
   STAT_KEYS,
   STAT_MIN,
   canSeeDraft,
@@ -131,32 +135,107 @@ describe("skillBase", () => {
 });
 
 describe("derivedSkills", () => {
-  it("seeds basic skills at 2 and non-basic at 0", () => {
+  it("seeds 13 mandatory skills with 26 points spent and 60 points remaining of 86", () => {
     const init = initialSkills();
     expect(init["brawling"]).toBe(2);
+    expect(init["athletics"]).toBe(2);
     expect(init["gamble"]).toBe(0);
-    expect(init["language"]).toEqual([{ name: "Streetslang", level: 2 }]);
+    expect(init["language"]).toEqual([
+      { name: "Origen cultural", level: 4 },
+      { name: "Jerga callejera", level: 2 },
+    ]);
     expect(init["localExpert"]).toEqual([{ name: "Tu hogar", level: 2 }]);
     expect(init["science"]).toEqual([]);
     expect(init["playInstrument"]).toEqual([]);
+
+    const out = derivedSkills(init);
+    // 13 mandatory skills: 11 non-repeatable @ 2 pts (22) + Tu hogar @ 2 pts (2) + Jerga callejera @ 2 pts (2)
+    // + Origen cultural @ 4 pts (0 pts because 4 levels are free) = 26 pts spent
+    expect(out.spent).toBe(26);
+    expect(out.left).toBe(SKILL_POOL - 26); // 86 - 26 = 60
   });
 
-  it("counts basic at 2 as free and +1s as 1 IP each", () => {
+  it("calculates normal skill points as level * 1", () => {
     const out = derivedSkills({ brawling: 4, gamble: 3 });
-    expect(out.spent).toBe(2 + 3);
-    expect(out.left).toBe(8 - 5);
+    // brawling 4 = 4 pts, gamble 3 = 3 pts -> 7 pts
+    expect(out.spent).toBe(4 + 3);
+    expect(out.left).toBe(SKILL_POOL - 7);
   });
 
-  it("charges x2 skills double per +1", () => {
-    // martialArts is x2; baseline 0, so 4 levels = 4 * 2 = 8 IP
-    const out = derivedSkills({ martialArts: 4 });
+  it("charges x2 skills double per level (level * 2)", () => {
+    // martialArts is x2: level 2 = 4 pts; autofire is x2: level 6 = 12 pts
+    const out1 = derivedSkills({ martialArts: 2 });
+    expect(out1.spent).toBe(4);
+
+    const out2 = derivedSkills({ autofire: 6 });
+    expect(out2.spent).toBe(12);
+  });
+
+  it("grants 4 free levels to the native language (first instance of language)", () => {
+    // Native language at level 4 costs 0 pts
+    const free = derivedSkills({ language: [{ name: "Origen cultural", level: 4 }] });
+    expect(free.spent).toBe(0);
+
+    // Native language at level 6 costs 2 pts (6 - 4)
+    const above = derivedSkills({ language: [{ name: "Origen cultural", level: 6 }] });
+    expect(above.spent).toBe(2);
+
+    // Second language at level 2 costs 2 pts
+    const second = derivedSkills({
+      language: [
+        { name: "Origen cultural", level: 4 },
+        { name: "Jerga callejera", level: 2 },
+      ],
+    });
+    expect(second.spent).toBe(2);
+  });
+
+  it("matches the exact Nomad Hunter Mercenary example from the rules document", () => {
+    // 13 mandatory skills = 26 pts
+    // 13 additional skills = 60 pts
+    // Total = 86 pts spent, 0 left
+    const charSkills = {
+      athletics: 2,
+      concentration: 2,
+      conversation: 2,
+      education: 2, // Cultura
+      evasion: 2,
+      localExpert: [{ name: "Tu hogar", level: 2 }],
+      language: [
+        { name: "Origen cultural", level: 4 },
+        { name: "Jerga callejera", level: 2 },
+      ],
+      brawling: 2,
+      perception: 2,
+      humanPerception: 2,
+      persuasion: 2,
+      firstAid: 2,
+      stealth: 2,
+      // Additional skills from example (60 pts):
+      meleeWeapon: 5,        // 5 pts
+      handgun: 4,            // 4 pts
+      shoulderArms: 4,       // 4 pts
+      martialArts: 2,        // 2 * 2 = 4 pts (x2)
+      driveLand: 4,          // 4 pts
+      deduction: 4,          // 4 pts
+      autofire: 6,           // 6 * 2 = 12 pts (x2)
+      interrogation: 4,      // 4 pts
+      tracking: 4,           // 4 pts
+      endurance: 4,          // 4 pts
+      resistTorture: 4,      // 4 pts
+      wilderness: 4,         // 4 pts
+      tactics: 3,            // 3 pts
+    };
+    const out = derivedSkills(charSkills);
+    expect(out.spent).toBe(86);
+    expect(out.left).toBe(0);
+  });
+
+  it("allows lowering skills to 0 and advancing up to SKILL_MAX", () => {
+    const out = derivedSkills({ brawling: 0, athletics: 8 });
+    expect(out.skills["brawling"]).toBe(0);
+    expect(out.skills["athletics"]).toBe(8);
     expect(out.spent).toBe(8);
-  });
-
-  it("only the first instance of a basic+repeatable inherits the baseline", () => {
-    // language is basic+repeatable: first at 2 free, second at 2 costs 2 IP
-    const out = derivedSkills({ language: [{ name: "Streetslang", level: 2 }, { name: "Japanese", level: 2 }] });
-    expect(out.spent).toBe(2);
   });
 
   it("ignores garbage in the input", () => {
