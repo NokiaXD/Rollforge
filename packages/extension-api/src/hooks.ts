@@ -12,10 +12,20 @@ interface FilterListener<T = any> {
   ownerId?: string | undefined;
 }
 
+export interface HookRecursionTracker {
+  getDepth(): number;
+  runWithDepth<R>(depth: number, fn: () => R): R;
+}
+
 export class HooksEngine {
   private notifyListeners = new Map<HookName, NotifyListener[]>();
   private filterListeners = new Map<HookName, FilterListener[]>();
   private counter = 0;
+  private tracker?: HookRecursionTracker | undefined;
+
+  constructor(opts?: { recursionTracker?: HookRecursionTracker }) {
+    this.tracker = opts?.recursionTracker;
+  }
 
   on<T = unknown>(
     event: HookName,
@@ -31,10 +41,23 @@ export class HooksEngine {
   async emit<T = unknown>(event: HookName, payload: T): Promise<void> {
     const list = this.notifyListeners.get(event);
     if (!list || list.length === 0) return;
+
+    const currentDepth = this.tracker ? this.tracker.getDepth() : 0;
+    if (currentDepth >= 3) {
+      console.warn(`[hook:${event}] recursion depth limit (3) exceeded, skipping dispatch`);
+      return;
+    }
+
+    const nextDepth = currentDepth + 1;
+
     await Promise.allSettled(
       list.map(async (entry) => {
         try {
-          await entry.handler(payload);
+          if (this.tracker) {
+            await this.tracker.runWithDepth(nextDepth, () => entry.handler(payload));
+          } else {
+            await entry.handler(payload);
+          }
         } catch (err) {
           console.error(`[hook:${event}] error from ${entry.ownerId ?? "unknown"}:`, err);
           throw err;

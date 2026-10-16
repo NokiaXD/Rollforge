@@ -1,6 +1,6 @@
-import type { ComponentType, Fragment as PreactFragment, h as PreactH } from "preact";
-import type { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Document, HooksAPI } from "@rollforge/protocol";
+import type { ComponentType, Fragment as PreactFragment, h as PreactH, createContext as PreactCreateContext } from "preact";
+import type { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { Document, HooksAPI, TokenBar } from "@rollforge/protocol";
 import type { DocumentUpdateRejection } from "./errors";
 import { deepFreeze } from "./server";
 
@@ -156,11 +156,13 @@ export interface ClientUIAPI {
 export interface ClientPreactAPI {
   h: typeof PreactH;
   Fragment: typeof PreactFragment;
+  createContext: typeof PreactCreateContext;
   useState: typeof useState;
   useRef: typeof useRef;
   useEffect: typeof useEffect;
   useMemo: typeof useMemo;
   useCallback: typeof useCallback;
+  useContext: typeof useContext;
 }
 
 export interface ClientExtensionContext {
@@ -218,6 +220,9 @@ export interface ClientSceneToken {
   y: number;
   w: number;
   h: number;
+  actorId?: string;
+  name?: string;
+  bars?: TokenBar[];
 }
 
 //  Plain getters, not signals: the raw-served extension file cannot import

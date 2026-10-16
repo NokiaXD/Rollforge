@@ -7,14 +7,30 @@ import type {
   DiceResult,
   RollActorRef,
   RollActor,
+  TokenRecord,
 } from "@rollforge/protocol";
 import { CommandRejection, errors } from "./errors";
+
+export interface DocumentListResult<T extends Document = Document> {
+  items: T[];
+  total: number;
+  hasMore: boolean;
+}
 
 export interface DocumentsAPI {
   get<T extends Document = Document>(id: string): Promise<T | null>;
   create<T extends Document>(input: Omit<T, "_rev">): Promise<T>;
   update<T extends Document>(id: string, patch: Partial<T>): Promise<T>;
   delete(id: string): Promise<void>;
+  list<T extends Document = Document>(
+    type: string,
+    opts?: { limit?: number; offset?: number },
+  ): Promise<DocumentListResult<T>>;
+  query<T extends Document = Document>(
+    type: string,
+    filter: (doc: T) => boolean,
+    opts?: { limit?: number },
+  ): Promise<DocumentListResult<T>>;
   // Paso 15 — register a chain of single-version migrations for a document
   // type this extension owns. The chain must be contiguous and end at the
   // schemaVersion declared in the manifest. Returns ok=false on validation
@@ -83,12 +99,23 @@ export interface ChatAPI {
   registerCommand(cmd: ChatCommandRegistration): void;
 }
 
+export interface DiceRollOptions {
+  actor?: RollActorRef;
+  actorId?: string;
+  label?: string;
+  userId?: string;
+}
+
 export interface DiceAPI {
-  roll(notation: string, opts?: { actor?: RollActorRef; userId?: string }): Promise<DiceResult>;
+  roll(notation: string, opts?: DiceRollOptions): Promise<DiceResult>;
 }
 
 export interface UsersAPI {
   findByName(name: string): { id: string; name: string } | null;
+}
+
+export interface ServerTokensAPI {
+  listInScene(sceneId: string): Promise<TokenRecord[]>;
 }
 
 export interface ExtensionHooksAPI {
@@ -107,6 +134,7 @@ export interface ServerExtensionContext {
 
 export interface ServerExtensionAPI {
   documents: DocumentsAPI;
+  tokens: ServerTokensAPI;
   hooks: ExtensionHooksAPI;
   chat: ChatAPI;
   dice: DiceAPI;
