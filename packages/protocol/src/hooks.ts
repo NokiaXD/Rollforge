@@ -1,7 +1,36 @@
 import type { DiceResult, RollActorRef } from "./dice";
+import type { Document } from "./documents";
 
-export type CoreHookName = "ready" | "preChatMessage" | "preDiceRoll" | "postDiceRoll";
+export type CoreHookName =
+  | "ready"
+  | "preChatMessage"
+  | "preDiceRoll"
+  | "postDiceRoll"
+  | "documentCreated"
+  | "documentUpdated"
+  | "documentDeleted";
 export type HookName = CoreHookName | (string & {});
+
+export type ChangeOrigin =
+  | { kind: "user"; userId: string }
+  | { kind: "extension"; extensionId: string; userId?: string }
+  | { kind: "system" };
+
+export interface DocumentCreatedPayload<TSystem = Record<string, unknown>> {
+  doc: Document<TSystem>;
+  changedBy: ChangeOrigin;
+}
+
+export interface DocumentUpdatedPayload<TSystem = Record<string, unknown>> {
+  before: Document<TSystem>;
+  after: Document<TSystem>;
+  changedBy: ChangeOrigin;
+}
+
+export interface DocumentDeletedPayload<TSystem = Record<string, unknown>> {
+  doc: Document<TSystem>;
+  changedBy: ChangeOrigin;
+}
 
 export interface PreChatMessagePayload {
   text: string;

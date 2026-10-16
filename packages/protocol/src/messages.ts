@@ -13,6 +13,8 @@ export type IntentRejectReason =
   | "rate-limit"
   | "not-a-command"
   | "not-found"
+  | "actor-not-found"
+  | "invalid-actor-type"
   | "bad-notation"
   | "dice-count-too-large"
   | "invalid-keep"

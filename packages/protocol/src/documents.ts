@@ -40,6 +40,22 @@ export interface FolderSystem {
 }
 export type Folder = Document<FolderSystem>;
 
+export interface TokenRecord {
+  id: string;
+  sceneId: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  ownership: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
+  _rev: number;
+  ownerId?: string;
+  actorId?: string;
+  name?: string;
+  img?: string;
+  bars?: TokenBar[];
+}
+
 export interface MoveTokenIntent {
   type: "MoveToken";
   sceneId: string;
@@ -126,11 +142,37 @@ export interface SendChatMessageIntent {
   actor?: RollActorRef;
 }
 
+export type TokenBar =
+  | { attribute: string; maxAttribute?: string }
+  | { value: number; max: number };
+
+export interface LinkTokenIntent {
+  type: "LinkToken";
+  sceneId: string;
+  tokenId: string;
+  actorId?: string;
+  attribute?: string;
+  maxAttribute?: string;
+}
+
+export interface UpdateTokenIntent {
+  type: "UpdateToken";
+  sceneId: string;
+  tokenId: string;
+  patch: {
+    name?: string;
+    img?: string;
+    bars?: TokenBar[];
+  };
+}
+
 export type Intent =
   | MoveTokenIntent
   | AcquireDragLockIntent
   | ReleaseDragLockIntent
   | DeleteTokenIntent
+  | LinkTokenIntent
+  | UpdateTokenIntent
   | SetActiveSceneIntent
   | CreateSceneIntent
   | UpdateSceneIntent
@@ -239,9 +281,23 @@ export interface ChatHistoryEvent {
   messages: ChatMessageEvent[];
 }
 
+export interface TokenUpdatedEvent {
+  type: "TokenUpdated";
+  sceneId: string;
+  tokenId: string;
+  patch: {
+    actorId?: string;
+    name?: string;
+    img?: string;
+    bars?: TokenBar[];
+  };
+  _rev: number;
+}
+
 export type SceneEvent =
   | TokenPositionDiff
   | TokenDeletedEvent
+  | TokenUpdatedEvent
   | DragLockAcquiredEvent
   | DragLockReleasedEvent
   | ActiveSceneChangedEvent
