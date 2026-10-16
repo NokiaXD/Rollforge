@@ -1,5 +1,5 @@
 import { computed, effect, signal } from "@preact/signals";
-import type { Scene, SceneEvent, SceneSystem } from "@rollforge/protocol";
+import type { Scene, SceneEvent, SceneSystem, TokenBar } from "@rollforge/protocol";
 import { currentUser } from "./auth";
 import { removeFolder, upsertFolder } from "./folders";
 
@@ -13,6 +13,10 @@ export interface Token {
   _rev: number;
   /** userId of the player who owns this token; undefined = GM-only */
   ownerId?: string;
+  actorId?: string;
+  name?: string;
+  img?: string;
+  bars?: TokenBar[];
 }
 
 // activeSceneId: server-controlled. What players see.
@@ -99,6 +103,27 @@ export function applyEvent(ev: SceneEvent): void {
       if (!t) return;
       if (ev._rev <= t._rev) return;
       upsertToken({ ...t, x: ev.x, y: ev.y, _rev: ev._rev });
+      return;
+    }
+    case "TokenUpdated": {
+      const t = tokens.value.get(ev.tokenId);
+      if (!t) return;
+      if (ev._rev <= t._rev) return;
+      const nextToken: Token = {
+        ...t,
+        _rev: ev._rev,
+        ...(ev.patch.actorId !== undefined ? { actorId: ev.patch.actorId } : {}),
+        ...(ev.patch.name !== undefined ? { name: ev.patch.name } : {}),
+        ...(ev.patch.img !== undefined ? { img: ev.patch.img } : {}),
+        ...(ev.patch.bars !== undefined ? { bars: ev.patch.bars } : {}),
+      };
+      if (ev.patch.actorId === undefined && "actorId" in ev.patch) {
+        delete nextToken.actorId;
+      }
+      if (ev.patch.bars === undefined && "bars" in ev.patch) {
+        delete nextToken.bars;
+      }
+      upsertToken(nextToken);
       return;
     }
     case "DragLockAcquired": {

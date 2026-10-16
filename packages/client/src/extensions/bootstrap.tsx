@@ -1,7 +1,7 @@
 import { DocumentUpdateRejection, freezeClientAPI, type ClientExtensionAPI, type ClientPanelRegistration, type ClientViewportLike } from "@rollforge/extension-api";
 import { effect } from "@preact/signals";
-import { Fragment, h } from "preact";
-import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { Fragment, createContext, h } from "preact";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { Container, Graphics, Text } from "pixi.js";
 import type { Viewport } from "pixi-viewport";
 import type { Document } from "@rollforge/protocol";
@@ -133,7 +133,7 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       },
       //  The host's preact, so a raw-served extension file never has to import
       //  it (see ClientPreactAPI: the import map gives it a second instance).
-      preact: { h, Fragment, useState, useRef, useEffect, useMemo, useCallback },
+      preact: { h, Fragment, createContext, useState, useRef, useEffect, useMemo, useCallback, useContext },
     },
     context: {
       userId: myUserId.value ?? "",
@@ -172,6 +172,9 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
           y: t.y,
           w: t.w,
           h: t.h,
+          ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
+          ...(t.name !== undefined ? { name: t.name } : {}),
+          ...(t.bars !== undefined ? { bars: t.bars } : {}),
         })),
     },
   };
