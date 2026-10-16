@@ -302,4 +302,109 @@ describe("SceneState scenes", () => {
     expect(tavern?.name).toBe("The Renamed Tavern");
     expect(tavern?._rev).toBe(1);
   });
+
+  it("MoveToken preserves actorId, name, and bars without erasing them", () => {
+    const db = openDb();
+    const store = new DocumentStore(db);
+    const state = new SceneState({ store });
+    state.createToken("tok-link", "scene-1", 10, 20);
+
+    state.updateToken("tok-link", {
+      actorId: "actor-hero",
+      name: "Cyber Hero",
+      bars: [
+        { attribute: "combat.hp", maxAttribute: "combat.maxHp" },
+        { attribute: "stats.humanity" },
+      ],
+    });
+
+    const beforeMove = state.getToken("tok-link");
+    expect(beforeMove?.actorId).toBe("actor-hero");
+    expect(beforeMove?.name).toBe("Cyber Hero");
+    expect(beforeMove?.bars).toEqual([
+      { attribute: "combat.hp", maxAttribute: "combat.maxHp" },
+      { attribute: "stats.humanity" },
+    ]);
+
+    // Execute unrelated move mutation
+    const moved = state.moveToken("tok-link", "user-1", 50, 60, beforeMove!._rev);
+    expect(moved).not.toBeNull();
+    expect(moved?.x).toBe(50);
+    expect(moved?.y).toBe(60);
+
+    // Verify fields were not erased by MoveToken
+    expect(moved?.actorId).toBe("actor-hero");
+    expect(moved?.name).toBe("Cyber Hero");
+    expect(moved?.bars).toEqual([
+      { attribute: "combat.hp", maxAttribute: "combat.maxHp" },
+      { attribute: "stats.humanity" },
+    ]);
+
+    // Restart check
+    db.close();
+    openDbs.length = 0;
+    const db2 = openDb();
+    const store2 = new DocumentStore(db2);
+    const state2 = new SceneState({ store: store2 });
+    const rehydrated = state2.getToken("tok-link");
+    expect(rehydrated?.actorId).toBe("actor-hero");
+    expect(rehydrated?.name).toBe("Cyber Hero");
+    expect(rehydrated?.bars).toEqual([
+      { attribute: "combat.hp", maxAttribute: "combat.maxHp" },
+      { attribute: "stats.humanity" },
+    ]);
+  });
+
+  it("legacy bar1 in database is hydrated as bars[0]", () => {
+    const db = openDb();
+    const store = new DocumentStore(db);
+    store.save({
+      id: "tok-legacy",
+      type: "Token",
+      name: "Legacy Token",
+      system: {
+        sceneId: "scene-legacy",
+        x: 10,
+        y: 20,
+        w: 1,
+        h: 1,
+        bar1: { attribute: "system.hp" },
+      },
+      flags: {},
+      ownership: { default: "LIMITED" },
+      schemaVersion: 0,
+      migrationStatus: "ok",
+      _rev: 0,
+    });
+
+    const state = new SceneState({ store });
+    const tok = state.getToken("tok-legacy");
+    expect(tok?.bars).toEqual([{ attribute: "system.hp" }]);
+  });
+
+  it("unlinkActorTokens unlinks tokens and clears bars across all scenes", () => {
+    const db = openDb();
+    const store = new DocumentStore(db);
+    const state = new SceneState({ store });
+
+    state.createToken("tok-s1", "scene-active", 0, 0);
+    state.createToken("tok-s2", "scene-inactive", 10, 10);
+    state.updateToken("tok-s1", { actorId: "actor-del", bars: [{ attribute: "hp" }] });
+    state.updateToken("tok-s2", { actorId: "actor-del", bars: [{ attribute: "hp" }] });
+
+    const unlinked = state.unlinkActorTokens("actor-del");
+    expect(unlinked).toHaveLength(2);
+
+    expect(state.getToken("tok-s1")?.actorId).toBeUndefined();
+    expect(state.getToken("tok-s1")?.bars).toBeUndefined();
+    expect(state.getToken("tok-s2")?.actorId).toBeUndefined();
+    expect(state.getToken("tok-s2")?.bars).toBeUndefined();
+  });
+
+  it("bars on unlinked token supports value/max local object", () => {
+    const state = new SceneState();
+    state.createToken("tok-npc", "scene-1", 0, 0);
+    state.updateToken("tok-npc", { bars: [{ value: 25, max: 30 }] });
+    expect(state.getToken("tok-npc")?.bars).toEqual([{ value: 25, max: 30 }]);
+  });
 });

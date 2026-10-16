@@ -16,13 +16,15 @@ import type {
   SceneUpdatedEvent,
   TokenPositionDiff,
   TokenDeletedEvent,
+  TokenUpdatedEvent,
+  TokenBar,
   RollActorRef,
   PreChatMessagePayload,
 } from "@rollforge/protocol";
 import type { SceneState, TokenRecord } from "./sceneState";
 import type { ChatStore } from "../db/chatStore";
 import type { DocumentStore } from "../db/documentStore";
-import { authorize, authorizeAction } from "../security/authorize";
+import { authorize, authorizeAction, canRollAsCharacter } from "../security/authorize";
 import { resolveChatMessage } from "../chat/resolve";
 import { MAX_LEN_MESSAGE, HISTORY_PAGE } from "../dice/adapter";
 import type { UsersStore } from "../auth/usersStore";
@@ -180,7 +182,19 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         );
         return;
       }
-      handleIntent(io, state, socket, userId, isGM, intent, moveBuckets, moveHzCap, gateSceneActive);
+      handleIntent(
+        io,
+        state,
+        socket,
+        userId,
+        isGM,
+        intent,
+        moveBuckets,
+        moveHzCap,
+        gateSceneActive,
+        documents,
+        extensionManager
+      );
     });
 
     if (chatStore) {
@@ -340,7 +354,7 @@ async function processChat(
   io.to("world").emit("chatMessage", ev);
 }
 
-function handleIntent(
+export function handleIntent(
   io: SocketIOServer,
   state: SceneState,
   socket: Socket,
@@ -350,6 +364,8 @@ function handleIntent(
   buckets: Map<string, ClientMoveBucket>,
   moveHzCap: number,
   gateSceneActive: boolean,
+  documents?: DocumentStore | null,
+  extensionManager?: ExtensionManager,
 ): void {
   switch (intent.type) {
     case "SetActiveScene": {
@@ -672,6 +688,229 @@ function handleIntent(
         type: "TokenDeleted",
         sceneId: token.sceneId,
         tokenId: intent.tokenId,
+      };
+      io.to(`scene:${token.sceneId}`).emit("event", ev);
+      return;
+    }
+    case "LinkToken": {
+      const token = state.getToken(intent.tokenId);
+      if (!token) {
+        socket.emit("intentRejected", { intent, reason: "not-found" });
+        return;
+      }
+      if (gateSceneActive && !isGM && token.sceneId !== state.getActiveSceneId()) {
+        socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
+        return;
+      }
+      if (!authorize(userId, "MoveToken", tokenOwnershipDoc(token), isGM)) {
+        socket.emit("intentRejected", { intent, reason: "forbidden" });
+        return;
+      }
+
+      let patch: { actorId?: string | null; bars?: TokenBar[] | null } = { actorId: null, bars: null };
+
+      if (intent.actorId) {
+        if (!documents) {
+          socket.emit("intentRejected", { intent, reason: "not-found" });
+          return;
+        }
+        const actorDoc = documents.getById(intent.actorId);
+        if (!actorDoc) {
+          socket.emit("intentRejected", { intent, reason: "actor-not-found" });
+          return;
+        }
+        const baseType = extensionManager?.documentTypeRegistry?.get(actorDoc.type)?.type?.base ?? actorDoc.type;
+        if (baseType !== "Actor" && actorDoc.type !== "Actor") {
+          socket.emit("intentRejected", { intent, reason: "invalid-actor-type" });
+          return;
+        }
+        if (!canRollAsCharacter(userId, actorDoc, isGM)) {
+          socket.emit("intentRejected", { intent, reason: "forbidden" });
+          return;
+        }
+        if (intent.attribute !== undefined) {
+          if (typeof intent.attribute !== "string" || !intent.attribute.trim() || intent.attribute.length > 64) {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+        }
+        if (intent.maxAttribute !== undefined) {
+          if (typeof intent.maxAttribute !== "string" || !intent.maxAttribute.trim() || intent.maxAttribute.length > 64) {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+        }
+        patch = {
+          actorId: intent.actorId,
+          ...(intent.attribute
+            ? {
+                bars: [
+                  {
+                    attribute: intent.attribute.trim(),
+                    ...(intent.maxAttribute ? { maxAttribute: intent.maxAttribute.trim() } : {}),
+                  },
+                ],
+              }
+            : { bars: null }),
+        };
+      }
+
+      const updated = state.updateToken(intent.tokenId, patch);
+      if (!updated) {
+        socket.emit("intentRejected", { intent, reason: "not-found" });
+        return;
+      }
+
+      const ev: TokenUpdatedEvent = {
+        type: "TokenUpdated",
+        sceneId: token.sceneId,
+        tokenId: intent.tokenId,
+        patch: {
+          ...(patch.actorId !== null && patch.actorId !== undefined ? { actorId: patch.actorId } : {}),
+          ...(patch.bars !== null && patch.bars !== undefined ? { bars: patch.bars } : {}),
+        },
+        _rev: updated._rev,
+      };
+      io.to(`scene:${token.sceneId}`).emit("event", ev);
+      return;
+    }
+    case "UpdateToken": {
+      const token = state.getToken(intent.tokenId);
+      if (!token) {
+        socket.emit("intentRejected", { intent, reason: "not-found" });
+        return;
+      }
+      if (gateSceneActive && !isGM && token.sceneId !== state.getActiveSceneId()) {
+        socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
+        return;
+      }
+      if (!authorize(userId, "MoveToken", tokenOwnershipDoc(token), isGM)) {
+        socket.emit("intentRejected", { intent, reason: "forbidden" });
+        return;
+      }
+
+      if (!intent.patch || typeof intent.patch !== "object" || Array.isArray(intent.patch)) {
+        socket.emit("intentRejected", { intent, reason: "invalid" });
+        return;
+      }
+
+      const rawPatch = intent.patch as Record<string, unknown>;
+      const allowedKeys = new Set(["name", "img", "bars"]);
+      for (const key of Object.keys(rawPatch)) {
+        if (!allowedKeys.has(key)) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+      }
+
+      const cleanPatch: { name?: string | null; img?: string | null; bars?: TokenBar[] | null } = {};
+
+      if ("name" in rawPatch) {
+        if (typeof rawPatch.name !== "string" || !rawPatch.name.trim() || rawPatch.name.length > 100) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.name = rawPatch.name.trim();
+      }
+
+      if ("img" in rawPatch) {
+        if (typeof rawPatch.img !== "string" || rawPatch.img.length > 500) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.img = rawPatch.img;
+      }
+
+      if ("bars" in rawPatch) {
+        const rawBars = rawPatch.bars;
+        if (rawBars === null || rawBars === undefined) {
+          cleanPatch.bars = null;
+        } else if (Array.isArray(rawBars)) {
+          if (rawBars.length > 4) {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+          const sanitizedBars: TokenBar[] = [];
+          for (const bar of rawBars) {
+            if (typeof bar !== "object" || bar === null || Array.isArray(bar)) {
+              socket.emit("intentRejected", { intent, reason: "invalid" });
+              return;
+            }
+            const barObj = bar as Record<string, unknown>;
+            if (token.actorId) {
+              // Linked token: attribute required (string 1..64), maxAttribute optional (string 1..64), no value/max
+              if (
+                typeof barObj.attribute !== "string" ||
+                !barObj.attribute.trim() ||
+                barObj.attribute.length > 64 ||
+                "value" in barObj ||
+                "max" in barObj
+              ) {
+                socket.emit("intentRejected", { intent, reason: "invalid" });
+                return;
+              }
+              if ("maxAttribute" in barObj) {
+                if (
+                  typeof barObj.maxAttribute !== "string" ||
+                  !barObj.maxAttribute.trim() ||
+                  barObj.maxAttribute.length > 64
+                ) {
+                  socket.emit("intentRejected", { intent, reason: "invalid" });
+                  return;
+                }
+              }
+              for (const k of Object.keys(barObj)) {
+                if (k !== "attribute" && k !== "maxAttribute") {
+                  socket.emit("intentRejected", { intent, reason: "invalid" });
+                  return;
+                }
+              }
+              sanitizedBars.push({
+                attribute: barObj.attribute.trim(),
+                ...(typeof barObj.maxAttribute === "string" ? { maxAttribute: barObj.maxAttribute.trim() } : {}),
+              });
+            } else {
+              // Unlinked token: value and max required (finite numbers, max >= 0), no attribute/maxAttribute
+              if (
+                typeof barObj.value !== "number" ||
+                !Number.isFinite(barObj.value) ||
+                typeof barObj.max !== "number" ||
+                !Number.isFinite(barObj.max) ||
+                barObj.max < 0 ||
+                "attribute" in barObj ||
+                "maxAttribute" in barObj
+              ) {
+                socket.emit("intentRejected", { intent, reason: "invalid" });
+                return;
+              }
+              for (const k of Object.keys(barObj)) {
+                if (k !== "value" && k !== "max") {
+                  socket.emit("intentRejected", { intent, reason: "invalid" });
+                  return;
+                }
+              }
+              sanitizedBars.push({ value: barObj.value, max: barObj.max });
+            }
+          }
+          cleanPatch.bars = sanitizedBars;
+        } else {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+      }
+
+      const updated = state.updateToken(intent.tokenId, cleanPatch);
+      if (!updated) {
+        socket.emit("intentRejected", { intent, reason: "not-found" });
+        return;
+      }
+
+      const ev: TokenUpdatedEvent = {
+        type: "TokenUpdated",
+        sceneId: token.sceneId,
+        tokenId: intent.tokenId,
+        patch: cleanPatch,
+        _rev: updated._rev,
       };
       io.to(`scene:${token.sceneId}`).emit("event", ev);
       return;

@@ -1,4 +1,4 @@
-import type { Document, Folder, FolderSystem, OwnershipLevel, SceneSystem } from "@rollforge/protocol";
+import type { Document, Folder, FolderSystem, OwnershipLevel, SceneSystem, TokenBar, TokenRecord } from "@rollforge/protocol";
 import type { DocumentStore } from "../db/documentStore";
 
 export type TokenOwnership = Record<string, OwnershipLevel> & { default?: OwnershipLevel };
@@ -9,26 +9,13 @@ export interface TokenSystem {
   y: number;
   w: number;
   h: number;
+  actorId?: string;
+  name?: string;
+  bars?: TokenBar[];
+  bar1?: TokenBar;
 }
 
-export interface TokenRecord {
-  id: string;
-  sceneId: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  ownership: TokenOwnership;
-  _rev: number;
-  /** userId of the player who owns this token; undefined = GM-only */
-  ownerId?: string;
-  /**
-   *  The token's own image. Deliberately standalone: there is no Token→Actor link
-   *  yet, so there is nothing to inherit from. Adding `actorId` later is a design
-   *  decision, not a side effect of this field.
-   */
-  img?: string;
-}
+export type { TokenRecord };
 
 export interface DragLock {
   ownerId: string;
@@ -107,7 +94,14 @@ export class SceneState {
         h: doc.system.h,
         ownership: doc.ownership,
         _rev: doc._rev,
+        ...(doc.name && doc.name !== doc.id ? { name: doc.name } : {}),
         ...(doc.img !== undefined ? { img: doc.img } : {}),
+        ...(doc.system.actorId !== undefined ? { actorId: doc.system.actorId } : {}),
+        ...(doc.system.bars !== undefined
+          ? { bars: doc.system.bars }
+          : doc.system.bar1 !== undefined
+          ? { bars: [doc.system.bar1] }
+          : {}),
       });
     }
     for (const doc of this.store.getByType<SceneSystem>("Scene")) {
@@ -378,21 +372,66 @@ export class SceneState {
     }
   }
 
+  updateToken(
+    tokenId: string,
+    patch: { actorId?: string | null; name?: string | null; img?: string | null; bars?: TokenBar[] | null },
+  ): TokenRecord | null {
+    const token = this.tokens.get(tokenId);
+    if (!token) return null;
+    if ("name" in patch) {
+      if (patch.name === null || patch.name === undefined) delete token.name;
+      else token.name = patch.name;
+    }
+    if ("img" in patch) {
+      if (patch.img === null || patch.img === undefined) delete token.img;
+      else token.img = patch.img;
+    }
+    if ("actorId" in patch) {
+      if (patch.actorId === null || patch.actorId === undefined) delete token.actorId;
+      else token.actorId = patch.actorId;
+    }
+    if ("bars" in patch) {
+      if (patch.bars === null || patch.bars === undefined) delete token.bars;
+      else token.bars = patch.bars;
+    }
+    token._rev += 1;
+    this.persistUpdate(token);
+    return token;
+  }
+
+  unlinkActorTokens(actorId: string): TokenRecord[] {
+    const updated: TokenRecord[] = [];
+    for (const token of this.tokens.values()) {
+      if (token.actorId === actorId) {
+        delete token.actorId;
+        delete token.bars;
+        token._rev += 1;
+        this.persistUpdate(token);
+        updated.push(token);
+      }
+    }
+    return updated;
+  }
+
   //  Reconstructs the whole doc on every write, so any Document field not listed
-  //  here is silently erased by the next MoveToken. `img` is carried explicitly
-  //  for that reason — see the "unrelated mutation preserves untouched fields" test.
+  //  here is silently erased by the next MoveToken. `img`, `actorId`, `bars` and `name`
+  //  are carried explicitly for that reason.
   private toDoc(token: TokenRecord): Document<TokenSystem> {
+    const system: TokenSystem = {
+      sceneId: token.sceneId,
+      x: token.x,
+      y: token.y,
+      w: token.w,
+      h: token.h,
+    };
+    if (token.actorId !== undefined) system.actorId = token.actorId;
+    if (token.bars !== undefined) system.bars = token.bars;
+
     const doc: Document<TokenSystem> = {
       id: token.id,
       type: "Token",
-      name: token.id,
-      system: {
-        sceneId: token.sceneId,
-        x: token.x,
-        y: token.y,
-        w: token.w,
-        h: token.h,
-      },
+      name: token.name ?? token.id,
+      system,
       flags: {},
       ownership: token.ownership,
       schemaVersion: 0,
