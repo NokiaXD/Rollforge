@@ -21,7 +21,7 @@ export function createDiceAPI(
   return {
     async roll(
       notation: string,
-      opts?: { actor?: RollActorRef; userId?: string }
+      opts?: { actor?: RollActorRef; actorId?: string; label?: string; userId?: string }
     ): Promise<DiceResult> {
       const initial = notation?.trim() ?? "";
       const valid = validateDice(initial);
@@ -30,24 +30,29 @@ export function createDiceAPI(
       }
 
       const current = invocationStorage.getStore();
-      const userId = opts?.userId ?? current?.userId ?? defaultUserId;
+      const userId = current?.userId ?? defaultUserId;
       const isGM = current?.isGM ?? false;
-      const requestedActor = opts?.actor ?? current?.actor;
+      const requestedActor = opts?.actorId
+        ? { type: "character" as const, characterId: opts.actorId }
+        : (opts?.actor ?? current?.actor);
 
       let resolvedActor: RollActor;
       if (requestedActor?.type === "character") {
         const documents = getDocuments ? getDocuments() : null;
         const charDoc = documents?.getById(requestedActor.characterId) ?? null;
+        if (!charDoc) {
+          throw new CommandRejection("actor-not-found");
+        }
         if (!canRollAsCharacter(userId, charDoc, isGM)) {
           throw new CommandRejection("forbidden");
         }
-        const name = charDoc?.name ?? "(unknown)";
+        const name = opts?.label ?? charDoc.name ?? "(unknown)";
         resolvedActor = { type: "character", characterId: requestedActor.characterId, name };
       } else {
         resolvedActor = {
           type: "user",
           userId,
-          name: current?.username ?? userId,
+          name: opts?.label ?? current?.username ?? userId,
         };
       }
 

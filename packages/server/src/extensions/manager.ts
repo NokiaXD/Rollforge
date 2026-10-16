@@ -1,9 +1,12 @@
 import type { Database as DB } from "better-sqlite3";
+import type { Server as SocketIOServer } from "socket.io";
 import { type ExtensionManifest, type Document, SheetOwnerConflict } from "@rollforge/protocol";
 import {
   type ServerExtensionAPI,
   type HooksEngine,
   type MigrationResult,
+  type DocumentListResult,
+  type ServerTokensAPI,
   freezeServerAPI,
   CommandRejection,
 } from "@rollforge/extension-api";
@@ -17,6 +20,13 @@ import {
 import { MigrationLock } from "./migrationLock";
 import { runDocumentMigrations, type RunMigrationsResult } from "../db/migrations-doc";
 import type { DocumentStore } from "../db/documentStore";
+import type { SceneState } from "../sync/sceneState";
+import {
+  saveDocumentWithHooks,
+  updateDocumentWithHooks,
+  deleteDocumentWithCascade,
+} from "../db/documentOperations";
+import { setInPath } from "../db/documentRoutes";
 import { createDiceAPI } from "./api/dice";
 
 export type ExtensionState =
@@ -50,13 +60,6 @@ export interface ExtensionRecord {
   error?: Error | undefined;
 }
 
-//  registerExtension never throws on a validation/contribution
-// rejection — every rejection path returns { ok: false, reason } and leaves
-// the extension in this.extensions as Incompatible. This matches validate-
-// Manifest's structured-result shape and keeps the builtins loop and
-// loadExtensions fault-tolerant: a single bad community extension cannot
-// crash startup. Throws are reserved for programmer errors (no such case
-// today; the try/catch in loadExtensions is belt-and-suspenders).
 export type RegisterResult =
   | { ok: true; extensionId: string }
   | { ok: false; reason: string };
@@ -71,9 +74,6 @@ export interface ExtensionManagerOptions {
   migrationLock?: MigrationLock;
   sheetRegistry?: SheetRegistry;
   getUsersAPI?: (() => ServerExtensionAPI["users"]) | undefined;
-  // Internal subset: the host wires get/create/update/delete against its
-  // DocumentStore. registerMigrations is owned by the manager itself and
-  // routes to the MigrationRegistry — see createScopedAPI.
   getDocumentsAPI?: (() => Pick<
     ServerExtensionAPI["documents"],
     "get" | "create" | "update" | "delete"
@@ -81,6 +81,8 @@ export interface ExtensionManagerOptions {
   getDocumentStore?: (() => any) | undefined;
   getDocumentDb?: (() => DB | null) | undefined;
   getChatSendHandler?: (() => ServerExtensionAPI["chat"]["send"]) | undefined;
+  getSceneState?: (() => SceneState | null) | undefined;
+  getSocketIO?: (() => SocketIOServer | null) | undefined;
 }
 
 export class ExtensionManager {
@@ -105,6 +107,8 @@ export class ExtensionManager {
   private getDocumentStore?: (() => any) | undefined;
   private getDocumentDb?: (() => DB | null) | undefined;
   private getChatSendHandler?: (() => ServerExtensionAPI["chat"]["send"]) | undefined;
+  private getSceneState?: (() => SceneState | null) | undefined;
+  private getSocketIO?: (() => SocketIOServer | null) | undefined;
 
   constructor(options: ExtensionManagerOptions) {
     this.coreVersion = options.coreVersion ?? CORE_VERSION;
@@ -124,6 +128,8 @@ export class ExtensionManager {
     this.getDocumentStore = options.getDocumentStore;
     this.getDocumentDb = options.getDocumentDb;
     this.getChatSendHandler = options.getChatSendHandler;
+    this.getSceneState = options.getSceneState;
+    this.getSocketIO = options.getSocketIO;
   }
 
   registerExtension(entry: ExtensionEntry): RegisterResult {
@@ -497,19 +503,56 @@ export class ExtensionManager {
         }
         return this.getDocumentsAPI ? this.getDocumentsAPI().get<T>(id) : null;
       },
+      list: async <T extends Document = Document>(
+        type: string,
+        opts?: { limit?: number; offset?: number },
+      ): Promise<DocumentListResult<T>> => {
+        const store = this.getDocumentStore ? this.getDocumentStore() : null;
+        if (!store) throw new Error("Document API not available");
+        const all = store.getByType(type) as T[];
+        const limit = opts?.limit ?? 100;
+        const offset = opts?.offset ?? 0;
+        const total = all.length;
+        const items = all.slice(offset, offset + limit);
+        const hasMore = offset + limit < total;
+        return { items, total, hasMore };
+      },
+      query: async <T extends Document = Document>(
+        type: string,
+        filter: (doc: T) => boolean,
+        opts?: { limit?: number },
+      ): Promise<DocumentListResult<T>> => {
+        const store = this.getDocumentStore ? this.getDocumentStore() : null;
+        if (!store) throw new Error("Document API not available");
+        const all = (store.getByType(type) as T[]).filter(filter);
+        const limit = opts?.limit ?? 100;
+        const total = all.length;
+        const items = all.slice(0, limit);
+        const hasMore = limit < total;
+        return { items, total, hasMore };
+      },
       create: async (input) => {
-        if (!this.getDocumentsAPI) throw new Error("Document API not available");
+        if (!this.getDocumentsAPI && !this.getDocumentStore) throw new Error("Document API not available");
         // Paso 15 gate: writes for a contributed type are blocked while the
         // contributing extension isn't Active. Throwing with a typed Error
         // so extensions can catch and surface the reason.
         if (!this.isTypeReady(input.type)) {
           throw new DocumentGateError("extension-not-ready", input.type);
         }
-        return this.getDocumentsAPI().create(input);
+        const store = this.getDocumentStore ? this.getDocumentStore() : null;
+        if (store) {
+          return saveDocumentWithHooks(input as any, {
+            store,
+            io: this.getSocketIO ? (this.getSocketIO() ?? undefined) : undefined,
+            hooks: this.hooks,
+            changedBy: { kind: "extension", extensionId },
+          }) as any;
+        }
+        return this.getDocumentsAPI!().create(input);
       },
       update: async (id, patch) => {
-        if (!this.getDocumentsAPI) throw new Error("Document API not available");
-        const existing = await this.getDocumentsAPI().get(id);
+        if (!this.getDocumentsAPI && !this.getDocumentStore) throw new Error("Document API not available");
+        const existing = await documents.get(id);
         if (!existing) throw new Error(`Document ${id} not found`);
         if (!this.isTypeReady(existing.type)) {
           throw new DocumentGateError("extension-not-ready", existing.type);
@@ -517,11 +560,35 @@ export class ExtensionManager {
         if (existing.migrationStatus === "blocked") {
           throw new DocumentGateError("migration-blocked", existing.type, id);
         }
-        return this.getDocumentsAPI().update(id, patch);
+        const store = this.getDocumentStore ? this.getDocumentStore() : null;
+        if (store) {
+          const draft = JSON.parse(JSON.stringify(existing)) as Document;
+          for (const [path, value] of Object.entries(patch)) {
+            setInPath(draft as unknown as Record<string, unknown>, path, value);
+          }
+          return updateDocumentWithHooks(draft as any, existing._rev, existing as any, {
+            store,
+            io: this.getSocketIO ? (this.getSocketIO() ?? undefined) : undefined,
+            hooks: this.hooks,
+            changedBy: { kind: "extension", extensionId },
+          }) as any;
+        }
+        return this.getDocumentsAPI!().update(id, patch);
       },
       delete: async (id) => {
-        if (!this.getDocumentsAPI) throw new Error("Document API not available");
-        return this.getDocumentsAPI().delete(id);
+        if (!this.getDocumentsAPI && !this.getDocumentStore) throw new Error("Document API not available");
+        const store = this.getDocumentStore ? this.getDocumentStore() : null;
+        if (store) {
+          await deleteDocumentWithCascade(id, {
+            store,
+            sceneState: this.getSceneState ? (this.getSceneState() ?? undefined) : undefined,
+            io: this.getSocketIO ? (this.getSocketIO() ?? undefined) : undefined,
+            hooks: this.hooks,
+            changedBy: { kind: "extension", extensionId },
+          });
+          return;
+        }
+        return this.getDocumentsAPI!().delete(id);
       },
       registerMigrations: (documentType, chain) => {
         if (!isGenerationValid()) {
@@ -545,6 +612,14 @@ export class ExtensionManager {
           return { ok: false, reason: `documentType "${documentType}" has no schemaVersion` };
         }
         return this.migrationRegistry.register(documentType, chain as any, target, extensionId);
+      },
+    };
+
+    const tokens: ServerExtensionAPI["tokens"] = {
+      listInScene: async (sceneId: string) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) return [];
+        return sceneState.getSceneTokens(sceneId);
       },
     };
 
@@ -579,6 +654,7 @@ export class ExtensionManager {
 
     const api: ServerExtensionAPI = {
       documents,
+      tokens,
       hooks,
       chat,
       dice,

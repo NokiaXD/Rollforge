@@ -23,10 +23,20 @@ export function setInPath(target: Record<string, unknown>, path: string, value: 
   (cur as Record<string, unknown>)[parts[parts.length - 1]!] = value;
 }
 
+import type { HooksEngine } from "@rollforge/extension-api";
+import type { SceneState } from "../sync/sceneState";
+import {
+  saveDocumentWithHooks,
+  updateDocumentWithHooks,
+  deleteDocumentWithCascade,
+} from "./documentOperations";
+
 export interface DocumentRoutesOpts {
   store: DocumentStore | null;
   io: SocketIOServer;
   extensionManager?: ExtensionManager;
+  sceneState?: SceneState;
+  hooks?: HooksEngine;
 }
 
 export interface DocumentUpdatedEvent {
@@ -172,15 +182,20 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       }
     }
     try {
-      const doc = opts.store.save(fields as Omit<Document, "_rev">);
-      broadcast(opts.io, doc);
+      const changedBy = { kind: "user" as const, userId: req.user?.sub ?? "unknown" };
+      const doc = await saveDocumentWithHooks(fields as Omit<Document, "_rev">, {
+        store: opts.store,
+        io: opts.io,
+        hooks: opts.hooks ?? opts.extensionManager?.hooks,
+        changedBy,
+      });
       res.status(201).json(doc);
     } catch {
       res.status(409).json({ error: "id-exists" });
     }
   });
 
-  router.patch("/:id", requireAuth, (req: Request, res: Response) => {
+  router.patch("/:id", requireAuth, async (req: Request, res: Response) => {
     if (!opts.store) return res.status(503).json({ error: "store-unavailable" });
     const id = req.params.id ?? "";
     const existing = opts.store.getById(id);
@@ -211,8 +226,13 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       setInPath(draft as unknown as Record<string, unknown>, path, value);
     }
     try {
-      const updated = opts.store.update(draft, existing._rev);
-      broadcast(opts.io, updated);
+      const changedBy = { kind: "user" as const, userId: req.user?.sub ?? "unknown" };
+      const updated = await updateDocumentWithHooks(draft, existing._rev, existing, {
+        store: opts.store,
+        io: opts.io,
+        hooks: opts.hooks ?? opts.extensionManager?.hooks,
+        changedBy,
+      });
       res.json(updated);
     } catch {
       res.status(409).json({ error: "stale-rev" });
@@ -221,7 +241,7 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
 
   //  GM-only and deliberately un-ownership-aware: deleting a document is a GM
   //  operation, an OWNER player edits but never destroys.
-  router.delete("/:id", requireAuth, requireGm, (req: Request, res: Response) => {
+  router.delete("/:id", requireAuth, requireGm, async (req: Request, res: Response) => {
     if (!opts.store) return res.status(503).json({ error: "store-unavailable" });
     const id = req.params.id ?? "";
     const existing = opts.store.getById(id);
@@ -229,8 +249,15 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     if (opts.extensionManager && isReadOnlyType(opts.extensionManager, existing.type)) {
       return res.status(403).json({ error: "read-only", type: existing.type });
     }
-    if (!opts.store.delete(id)) return res.status(404).json({ error: "not-found" });
-    opts.io.to("world").emit("documentDeleted", { type: "DocumentDeleted", id });
+    const changedBy = { kind: "user" as const, userId: req.user?.sub ?? "unknown" };
+    const deleted = await deleteDocumentWithCascade(id, {
+      store: opts.store,
+      sceneState: opts.sceneState,
+      io: opts.io,
+      hooks: opts.hooks ?? opts.extensionManager?.hooks,
+      changedBy,
+    });
+    if (!deleted) return res.status(404).json({ error: "not-found" });
     res.status(204).end();
   });
 

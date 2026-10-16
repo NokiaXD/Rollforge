@@ -23,6 +23,7 @@ import { ChatCommandRegistry } from "./extensions/registry";
 import * as chatDice from "./extensions/builtins/chatDice";
 import * as migrationsBuiltin from "./extensions/builtins/migrations";
 import { HooksEngine, type ChatSendOptions } from "@rollforge/extension-api";
+import { createNodeRecursionTracker } from "./extensions/recursionTracker";
 import { invocationStorage } from "./sync/invocationContext";
 import type { ChatMessageEvent, Document, RollActor } from "@rollforge/protocol";
 
@@ -117,7 +118,7 @@ const staticUploads = express.static(uploadsDir, {
     ? (authCfg.sessions ?? new SessionsStore(`${dataDir}/sessions.db`))
     : null;
 
-  const hooks = new HooksEngine();
+  const hooks = new HooksEngine({ recursionTracker: createNodeRecursionTracker() });
   const commandRegistry = new ChatCommandRegistry();
 
   const extensions = new ExtensionManager({
@@ -125,6 +126,8 @@ const staticUploads = express.static(uploadsDir, {
     commandRegistry,
     activationTimeoutMs: opts.activationTimeoutMs,
     getDocumentDb: () => worldDb,
+    getSceneState: () => state,
+    getSocketIO: () => io,
     getUsersAPI: () => ({
       findByName: (name: string) => {
         const target = name.trim().toLowerCase();
@@ -331,7 +334,7 @@ const staticUploads = express.static(uploadsDir, {
 
     app.use("/uploads", staticUploads);
     app.use("/api/uploads", createUploadsRouter({ dir: uploadsDir }));
-    app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions }));
+    app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
 
@@ -361,7 +364,7 @@ const staticUploads = express.static(uploadsDir, {
   } else {
     app.use("/uploads", staticUploads);
     app.use("/api/uploads", createUploadsRouter({ dir: uploadsDir }));
-    app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions }));
+    app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
     attachSync(io, {

@@ -18,6 +18,9 @@ import { join, resolve, relative, sep } from "node:path";
 //  lint.adminCommand.test.ts: one gate, and a test that keeps it the only one.
 
 const ALLOWED_WRITER_PATHS = [
+  // Centralized document operations helper (cascade unlink and hook dispatch)
+  // called by documentRoutes and ExtensionManager.
+  "src/db/documentOperations.ts",
   // The three HTTP verbs, where the scope gate and the ownership gate live.
   "src/db/documentRoutes.ts",
   // Socket intents for tokens/scenes/folders. Writes the same table, but
