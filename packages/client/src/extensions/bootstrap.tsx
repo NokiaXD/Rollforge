@@ -23,6 +23,7 @@ import { currentUser, fetchMe, authStatus } from "../state/auth";
 import { openContextMenu, openDocument } from "../state/ui";
 import { loadClientExtensions } from "./extensionLoader";
 import { addToast } from "../state/toasts";
+import { sendChatMessage } from "../net/socket";
 
 //  the client-side "extension host" seed. Builds the frozen ClientExtensionAPI
 // from the host's transport (signal store + httpPatchDocument), then hands it
@@ -176,6 +177,11 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
           ...(t.name !== undefined ? { name: t.name } : {}),
           ...(t.bars !== undefined ? { bars: t.bars } : {}),
         })),
+    },
+    chat: {
+      send: (text: string) => {
+        sendChatMessage(text);
+      },
     },
   };
   return freezeClientAPI(api);

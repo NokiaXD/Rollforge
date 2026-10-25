@@ -238,6 +238,10 @@ export interface ClientSceneAPI {
   tokens(): readonly ClientSceneToken[];
 }
 
+export interface ClientChatAPI {
+  send(text: string): void;
+}
+
 export interface ClientExtensionAPI {
   documents: ClientDocumentsAPI;
   hooks: HooksAPI;
@@ -245,6 +249,7 @@ export interface ClientExtensionAPI {
   context: ClientExtensionContext;
   canvas: ClientCanvasAPI;
   scene: ClientSceneAPI;
+  chat: ClientChatAPI;
 }
 
 //  re-exported so clients don't need a second import line.

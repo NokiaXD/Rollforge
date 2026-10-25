@@ -52,6 +52,9 @@ function makeApi(): ClientExtensionAPI {
       units: () => "ft",
       tokens: () => [],
     },
+    chat: {
+      send: () => {},
+    },
   };
 }
 
@@ -63,6 +66,7 @@ describe("freezeClientAPI", () => {
     expect(Object.isFrozen(frozen.documents)).toBe(true);
     expect(Object.isFrozen(frozen.ui)).toBe(true);
     expect(Object.isFrozen(frozen.context)).toBe(true);
+    expect(Object.isFrozen(frozen.chat)).toBe(true);
     expect(() => {
       (frozen.context as { userId: string }).userId = "modified";
     }).toThrow();
@@ -77,12 +81,11 @@ describe("freezeClientAPI", () => {
     }).toThrow();
   });
 
-  it("exposes exactly the six top-level keys", () => {
+  it("exposes exactly the seven top-level keys", () => {
     const frozen = freezeClientAPI(makeApi());
-    //  `canvas` + `scene` added in Paso 24 (the `ruler` extension). §13 covers
-    //  the shape of `api` under semver, so the contract is asserted here.
     expect(Object.keys(frozen).sort()).toEqual([
       "canvas",
+      "chat",
       "context",
       "documents",
       "hooks",

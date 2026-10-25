@@ -132,9 +132,16 @@ export function ChatView() {
                     <span class="text-fuchsia-300 font-medium">→ {m.whisperTo}</span>
                   )}
                 </div>
-                <div class={`wrap-break-word font-mono text-fg ${isRoll ? "font-medium text-sm" : ""}`}>
-                  {m.text}
-                </div>
+                {/<\/?[a-z][\s\S]*>/i.test(m.text) ? (
+                  <div
+                    class="wrap-break-word text-fg"
+                    dangerouslySetInnerHTML={{ __html: m.text }}
+                  />
+                ) : (
+                  <div class={`wrap-break-word font-mono whitespace-pre-wrap text-fg ${isRoll ? "font-medium text-sm" : ""}`}>
+                    {m.text}
+                  </div>
+                )}
                 {isRoll && m.rolls && m.result && (
                   <div class="mt-1.5 border-t border-white/5 pt-1.5">
                     <RollHeader rolls={m.rolls} />
