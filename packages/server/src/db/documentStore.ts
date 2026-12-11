@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS documents (
   id TEXT PRIMARY KEY,
   type TEXT NOT NULL,
   name TEXT NOT NULL,
+  parent_id TEXT,
   data TEXT NOT NULL,
   rev INTEGER NOT NULL DEFAULT 0,
   schema_version INTEGER NOT NULL DEFAULT 0,
@@ -13,12 +14,14 @@ CREATE TABLE IF NOT EXISTS documents (
   updated_at INTEGER NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_documents_type ON documents(type);
+CREATE INDEX IF NOT EXISTS idx_documents_parent ON documents(parent_id);
 `;
 
 interface Row {
   id: string;
   type: string;
   name: string;
+  parent_id: string | null;
   data: string;
   rev: number;
   schema_version: number;
@@ -69,7 +72,7 @@ export class DocumentStore {
   getById<T = unknown>(id: string): Document<T> | null {
     const row = this.db
       .prepare<[string], Row>(
-        "SELECT id, type, name, data, rev, schema_version, migration_status, updated_at FROM documents WHERE id = ?",
+        "SELECT id, type, name, parent_id, data, rev, schema_version, migration_status, updated_at FROM documents WHERE id = ?",
       )
       .get(id);
     return row ? this.toDoc<T>(row) : null;
@@ -78,9 +81,24 @@ export class DocumentStore {
   getByType<T = unknown>(type: string): Document<T>[] {
     const rows = this.db
       .prepare<[string], Row>(
-        "SELECT id, type, name, data, rev, schema_version, migration_status, updated_at FROM documents WHERE type = ? ORDER BY id",
+        "SELECT id, type, name, parent_id, data, rev, schema_version, migration_status, updated_at FROM documents WHERE type = ? ORDER BY id",
       )
       .all(type);
+    return rows.map((r) => this.toDoc<T>(r));
+  }
+
+  getByParent<T = unknown>(parentId: string, type?: string): Document<T>[] {
+    const rows = type
+      ? this.db
+          .prepare<[string, string], Row>(
+            "SELECT id, type, name, parent_id, data, rev, schema_version, migration_status, updated_at FROM documents WHERE parent_id = ? AND type = ? ORDER BY id",
+          )
+          .all(parentId, type)
+      : this.db
+          .prepare<[string], Row>(
+            "SELECT id, type, name, parent_id, data, rev, schema_version, migration_status, updated_at FROM documents WHERE parent_id = ? ORDER BY id",
+          )
+          .all(parentId);
     return rows.map((r) => this.toDoc<T>(r));
   }
 
@@ -100,12 +118,13 @@ export class DocumentStore {
       const rest = this.serializeRest(input);
       this.db
         .prepare(
-          "INSERT INTO documents (id, type, name, data, rev, schema_version, migration_status, updated_at) VALUES (?, ?, ?, ?, 0, ?, ?, ?)",
+          "INSERT INTO documents (id, type, name, parent_id, data, rev, schema_version, migration_status, updated_at) VALUES (?, ?, ?, ?, ?, 0, ?, ?, ?)",
         )
         .run(
           input.id,
           input.type,
           input.name,
+          input.parentId ?? null,
           JSON.stringify(rest),
           schemaVersion,
           migrationStatus,
@@ -130,11 +149,12 @@ export class DocumentStore {
       const rest = this.serializeRest(input);
       this.db
         .prepare(
-          "UPDATE documents SET type = ?, name = ?, data = ?, rev = ?, schema_version = ?, migration_status = ?, updated_at = ? WHERE id = ?",
+          "UPDATE documents SET type = ?, name = ?, parent_id = ?, data = ?, rev = ?, schema_version = ?, migration_status = ?, updated_at = ? WHERE id = ?",
         )
         .run(
           input.type,
           input.name,
+          input.parentId ?? null,
           JSON.stringify(rest),
           newRev,
           input.schemaVersion,
@@ -181,6 +201,7 @@ export class DocumentStore {
       system: data.system,
       flags: data.flags,
       ownership: data.ownership,
+      ...(row.parent_id !== null ? { parentId: row.parent_id } : {}),
       ...(data.img !== undefined ? { img: data.img } : {}),
       schemaVersion: row.schema_version,
       migrationStatus: row.migration_status,

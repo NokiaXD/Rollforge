@@ -14,6 +14,7 @@ export interface DocumentTypeEntry {
   // The server always reports it (documentTypesRoute.ts), defaulting omitted
   // manifest scopes to "campaign". Optional here only for test fixtures.
   scope?: "campaign" | "compendium";
+  importAs?: string;
 }
 
 export const documentTypes = signal<readonly DocumentTypeEntry[]>([]);

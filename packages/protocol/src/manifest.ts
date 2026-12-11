@@ -28,6 +28,7 @@ export interface DocumentTypeContribution {
   base: "Actor" | "Item" | "Scene";
   schemaVersion: number;
   scope?: DocumentTypeScope;
+  importAs?: string;
 }
 
 export interface SheetContribution {

@@ -80,6 +80,12 @@ export function migrate(db: DB): void {
         CREATE INDEX IF NOT EXISTS idx_mig_snap_doc ON document_migration_snapshots(doc_id);
       `);
     }
+    if (from < 5) {
+      db.exec(`
+        ALTER TABLE documents ADD COLUMN parent_id TEXT;
+        CREATE INDEX IF NOT EXISTS idx_documents_parent ON documents(parent_id);
+      `);
+    }
     db.prepare(`INSERT OR REPLACE INTO _meta (key, v) VALUES ('coreSchemaVersion', ?)`).run(
       CORE_SCHEMA_VERSION,
     );

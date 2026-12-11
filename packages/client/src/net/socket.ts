@@ -7,6 +7,7 @@ import type {
   RollActorRef,
   SceneEvent,
   SceneSystem,
+  UpdateTokenIntent,
 } from "@rollforge/protocol";
 import {
   activeSceneId,
@@ -20,7 +21,7 @@ import {
   type Token,
 } from "../state/scene";
 import { appendMessage, replaceMessages } from "../state/chat";
-import { upsertDocument, removeDocument } from "../state/documents";
+import { upsertDocumentFromEvent, removeDocument } from "../state/documents";
 import { closeDocument } from "../state/ui";
 import { shouldShowChatToast, formatChatToastText } from "../state/layoutTransitions";
 import {
@@ -80,6 +81,15 @@ export function connectSocket(): Socket {
       }
       return;
     }
+    if (ev.type === "DocumentCreated" || ev.type === "DocumentUpdated") {
+      upsertDocumentFromEvent(ev.document);
+      return;
+    }
+    if (ev.type === "DocumentDeleted") {
+      removeDocument(ev.id);
+      closeDocument(ev.id);
+      return;
+    }
     applyEvent(ev);
   });
 
@@ -124,15 +134,6 @@ export function connectSocket(): Socket {
 
   socket.on("chatHistory", (h: ChatHistoryEvent) => {
     replaceMessages(h.messages);
-  });
-
-  socket.on("documentUpdated", (ev: { type: "DocumentUpdated"; document: import("@rollforge/protocol").Document }) => {
-    upsertDocument(ev.document);
-  });
-
-  socket.on("documentDeleted", (ev: { type: "DocumentDeleted"; id: string }) => {
-    removeDocument(ev.id);
-    closeDocument(ev.id);
   });
 
   // Sync joinScene/leaveScene with currentSceneId (derived from role).
@@ -203,12 +204,30 @@ export function sendIntent(intent: Intent): void {
   connectSocket().emit("intent", intent);
 }
 
-export function createTokenRequest(sceneId: string, x: number, y: number): void {
-  connectSocket().emit("createToken", { sceneId, x, y });
+export function createTokenRequest(
+  sceneId: string,
+  x: number,
+  y: number,
+  opts?: { actorId?: string },
+): void {
+  connectSocket().emit("createToken", {
+    sceneId,
+    x,
+    y,
+    ...(opts?.actorId !== undefined ? { actorId: opts.actorId } : {}),
+  });
 }
 
 export function deleteTokenRequest(sceneId: string, tokenId: string): void {
   sendIntent({ type: "DeleteToken", sceneId, tokenId });
+}
+
+export function updateTokenRequest(
+  sceneId: string,
+  tokenId: string,
+  patch: UpdateTokenIntent["patch"],
+): void {
+  sendIntent({ type: "UpdateToken", sceneId, tokenId, patch });
 }
 
 export function sendChatMessage(text: string, actor?: RollActorRef): void {

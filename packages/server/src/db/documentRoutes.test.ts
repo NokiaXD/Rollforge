@@ -170,25 +170,93 @@ describe("documents HTTP integration", () => {
     expect(r.status).toBe(404);
   });
 
-  it("broadcasts documentUpdated after PATCH (GM edits propagate)", async () => {
+  it("broadcasts DocumentUpdated on event after PATCH (GM edits propagate)", async () => {
     await request({ port, method: "POST", path: "/api/documents", cookie: gmCookie, body: makeActor("a1", gmName) });
-    const sub: ClientSocket = ioClient(`http://127.0.0.1:${port}`, { path: "/socket.io", transports: ["websocket"], forceNew: true });
+    const sub: ClientSocket = ioClient(`http://127.0.0.1:${port}`, {
+      path: "/socket.io",
+      transports: ["websocket"],
+      forceNew: true,
+      extraHeaders: { cookie: gmCookie },
+    });
     await new Promise<void>((resolve, reject) => {
-      sub.once("connect", () => resolve());
+      sub.once("you", () => resolve());
       sub.once("connect_error", (e) => reject(e));
       setTimeout(() => reject(new Error("connect timeout")), 3000);
     });
-    const got = new Promise<{ document: Document }>((resolve) => {
-      sub.on("documentUpdated", (payload: { document: Document }) => resolve(payload));
+    const got = new Promise<{ type: string; document: Document }>((resolve) => {
+      sub.on("event", (ev: { type: string; document?: Document }) => {
+        if (ev.type === "DocumentUpdated" && ev.document) resolve({ type: ev.type, document: ev.document });
+      });
     });
     await request({ port, method: "PATCH", path: "/api/documents/a1", cookie: gmCookie, body: { "system.hp.value": 3 } });
     const ev = await Promise.race([
       got,
-      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout waiting for documentUpdated")), 3000)),
+      new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout waiting for DocumentUpdated")), 3000)),
     ]);
     expect(ev.document._rev).toBe(1);
     expect((ev.document.system as { hp: { value: number } }).hp.value).toBe(3);
     sub.disconnect();
+  });
+
+  it("filters Document events by ownership, redacts LIMITED system, and emits DocumentDeleted when revoked to NONE", async () => {
+    await request({
+      port,
+      method: "POST",
+      path: "/api/documents",
+      cookie: gmCookie,
+      body: { ...makeActor("sec-1", gmName), ownership: { [playerName]: "OBSERVER", default: "NONE" } },
+    });
+
+    const playerSub: ClientSocket = ioClient(`http://127.0.0.1:${port}`, {
+      path: "/socket.io",
+      transports: ["websocket"],
+      forceNew: true,
+      extraHeaders: { cookie: playerCookie },
+    });
+    const anonSub: ClientSocket = ioClient(`http://127.0.0.1:${port}`, {
+      path: "/socket.io",
+      transports: ["websocket"],
+      forceNew: true,
+    });
+    await Promise.all([
+      new Promise<void>((r) => playerSub.once("you", () => r())),
+      new Promise<void>((r) => anonSub.once("you", () => r())),
+    ]);
+
+    const playerEvents: Array<{ type: string; document?: Document; id?: string }> = [];
+    const anonEvents: Array<{ type: string }> = [];
+    playerSub.on("event", (ev) => {
+      if (ev.type === "DocumentCreated" || ev.type === "DocumentUpdated" || ev.type === "DocumentDeleted") {
+        playerEvents.push(ev);
+      }
+    });
+    anonSub.on("event", (ev) => {
+      if (ev.type === "DocumentCreated" || ev.type === "DocumentUpdated" || ev.type === "DocumentDeleted") {
+        anonEvents.push(ev);
+      }
+    });
+
+    // 1. OBSERVER receives full system
+    await request({ port, method: "PATCH", path: "/api/documents/sec-1", cookie: gmCookie, body: { "system.hp.value": 5 } });
+    await new Promise((r) => setTimeout(r, 80));
+    expect(anonEvents).toHaveLength(0);
+    expect(playerEvents.at(-1)?.type).toBe("DocumentUpdated");
+    expect((playerEvents.at(-1)?.document?.system as { hp?: { value: number } })?.hp?.value).toBe(5);
+
+    // 2. Downgrade to LIMITED -> system is redacted to {}
+    await request({ port, method: "PATCH", path: "/api/documents/sec-1", cookie: gmCookie, body: { [`ownership.${playerName}`]: "LIMITED" } });
+    await new Promise((r) => setTimeout(r, 80));
+    expect(playerEvents.at(-1)?.type).toBe("DocumentUpdated");
+    expect(playerEvents.at(-1)?.document?.system).toEqual({});
+
+    // 3. Revoke to NONE -> player receives DocumentDeleted
+    await request({ port, method: "PATCH", path: "/api/documents/sec-1", cookie: gmCookie, body: { [`ownership.${playerName}`]: "NONE" } });
+    await new Promise((r) => setTimeout(r, 80));
+    expect(playerEvents.at(-1)).toEqual({ type: "DocumentDeleted", id: "sec-1" });
+    expect(anonEvents).toHaveLength(0);
+
+    playerSub.disconnect();
+    anonSub.disconnect();
   });
 
   it("DELETE by GM removes the document; Player gets 403; missing id 404s", async () => {
@@ -478,5 +546,103 @@ describe("compendium import + scope gate", () => {
     // getCurrentSchemaVersion is wired from the manifest declaration, so a
     // new document of a v2 type starts at v2 instead of walking 0→2.
     expect((JSON.parse(r.body) as Document).schemaVersion).toBe(2);
+  });
+
+  it("owned items: POST { sourceId, parentId }, inherits ownership, GET ?parentId, and cascade delete/clone", async () => {
+    const pName = "player-owned";
+    const reg = await request({
+      port, method: "POST", path: "/api/auth/register",
+      body: { username: pName, password: "password123" },
+    });
+    const pCookie = reg.setCookie?.split(";")[0] ?? "";
+
+    // GM creates actor owned by pName and a compendium-like item
+    await request({
+      port, method: "POST", path: "/api/documents", cookie: gmCookie,
+      body: { id: "pc-1", type: "Actor", name: "PC", system: {}, flags: {}, ownership: { [pName]: "OWNER" } },
+    });
+    await request({
+      port, method: "POST", path: "/api/documents", cookie: gmCookie,
+      body: { id: "src-sword", type: "camp-actor", name: "Sword", system: { ac: 1 }, flags: {}, ownership: {} },
+    });
+
+    // Player (OWNER of pc-1) can instantiate src-sword into pc-1 via { sourceId, parentId }
+    const addChild = await request({
+      port, method: "POST", path: "/api/documents", cookie: pCookie,
+      body: { id: "pc-1-sword", type: "camp-actor", sourceId: "src-sword", parentId: "pc-1" },
+    });
+    expect(addChild.status).toBe(201);
+    const child = JSON.parse(addChild.body) as Document;
+    expect(child.parentId).toBe("pc-1");
+    expect(child.ownership).toEqual({});
+
+    // Player inherits OWNER from pc-1 and can PATCH the child
+    const patchChild = await request({
+      port, method: "PATCH", path: "/api/documents/pc-1-sword", cookie: pCookie,
+      body: { name: "Magic Sword" },
+    });
+    expect(patchChild.status).toBe(200);
+
+    // GET /api/documents?parentId=pc-1 returns children
+    const listChildren = await request({ port, method: "GET", path: "/api/documents?parentId=pc-1", cookie: pCookie });
+    expect(listChildren.status).toBe(200);
+    expect((JSON.parse(listChildren.body) as Document[]).map((d) => d.id)).toEqual(["pc-1-sword"]);
+
+    // Cloning pc-1 without parentId clones its children in cascade
+    const cloneActor = await request({
+      port, method: "POST", path: "/api/documents", cookie: gmCookie,
+      body: { id: "pc-2", type: "Actor", sourceId: "pc-1" },
+    });
+    expect(cloneActor.status).toBe(201);
+    const clonedChildren = store.getByParent("pc-2");
+    expect(clonedChildren).toHaveLength(1);
+    expect(clonedChildren[0]?.name).toBe("Magic Sword");
+
+    // Deleting pc-1 deletes pc-1-sword in cascade
+    const delParent = await request({ port, method: "DELETE", path: "/api/documents/pc-1", cookie: gmCookie });
+    expect(delParent.status).toBe(204);
+    expect(store.getById("pc-1-sword")).toBeNull();
+  });
+
+  it("GET enforces ownership (NONE=403, LIMITED redacts system) and PATCH ownership is GM-only", async () => {
+    const pName = "player-sec";
+    const reg = await request({
+      port, method: "POST", path: "/api/auth/register",
+      body: { username: pName, password: "password123" },
+    });
+    const pCookie = reg.setCookie?.split(";")[0] ?? "";
+
+    await request({
+      port, method: "POST", path: "/api/documents", cookie: gmCookie,
+      body: { id: "secret-npc", type: "Actor", name: "Secret", system: { hp: { value: 99 } }, flags: {}, ownership: { default: "NONE" } },
+    });
+    await request({
+      port, method: "POST", path: "/api/documents", cookie: gmCookie,
+      body: { id: "limited-npc", type: "Actor", name: "Limited", system: { hp: { value: 42 } }, flags: {}, ownership: { default: "LIMITED" } },
+    });
+    await request({
+      port, method: "POST", path: "/api/documents", cookie: gmCookie,
+      body: { id: "owned-pc", type: "Actor", name: "Owned", system: { hp: { value: 15 } }, flags: {}, ownership: { [pName]: "OWNER" } },
+    });
+
+    const getNone = await request({ port, method: "GET", path: "/api/documents/secret-npc", cookie: pCookie });
+    expect(getNone.status).toBe(403);
+
+    const getLimited = await request({ port, method: "GET", path: "/api/documents/limited-npc", cookie: pCookie });
+    expect(getLimited.status).toBe(200);
+    expect((JSON.parse(getLimited.body) as Document).system).toEqual({});
+
+    const listActors = await request({ port, method: "GET", path: "/api/documents?type=Actor", cookie: pCookie });
+    expect(listActors.status).toBe(200);
+    const listed = JSON.parse(listActors.body) as Document[];
+    expect(listed.map((d) => d.id)).toEqual(["limited-npc", "owned-pc"]);
+    expect(listed.find((d) => d.id === "limited-npc")?.system).toEqual({});
+
+    // Player OWNER cannot escalate/modify ownership field
+    const patchOwn = await request({
+      port, method: "PATCH", path: "/api/documents/owned-pc", cookie: pCookie,
+      body: { "ownership.default": "OWNER" },
+    });
+    expect(patchOwn.status).toBe(403);
   });
 });

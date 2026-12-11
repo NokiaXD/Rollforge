@@ -104,6 +104,13 @@ export interface ClientImagePickerProps {
   compact?: boolean;
 }
 
+export interface DocumentDragPayload {
+  documentId: string;
+  type: string;
+  scope: "campaign" | "compendium";
+  importAs?: string;
+}
+
 export interface ClientUIAPI {
   registerSheet(opts: {
     documentType: string;
@@ -141,6 +148,17 @@ export interface ClientUIAPI {
     pos: { x: number; y: number },
     items: readonly ClientContextMenuItem[],
   ): void;
+  makeDocumentDraggable(payload: DocumentDragPayload): {
+    draggable: true;
+    onDragStart: (e: DragEvent) => void;
+  };
+  makeDocumentDropZone(
+    onDrop: (payload: DocumentDragPayload, e: DragEvent) => void,
+  ): {
+    onDragOver: (e: DragEvent) => void;
+    onDrop: (e: DragEvent) => void;
+  };
+  readDocumentDrop(e: DragEvent): DocumentDragPayload | null;
   //  The host's OWN preact, handed over for the same reason as
   //  `api.canvas.pixi`: a raw-served extension file must not `import "preact"`.
   //  The import map only exists under the Vite dev server, and even there

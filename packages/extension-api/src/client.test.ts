@@ -19,6 +19,9 @@ function makeApi(): ClientExtensionAPI {
     openDocument: () => {},
     openModal: () => {},
     openContextMenu: () => {},
+    makeDocumentDraggable: () => ({ draggable: true, onDragStart: () => {} }),
+    makeDocumentDropZone: () => ({ onDragOver: () => {}, onDrop: () => {} }),
+    readDocumentDrop: () => null,
     closeModal: () => {},
     imagePicker: () => null,
     preact: {
@@ -159,11 +162,14 @@ describe("freezeClientAPI", () => {
     expect(Object.keys(frozen.ui).sort()).toEqual([
       "closeModal",
       "imagePicker",
+      "makeDocumentDraggable",
+      "makeDocumentDropZone",
       "notify",
       "openContextMenu",
       "openDocument",
       "openModal",
       "preact",
+      "readDocumentDrop",
       "registerPanel",
       "registerSheet",
     ]);

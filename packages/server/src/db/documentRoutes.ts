@@ -1,10 +1,12 @@
 import { Router, type Request, type Response } from "express";
+import { randomUUID } from "node:crypto";
 import type { Server as SocketIOServer } from "socket.io";
 import type { Document } from "@rollforge/protocol";
 import type { DocumentStore } from "./documentStore";
 import { requireAuth, requireGm } from "../auth/middleware";
 import type { ExtensionManager } from "../extensions/manager";
 import { isExtensionReady, isMigrationUnblocked, isReadOnlyType } from "./documentsGate";
+import { effectiveOwnershipLevel, redactDocumentForLevel, canEditOwnership } from "../security/authorize";
 
 //  tiny path setter; arrays inferred from numeric segments.
 export function setInPath(target: Record<string, unknown>, path: string, value: unknown): void {
@@ -29,6 +31,7 @@ import {
   saveDocumentWithHooks,
   updateDocumentWithHooks,
   deleteDocumentWithCascade,
+  emitDocumentEvent,
 } from "./documentOperations";
 
 export interface DocumentRoutesOpts {
@@ -39,22 +42,29 @@ export interface DocumentRoutesOpts {
   hooks?: HooksEngine;
 }
 
-export interface DocumentUpdatedEvent {
-  type: "DocumentUpdated";
-  document: Document;
-}
-
-function broadcast(io: SocketIOServer, doc: Document): void {
-  io.to("world").emit("documentUpdated", { type: "DocumentUpdated", document: doc });
-}
-
 export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
   const router = Router();
 
   router.get("/", requireAuth, (req: Request, res: Response) => {
     if (!opts.store) return res.status(503).json({ error: "store-unavailable" });
     const type = typeof req.query.type === "string" && req.query.type ? req.query.type : null;
-    res.json(type ? opts.store.getByType(type) : []);
+    const parentId =
+      typeof req.query.parentId === "string" && req.query.parentId ? req.query.parentId : null;
+    const rawList = parentId
+      ? opts.store.getByParent(parentId, type ?? undefined)
+      : type
+        ? opts.store.getByType(type)
+        : [];
+    const userId = req.user?.sub ?? "";
+    const isGM = req.user?.role === "GM";
+    const getParent = (pid: string) => opts.store?.getById(pid) ?? null;
+    const visible = rawList
+      .map((doc) => {
+        const level = effectiveOwnershipLevel(userId, doc, isGM, getParent);
+        return redactDocumentForLevel(doc, level);
+      })
+      .filter((d): d is Document => d !== null);
+    res.json(visible);
   });
 
   router.get("/:id", requireAuth, async (req: Request, res: Response) => {
@@ -70,12 +80,19 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       ? await opts.extensionManager.migrateIfStale(id)
       : opts.store.getById(id);
     if (!doc) return res.status(404).json({ error: "not-found" });
-    res.json(doc);
+    const userId = req.user?.sub ?? "";
+    const isGM = req.user?.role === "GM";
+    const level = effectiveOwnershipLevel(userId, doc, isGM, (pid) => opts.store?.getById(pid) ?? null);
+    const visible = redactDocumentForLevel(doc, level);
+    if (!visible) return res.status(403).json({ error: "forbidden" });
+    res.json(visible);
   });
 
-  router.post("/", requireAuth, requireGm, async (req: Request, res: Response) => {
+  router.post("/", requireAuth, async (req: Request, res: Response) => {
     if (!opts.store) return res.status(503).json({ error: "store-unavailable" });
     const input = req.body as Partial<Document> | undefined;
+    const userId = req.user?.sub ?? "";
+    const isGM = req.user?.role === "GM";
 
     //  A client must never be able to name the schemaVersion of a document
     //  it creates. save() resolves `input.schemaVersion ?? resolver(type)`,
@@ -90,12 +107,34 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       sourceId?: string;
     };
 
+    if (fields.parentId !== undefined) {
+      if (typeof fields.parentId !== "string" || !/^[a-zA-Z0-9_-]{1,128}$/.test(fields.parentId)) {
+        return res.status(400).json({ error: "bad-request" });
+      }
+      const parent = opts.store.getById(fields.parentId);
+      if (!parent) return res.status(404).json({ error: "parent-not-found" });
+      const parentLevel = effectiveOwnershipLevel(
+        userId,
+        parent,
+        isGM,
+        (pid) => opts.store?.getById(pid) ?? null,
+      );
+      if (parentLevel !== "OWNER") {
+        return res.status(403).json({ error: "forbidden" });
+      }
+    } else if (!isGM) {
+      return res.status(403).json({ error: "forbidden" });
+    }
+
     // ---- import: copy an existing document into a new id/type -----------
-    // The client sends { id, type, sourceId, name?, ownership? } and NO
+    // The client sends { id, type, sourceId, name?, ownership?, parentId? } and NO
     // system. The host resolves the source, migrates it if stale, and only
     // then copies it — so an import can never carry a half-migrated system,
     // regardless of what the client believes it is holding.
     if (typeof fields.sourceId === "string") {
+      if (!isGM && !fields.parentId) {
+        return res.status(403).json({ error: "forbidden" });
+      }
       if (!opts.extensionManager) {
         return res.status(503).json({ error: "extension-not-ready", type: fields.type });
       }
@@ -136,19 +175,52 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
         // Born at the SOURCE's version (that is the version the content
         // actually is), then walked up to the target's current version by
         // the target's own chain below.
+        const { sourceId: _discardSource, ...docFields } = fields;
         const doc = opts.store.save({
-          ...fields,
+          ...docFields,
           id: fields.id,
           type: fields.type,
           name: fields.name ?? source.name,
           system: source.system,
           flags: source.flags,
-          ownership: fields.ownership ?? { default: "LIMITED" },
+          ownership: fields.ownership ?? (fields.parentId ? {} : { default: "LIMITED" }),
           schemaVersion: source.schemaVersion,
         } as Omit<Document, "_rev">);
         const final =
           (await opts.extensionManager.migrateIfStale(doc.id)) ?? doc;
-        broadcast(opts.io, final);
+        const getParent = (pid: string) => opts.store?.getById(pid) ?? null;
+        emitDocumentEvent(opts.io, "created", final, undefined, getParent);
+
+        // When cloning a top-level document (no parentId), also clone its children in cascade.
+        if (!fields.parentId) {
+          const cloneChildren = async (srcParentId: string, dstParentId: string): Promise<void> => {
+            const children = opts.store!.getByParent(srcParentId);
+            for (const child of children) {
+              const migratedChild = (await opts.extensionManager!.migrateIfStale(child.id)) ?? child;
+              const rawId = `${dstParentId}-${migratedChild.id}`.slice(0, 128);
+              const childId = opts.store!.getById(rawId)
+                ? `${dstParentId.slice(0, 80)}-${randomUUID().slice(0, 12)}`
+                : rawId;
+              const savedChild = opts.store!.save({
+                id: childId,
+                type: migratedChild.type,
+                name: migratedChild.name,
+                ...(migratedChild.img !== undefined ? { img: migratedChild.img } : {}),
+                parentId: dstParentId,
+                system: structuredClone(migratedChild.system),
+                flags: structuredClone(migratedChild.flags),
+                ownership: structuredClone(migratedChild.ownership),
+                schemaVersion: migratedChild.schemaVersion,
+              });
+              const finalChild =
+                (await opts.extensionManager!.migrateIfStale(savedChild.id)) ?? savedChild;
+              emitDocumentEvent(opts.io, "created", finalChild, undefined, getParent);
+              await cloneChildren(migratedChild.id, finalChild.id);
+            }
+          };
+          await cloneChildren(source.id, final.id);
+        }
+
         res.status(201).json(final);
       } catch {
         res.status(409).json({ error: "id-exists" });
@@ -200,11 +272,15 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     const id = req.params.id ?? "";
     const existing = opts.store.getById(id);
     if (!existing) return res.status(404).json({ error: "not-found" });
-    const username = req.user?.sub;
+    const username = req.user?.sub ?? "";
     const isGM = req.user?.role === "GM";
-    const ownership = existing.ownership as Record<string, string>;
-    const isOwner = !!username && ownership[username] === "OWNER";
-    if (!isGM && !isOwner) return res.status(403).json({ error: "forbidden" });
+    const level = effectiveOwnershipLevel(
+      username,
+      existing,
+      isGM,
+      (pid) => opts.store?.getById(pid) ?? null,
+    );
+    if (level !== "OWNER") return res.status(403).json({ error: "forbidden" });
     if (
       opts.extensionManager &&
       isReadOnlyType(opts.extensionManager, existing.type)
@@ -221,6 +297,12 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       return res.status(409).json({ error: "migration-blocked", id });
     }
     const patches = (req.body ?? {}) as Record<string, unknown>;
+    if (
+      !canEditOwnership(isGM) &&
+      Object.keys(patches).some((k) => k === "ownership" || k.startsWith("ownership."))
+    ) {
+      return res.status(403).json({ error: "forbidden" });
+    }
     const draft = JSON.parse(JSON.stringify(existing)) as Document;
     for (const [path, value] of Object.entries(patches)) {
       setInPath(draft as unknown as Record<string, unknown>, path, value);

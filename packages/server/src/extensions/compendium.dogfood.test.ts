@@ -95,10 +95,12 @@ describe("compendium extension, booted from disk", () => {
   });
 
   it("load broadcasts every created pack entry (no page refresh needed)", async () => {
+    const cookie = await registerGm("gm-socket");
     const sub: ClientSocket = ioClient(`http://127.0.0.1:${port}`, {
       path: "/socket.io",
       transports: ["websocket"],
       forceNew: true,
+      extraHeaders: { cookie },
     });
     // "you" is emitted right after socket.join("world"), so waiting for it
     // removes the race between the client's connect and the room join.
@@ -110,9 +112,11 @@ describe("compendium extension, booted from disk", () => {
 
     const ids: string[] = [];
     const allNine = new Promise<void>((resolve) => {
-      sub.on("documentUpdated", (payload: { document: { id: string } }) => {
-        ids.push(payload.document.id);
-        if (ids.length >= 9) resolve();
+      sub.on("event", (ev: { type: string; document?: { id: string } }) => {
+        if ((ev.type === "DocumentCreated" || ev.type === "DocumentUpdated") && ev.document) {
+          ids.push(ev.document.id);
+          if (ids.length >= 9) resolve();
+        }
       });
     });
 

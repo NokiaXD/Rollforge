@@ -517,6 +517,20 @@ export class ExtensionManager {
         const hasMore = offset + limit < total;
         return { items, total, hasMore };
       },
+      listChildren: async <T extends Document = Document>(
+        parentId: string,
+        opts?: { type?: string; limit?: number; offset?: number },
+      ): Promise<DocumentListResult<T>> => {
+        const store = this.getDocumentStore ? this.getDocumentStore() : null;
+        if (!store) throw new Error("Document API not available");
+        const all = store.getByParent(parentId, opts?.type) as T[];
+        const limit = opts?.limit ?? 100;
+        const offset = opts?.offset ?? 0;
+        const total = all.length;
+        const items = all.slice(offset, offset + limit);
+        const hasMore = offset + limit < total;
+        return { items, total, hasMore };
+      },
       query: async <T extends Document = Document>(
         type: string,
         filter: (doc: T) => boolean,

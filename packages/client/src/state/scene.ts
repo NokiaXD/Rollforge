@@ -116,6 +116,7 @@ export function applyEvent(ev: SceneEvent): void {
         ...(ev.patch.name !== undefined ? { name: ev.patch.name } : {}),
         ...(ev.patch.img !== undefined ? { img: ev.patch.img } : {}),
         ...(ev.patch.bars != null ? { bars: ev.patch.bars } : {}),
+        ...(ev.patch.ownership !== undefined ? { ownership: ev.patch.ownership } : {}),
       };
       if (ev.patch.actorId === null || (ev.patch.actorId === undefined && "actorId" in ev.patch)) {
         delete nextToken.actorId;

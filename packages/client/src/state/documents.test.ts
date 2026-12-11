@@ -3,6 +3,7 @@ import {
   actorTypes,
   documents,
   upsertDocument,
+  upsertDocumentFromEvent,
   removeDocument,
   getDocument,
   getInPath,
@@ -32,6 +33,17 @@ describe("documents state", () => {
     const a = actorDoc("a1");
     upsertDocument(a);
     expect(getDocument("a1")?.name).toBe("A");
+  });
+
+  it("upsertDocumentFromEvent ignores stale or equal _rev and applies newer _rev", () => {
+    upsertDocument({ ...actorDoc("a1"), name: "Current", _rev: 3 });
+    upsertDocumentFromEvent({ ...actorDoc("a1"), name: "Stale", _rev: 2 });
+    upsertDocumentFromEvent({ ...actorDoc("a1"), name: "Equal", _rev: 3 });
+    expect(getDocument("a1")?.name).toBe("Current");
+
+    upsertDocumentFromEvent({ ...actorDoc("a1"), name: "Newer", _rev: 4 });
+    expect(getDocument("a1")?.name).toBe("Newer");
+    expect(getDocument("a1")?._rev).toBe(4);
   });
 
   it("removeDocument removes from the map", () => {

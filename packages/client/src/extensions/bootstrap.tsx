@@ -21,6 +21,7 @@ import { httpPatchDocument, httpPostDocument } from "./documentTransport";
 import { fetchDocumentTypes } from "../state/extensionSources";
 import { currentUser, fetchMe, authStatus } from "../state/auth";
 import { openContextMenu, openDocument } from "../state/ui";
+import { makeDocumentDraggable, makeDocumentDropZone, readDocumentDrop } from "../state/dragDrop";
 import { loadClientExtensions } from "./extensionLoader";
 import { addToast } from "../state/toasts";
 import { sendChatMessage } from "../net/socket";
@@ -132,6 +133,9 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       openContextMenu: (pos, items) => {
         openContextMenu({ clientX: pos.x, clientY: pos.y }, [...items]);
       },
+      makeDocumentDraggable,
+      makeDocumentDropZone,
+      readDocumentDrop,
       //  The host's preact, so a raw-served extension file never has to import
       //  it (see ClientPreactAPI: the import map gives it a second instance).
       preact: { h, Fragment, createContext, useState, useRef, useEffect, useMemo, useCallback, useContext },

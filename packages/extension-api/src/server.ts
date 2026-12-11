@@ -26,6 +26,10 @@ export interface DocumentsAPI {
     type: string,
     opts?: { limit?: number; offset?: number },
   ): Promise<DocumentListResult<T>>;
+  listChildren<T extends Document = Document>(
+    parentId: string,
+    opts?: { type?: string; limit?: number; offset?: number },
+  ): Promise<DocumentListResult<T>>;
   query<T extends Document = Document>(
     type: string,
     filter: (doc: T) => boolean,

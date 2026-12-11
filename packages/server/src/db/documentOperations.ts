@@ -3,6 +3,52 @@ import type { Document, ChangeOrigin } from "@rollforge/protocol";
 import type { HooksEngine } from "@rollforge/extension-api";
 import type { DocumentStore } from "./documentStore";
 import type { SceneState } from "../sync/sceneState";
+import { effectiveOwnershipLevel, redactDocumentForLevel } from "../security/authorize";
+
+export function emitDocumentEvent(
+  io: SocketIOServer,
+  kind: "created" | "updated" | "deleted",
+  doc: Document<unknown>,
+  existingBefore?: Document<unknown>,
+  getParent?: (parentId: string) => Document<unknown> | null,
+): void {
+  const worldRoom = io.sockets.adapter.rooms.get("world");
+  if (!worldRoom) return;
+
+  for (const sid of worldRoom) {
+    const sock = io.sockets.sockets.get(sid);
+    if (!sock) continue;
+    const userId = (sock.data.userId as string | undefined) ?? `user-${sock.id}`;
+    const isGM = sock.data.role === "GM";
+    const afterLevel = effectiveOwnershipLevel(userId, doc, isGM, getParent);
+
+    if (kind === "deleted") {
+      if (afterLevel !== "NONE") {
+        sock.emit("event", { type: "DocumentDeleted", id: doc.id });
+      }
+      continue;
+    }
+
+    if (kind === "created") {
+      const visible = redactDocumentForLevel(doc, afterLevel);
+      if (visible) {
+        sock.emit("event", { type: "DocumentCreated", document: visible });
+      }
+      continue;
+    }
+
+    // kind === "updated"
+    const visible = redactDocumentForLevel(doc, afterLevel);
+    if (visible) {
+      sock.emit("event", { type: "DocumentUpdated", document: visible });
+    } else if (existingBefore) {
+      const beforeLevel = effectiveOwnershipLevel(userId, existingBefore, isGM, getParent);
+      if (beforeLevel !== "NONE") {
+        sock.emit("event", { type: "DocumentDeleted", id: doc.id });
+      }
+    }
+  }
+}
 
 export interface DocumentOperationOpts {
   store: DocumentStore;
@@ -22,7 +68,7 @@ export async function saveDocumentWithHooks<TSystem = Record<string, unknown>>(
   const saved = opts.store.save(docInput);
 
   if (opts.io) {
-    opts.io.to("world").emit("documentUpdated", { type: "DocumentUpdated", document: saved });
+    emitDocumentEvent(opts.io, "created", saved, undefined, (pid) => opts.store.getById(pid));
   }
 
   if (opts.hooks) {
@@ -44,7 +90,7 @@ export async function updateDocumentWithHooks<TSystem = Record<string, unknown>>
   const updated = opts.store.update(updatedDoc, expectedRev);
 
   if (opts.io) {
-    opts.io.to("world").emit("documentUpdated", { type: "DocumentUpdated", document: updated });
+    emitDocumentEvent(opts.io, "updated", updated, existingBefore, (pid) => opts.store.getById(pid));
   }
 
   if (opts.hooks) {
@@ -61,9 +107,18 @@ export async function updateDocumentWithHooks<TSystem = Record<string, unknown>>
 export async function deleteDocumentWithCascade(
   id: string,
   opts: DocumentOperationOpts,
+  visited = new Set<string>(),
 ): Promise<boolean> {
+  if (visited.has(id)) return false;
+  visited.add(id);
+
   const existing = opts.store.getById(id);
   if (!existing) return false;
+
+  const children = opts.store.getByParent(id);
+  for (const child of children) {
+    await deleteDocumentWithCascade(child.id, opts, visited);
+  }
 
   // Unlink tokens in all scenes (active and inactive) when an actor is deleted.
   // Scene tokens are scene-specific entities and do NOT emit documentUpdated hooks.
@@ -86,7 +141,7 @@ export async function deleteDocumentWithCascade(
   if (!deleted) return false;
 
   if (opts.io) {
-    opts.io.to("world").emit("documentDeleted", { type: "DocumentDeleted", id });
+    emitDocumentEvent(opts.io, "deleted", existing, undefined, (pid) => opts.store.getById(pid));
   }
 
   if (opts.hooks) {

@@ -1,6 +1,12 @@
 import type { Document, OwnershipLevel } from "@rollforge/protocol";
 
-export type ActionType = "MoveToken" | "AcquireDragLock" | "ReleaseDragLock" | "CreateToken";
+export type ActionType =
+  | "MoveToken"
+  | "AcquireDragLock"
+  | "ReleaseDragLock"
+  | "CreateToken"
+  | "ReadDocument"
+  | "EditDocument";
 
 // Actions that don't bind to a Document — chat sends, future broadcasts.
 // Kept narrow so future GM-only chat commands slot in with a typo-resistant check.
@@ -18,6 +24,8 @@ const REQUIRED: Record<ActionType, OwnershipLevel> = {
   AcquireDragLock: "LIMITED",
   ReleaseDragLock: "LIMITED",
   CreateToken: "LIMITED",
+  ReadDocument: "LIMITED",
+  EditDocument: "OWNER",
 };
 
 export function levelSatisfies(actual: OwnershipLevel, required: OwnershipLevel): boolean {
@@ -33,9 +41,10 @@ export function authorize(
   action: ActionType,
   doc: Document<unknown>,
   isGM: boolean,
+  getParent?: (parentId: string) => Document<unknown> | null,
 ): boolean {
   if (isGM) return true;
-  const level = doc.ownership[userId] ?? doc.ownership.default ?? "NONE";
+  const level = effectiveOwnershipLevel(userId, doc, false, getParent);
   return levelSatisfies(level, requiredLevelFor(action));
 }
 
@@ -46,12 +55,56 @@ export function authorizeAction(_userId: string, _action: NonDocActionType, isGM
   return true;
 }
 
+export function canEditOwnership(isGM: boolean): boolean {
+  return isGM;
+}
+
 // Returns true when `userId` is allowed to roll on behalf of the given character.
 // Today: GM always yes; otherwise the user must hold OWNER (or default=OWNER) on the doc.
 // Tighten in a later Paso once per-system ownership rules exist.
-export function canRollAsCharacter(userId: string, characterDoc: Document<unknown> | null, isGM: boolean): boolean {
+export function effectiveOwnershipLevel(
+  userId: string,
+  doc: Document<unknown>,
+  isGM: boolean,
+  getParent?: (parentId: string) => Document<unknown> | null,
+  visited = new Set<string>(),
+): OwnershipLevel {
+  if (isGM) return "OWNER";
+  const direct = doc.ownership[userId];
+  if (direct !== undefined) return direct;
+  if (doc.ownership.default !== undefined) return doc.ownership.default;
+  if (doc.parentId && getParent && !visited.has(doc.id)) {
+    visited.add(doc.id);
+    const parent = getParent(doc.parentId);
+    if (parent) {
+      return effectiveOwnershipLevel(userId, parent, false, getParent, visited);
+    }
+  }
+  return "NONE";
+}
+
+export function redactDocumentForLevel<T>(
+  doc: Document<T>,
+  level: OwnershipLevel,
+): Document<T> | null {
+  if (level === "NONE") return null;
+  if (level === "LIMITED") {
+    return {
+      ...doc,
+      system: {} as T,
+    };
+  }
+  return doc;
+}
+
+export function canRollAsCharacter(
+  userId: string,
+  characterDoc: Document<unknown> | null,
+  isGM: boolean,
+  getParent?: (parentId: string) => Document<unknown> | null,
+): boolean {
   if (isGM) return true;
   if (!characterDoc) return false;
-  const level: OwnershipLevel = characterDoc.ownership[userId] ?? characterDoc.ownership.default ?? "NONE";
+  const level = effectiveOwnershipLevel(userId, characterDoc, false, getParent);
   return levelSatisfies(level, "OWNER");
 }

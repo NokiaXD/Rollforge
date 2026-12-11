@@ -14,7 +14,8 @@
         "id": "compendium-actor",
         "base": "Actor",
         "schemaVersion": 2,
-        "scope": "compendium"
+        "scope": "compendium",
+        "importAs": "compendium-monster"
       },
       {
         "id": "compendium-monster",

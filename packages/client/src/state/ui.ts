@@ -54,6 +54,20 @@ export function focusWindow(key: string): void {
 export const gmUsersModalOpen = signal<boolean>(false);
 export const settingsModalOpen = signal<boolean>(false);
 
+export type OwnershipModalTarget =
+  | { kind: "document"; documentId: string }
+  | { kind: "token"; sceneId: string; tokenId: string };
+
+export const ownershipModalTarget = signal<OwnershipModalTarget | null>(null);
+
+export function openOwnershipModal(target: OwnershipModalTarget): void {
+  ownershipModalTarget.value = target;
+}
+
+export function closeOwnershipModal(): void {
+  ownershipModalTarget.value = null;
+}
+
 export type SceneFormContext =
   | { mode: "create"; folderId?: string | null }
   | { mode: "edit"; sceneId: string };

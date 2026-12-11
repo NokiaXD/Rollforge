@@ -10,6 +10,12 @@ export function upsertDocument(doc: Document): void {
   documents.value = next;
 }
 
+export function upsertDocumentFromEvent(doc: Document): void {
+  const current = documents.value.get(doc.id);
+  if (current && doc._rev <= current._rev) return;
+  upsertDocument(doc);
+}
+
 export function removeDocument(id: string): void {
   const next = new Map(documents.value);
   next.delete(id);

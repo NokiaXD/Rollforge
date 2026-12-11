@@ -9,6 +9,7 @@ export interface DocumentTypeEntry {
   base: DocumentTypeContribution["base"];
   schemaVersion: number;
   scope: DocumentTypeContribution["scope"];
+  importAs?: string;
 }
 
 export interface DocumentTypesResponse {
@@ -38,6 +39,7 @@ export function createDocumentTypesRouter(opts: DocumentTypesRouterOpts): Router
         // scope as "campaign" (the default) so this stays a pure observability
         // field and not a second source of truth.
         scope: entry.type.scope ?? "campaign",
+        ...(entry.type.importAs !== undefined ? { importAs: entry.type.importAs } : {}),
       }))
       .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const body: DocumentTypesResponse = { types: list };

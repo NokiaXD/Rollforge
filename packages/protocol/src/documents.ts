@@ -7,6 +7,7 @@ export interface Document<TSystem = Record<string, unknown>> {
   type: string;
   name: string;
   img?: string;
+  parentId?: string;
   system: TSystem;
   flags: Record<string, Record<string, unknown>>;
   ownership: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
@@ -163,6 +164,7 @@ export interface UpdateTokenIntent {
     name?: string;
     img?: string;
     bars?: TokenBar[];
+    ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
   };
 }
 
@@ -290,8 +292,24 @@ export interface TokenUpdatedEvent {
     name?: string;
     img?: string;
     bars?: TokenBar[] | null;
+    ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
   };
   _rev: number;
+}
+
+export interface DocumentCreatedEvent {
+  type: "DocumentCreated";
+  document: Document;
+}
+
+export interface DocumentUpdatedEvent {
+  type: "DocumentUpdated";
+  document: Document;
+}
+
+export interface DocumentDeletedEvent {
+  type: "DocumentDeleted";
+  id: string;
 }
 
 export type SceneEvent =
@@ -307,5 +325,8 @@ export type SceneEvent =
   | FolderCreatedEvent
   | FolderUpdatedEvent
   | FolderDeletedEvent
+  | DocumentCreatedEvent
+  | DocumentUpdatedEvent
+  | DocumentDeletedEvent
   | ChatMessageEvent
   | ChatHistoryEvent;

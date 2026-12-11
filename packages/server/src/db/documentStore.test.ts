@@ -190,5 +190,41 @@ describe("DocumentStore", () => {
     expect(() => store.save(sampleToken("a".repeat(129)))).toThrow(/invalid document id/);
     db.close();
   });
+
+  it("persists parentId and queries children via getByParent", () => {
+    const db = openTestDb(dbPath);
+    const store = new DocumentStore(db);
+    store.save({
+      id: "hero-1",
+      type: "Actor",
+      name: "Hero",
+      system: {},
+      flags: {},
+      ownership: {},
+    });
+    store.save({
+      id: "item-1",
+      type: "Item",
+      name: "Sword",
+      parentId: "hero-1",
+      system: { dmg: "1d8" },
+      flags: {},
+      ownership: {},
+    });
+    store.save({
+      id: "skill-1",
+      type: "Skill",
+      name: "Stealth",
+      parentId: "hero-1",
+      system: { rank: 3 },
+      flags: {},
+      ownership: {},
+    });
+
+    expect(store.getById("item-1")?.parentId).toBe("hero-1");
+    expect(store.getByParent("hero-1").map((d) => d.id)).toEqual(["item-1", "skill-1"]);
+    expect(store.getByParent("hero-1", "Item").map((d) => d.id)).toEqual(["item-1"]);
+    db.close();
+  });
 });
 

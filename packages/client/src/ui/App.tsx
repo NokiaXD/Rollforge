@@ -9,6 +9,7 @@ import {
   gmUsersModalOpen,
   settingsModalOpen,
   openContextMenu,
+  openOwnershipModal,
   type ContextMenuItem,
 } from "../state/ui";
 import { LoginForm } from "./LoginForm";
@@ -20,9 +21,11 @@ import { StatusBar } from "./layout/StatusBar";
 import { toggleChat } from "../state/chat";
 import { toggleLeftSidebar, toggleRightSidebar } from "../state/layout";
 import { showCenterDropHint } from "../state/panelDrag";
+import { DOCUMENT_DRAG_MIME, handleSceneCanvasDrop } from "../state/dragDrop";
 import { ToastContainer } from "./ToastContainer";
 import { GmUsersModal } from "./GmUsersModal";
 import { SettingsModal } from "./SettingsModal";
+import { OwnershipModal } from "./OwnershipModal";
 import { SceneFormModal } from "./SceneFormModal";
 import { FolderFormModal } from "./FolderFormModal";
 import { FolderDeleteModal } from "./FolderDeleteModal";
@@ -150,6 +153,11 @@ export function App() {
                   label: "Duplicar",
                   onClick: () => createTokenRequest(t.sceneId, t.x + cellSize.value, t.y),
                 },
+                {
+                  label: "Permisos (Ownership)",
+                  onClick: () =>
+                    openOwnershipModal({ kind: "token", sceneId: t.sceneId, tokenId: t.id }),
+                },
                 { divider: true },
                 {
                   label: "Eliminar token",
@@ -200,7 +208,19 @@ export function App() {
   return (
     <div class="relative h-screen w-screen overflow-hidden bg-[#0a0c0e] text-[#e7e9ee] select-none">
       {/* 1. Canvas Layer (Plano base / fondo completo) */}
-      <div id="canvas-host" class="absolute inset-0 z-0" />
+      <div
+        id="canvas-host"
+        class="absolute inset-0 z-0"
+        onDragOver={(e) => {
+          if (e.dataTransfer?.types.includes(DOCUMENT_DRAG_MIME)) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = "copy";
+          }
+        }}
+        onDrop={(e) => {
+          void handleSceneCanvasDrop(e);
+        }}
+      />
 
       {/* 2. UI Overlay Layer (Plano superior por encima del canvas) */}
       <div class="relative z-10 flex h-full w-full flex-col pointer-events-none">
@@ -245,6 +265,7 @@ export function App() {
       {/* Modales, diálogos y menú contextual */}
       {gmUsersModalOpen.value && <GmUsersModal />}
       {settingsModalOpen.value && <SettingsModal />}
+      <OwnershipModal />
       <SceneFormModal />
       <FolderFormModal />
       <FolderDeleteModal />

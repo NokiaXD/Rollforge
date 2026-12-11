@@ -116,7 +116,7 @@ async function importEntry(id) {
   return { ok: false, reason: body.error ?? `http-${res.status}` };
 }
 
-function CompendiumPanel({ entries }) {
+function CompendiumPanel({ entries, api }) {
   const [status, setStatus] = useState("");
 
   const onImport = async (id) => {
@@ -160,10 +160,20 @@ function CompendiumPanel({ entries }) {
           { class: "space-y-1.5" },
           entries.map((entry) => {
             const blocked = entry.migrationStatus === "blocked";
+            const dragProps =
+              !blocked && api && api.ui && api.ui.makeDocumentDraggable
+                ? api.ui.makeDocumentDraggable({
+                    documentId: entry.id,
+                    type: PACK_TYPE,
+                    scope: "compendium",
+                    importAs: IMPORT_TYPE,
+                  })
+                : {};
             return h(
               "div",
               {
                 key: entry.id,
+                ...dragProps,
                 class: "flex items-center justify-between gap-2 rounded-md border border-white/5 bg-black/20 p-2",
               },
               h(

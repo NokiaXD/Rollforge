@@ -11,6 +11,7 @@ import type {
   FolderDeletedEvent,
   FolderUpdatedEvent,
   Intent,
+  OwnershipLevel,
   SceneCreatedEvent,
   SceneDeletedEvent,
   SceneUpdatedEvent,
@@ -99,6 +100,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
     const username = resolveUsername ? resolveUsername(socket) : userId;
     socket.data.userId = userId;
     socket.data.role = role;
+    socket.data.role = role;
     socket.data.username = username;
 
     socket.join("world");
@@ -148,11 +150,34 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
       socket.leave(`scene:${sceneId}`);
     });
 
-    socket.on("createToken", (payload: { sceneId: string; x?: number; y?: number; w?: number; h?: number }) => {
+    socket.on("createToken", (payload: { sceneId: string; x?: number; y?: number; w?: number; h?: number; actorId?: string }) => {
       if (!payload || typeof payload.sceneId !== "string") return;
       if (gateSceneActive && !isGM && payload.sceneId !== state.getActiveSceneId()) return;
+      let actorDoc: Document | null = null;
+      if (typeof payload.actorId === "string" && documents) {
+        actorDoc = documents.getById(payload.actorId);
+        if (!actorDoc || !canRollAsCharacter(userId, actorDoc, isGM, (pid) => documents.getById(pid))) {
+          return;
+        }
+      }
       const id = `tok-${randomUUID()}`;
-      const token = state.createToken(id, payload.sceneId, payload.x ?? 0, payload.y ?? 0, payload.w ?? 1, payload.h ?? 1);
+      let token = state.createToken(
+        id,
+        payload.sceneId,
+        payload.x ?? 0,
+        payload.y ?? 0,
+        payload.w ?? 1,
+        payload.h ?? 1,
+        actorDoc ? { ...actorDoc.ownership } : undefined,
+      );
+      if (actorDoc) {
+        token =
+          state.updateToken(id, {
+            actorId: actorDoc.id,
+            name: actorDoc.name,
+            ...(actorDoc.img !== undefined ? { img: actorDoc.img } : {}),
+          }) ?? token;
+      }
       io.to(`scene:${payload.sceneId}`).emit("tokenCreated", token);
     });
 
@@ -795,7 +820,7 @@ export function handleIntent(
       }
 
       const rawPatch = intent.patch as Record<string, unknown>;
-      const allowedKeys = new Set(["name", "img", "bars"]);
+      const allowedKeys = new Set(["name", "img", "bars", "ownership"]);
       for (const key of Object.keys(rawPatch)) {
         if (!allowedKeys.has(key)) {
           socket.emit("intentRejected", { intent, reason: "invalid" });
@@ -803,7 +828,34 @@ export function handleIntent(
         }
       }
 
-      const cleanPatch: { name?: string | null; img?: string | null; bars?: TokenBar[] | null } = {};
+      const cleanPatch: {
+        name?: string | null;
+        img?: string | null;
+        bars?: TokenBar[] | null;
+        ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
+      } = {};
+
+      if ("ownership" in rawPatch) {
+        if (!isGM) {
+          socket.emit("intentRejected", { intent, reason: "forbidden" });
+          return;
+        }
+        const rawOwn = rawPatch.ownership;
+        if (!rawOwn || typeof rawOwn !== "object" || Array.isArray(rawOwn)) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        const validLevels = new Set(["NONE", "LIMITED", "OBSERVER", "OWNER"]);
+        const cleanOwn: Record<string, OwnershipLevel> & { default?: OwnershipLevel } = {};
+        for (const [k, v] of Object.entries(rawOwn as Record<string, unknown>)) {
+          if (typeof v !== "string" || !validLevels.has(v)) {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+          cleanOwn[k] = v as OwnershipLevel;
+        }
+        cleanPatch.ownership = cleanOwn;
+      }
 
       if ("name" in rawPatch) {
         if (typeof rawPatch.name !== "string" || !rawPatch.name.trim() || rawPatch.name.length > 100) {

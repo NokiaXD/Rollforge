@@ -26,19 +26,19 @@ Base mínima antes de construir nuevas primitivas encima.
 
 Lo mínimo genérico en el core para soportar sistemas completos tipo Foundry (fichas + compendios + ítems).
 
-- [ ] **Sincronización de `Document` por Socket**
+- [x] **Sincronización de `Document` por Socket**
   - Emitir `DocumentCreated`, `DocumentUpdated` y `DocumentDeleted` a los clientes autorizados (respetando `ownership`).
   - Actualizar el store reactivo de `@rollforge/client` (`state/documents.ts`) para que ediciones del GM (HP, armadura, heridas, ítems) se reflejen en vivo sin recargar ni chocar con `stale-rev`.
-- [ ] **Owned Items / Documentos hijos (`parentId`)**
+- [x] **Owned Items / Documentos hijos (`parentId`)**
   - Añadir `parentId?: string` a `Document` (`@rollforge/protocol`) e índice `idx_documents_parent` en `DocumentStore` (SQLite).
   - Heredar `ownership` desde el documento padre cuando no haya override explícito.
   - Implementar listado por padre (`documents.listChildren` / query) y borrado/duplicado en cascada al eliminar o clonar un `Actor`.
   - Extender `POST /api/documents` (`{ sourceId, parentId }`) para instanciar ítems desde compendios directamente dentro de un `Actor`.
-- [ ] **Drag & Drop genérico (`api.ui`)**
+- [x] **Drag & Drop genérico (`api.ui`)**
   - Payload estándar de arrastre de documentos (`{ documentId, type, scope }`).
   - Flujo **Compendio/Panel → Ficha** (añadir ítems/habilidades/rasgos).
   - Flujo **Compendio/Actores → Escena** (instanciar Actor si viene de compendio y crear Token en coordenadas del drop).
-- [ ] **UI de Ownership y completar autorización**
+- [x] **UI de Ownership y completar autorización**
   - Modal/UI en cliente para que el GM asigne `OWNER` / `OBSERVER` / `LIMITED` / `NONE` por jugador en Actores y Tokens.
   - Completar `authorizeAction` en `packages/server/src/security/authorize.ts` y reflejar restricciones de lectura/edición en UI.
 
