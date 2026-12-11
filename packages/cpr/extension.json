@@ -8,24 +8,9 @@
   "activationEvents": [
     "onReady"
   ],
-  "contributes": {
-    "documentTypes": [
-      {
-        "id": "cpr-character",
-        "base": "Actor",
-        "schemaVersion": 2
-      }
-    ],
-    "sheets": [
-      {
-        "documentType": "cpr-character",
-        "component": "CharacterSheet",
-        "default": true
-      }
-    ]
-  },
+  "contributes": {},
   "main": {
     "server": "src/main.server.js",
-    "client": "dist/main.client.js"
+    "client": "src/main.client.js"
   }
 }

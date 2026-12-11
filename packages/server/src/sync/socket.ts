@@ -766,8 +766,8 @@ export function handleIntent(
         sceneId: token.sceneId,
         tokenId: intent.tokenId,
         patch: {
-          ...(patch.actorId !== null && patch.actorId !== undefined ? { actorId: patch.actorId } : {}),
-          ...(patch.bars !== null && patch.bars !== undefined ? { bars: patch.bars } : {}),
+          actorId: patch.actorId ?? null,
+          bars: patch.bars ?? null,
         },
         _rev: updated._rev,
       };

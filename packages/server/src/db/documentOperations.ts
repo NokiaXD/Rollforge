@@ -75,7 +75,7 @@ export async function deleteDocumentWithCascade(
           type: "TokenUpdated",
           sceneId: token.sceneId,
           tokenId: token.id,
-          patch: { actorId: undefined, bars: undefined },
+          patch: { actorId: null, bars: null },
           _rev: token._rev,
         });
       }

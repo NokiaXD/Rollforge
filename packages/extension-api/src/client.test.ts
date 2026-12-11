@@ -143,7 +143,7 @@ describe("freezeClientAPI", () => {
     ]);
   });
 
-  it("ui surface exposes exactly { closeModal, imagePicker, notify, openContextMenu, openDocument, openModal, registerPanel, registerSheet }", () => {
+  it("ui surface exposes exactly { closeModal, imagePicker, notify, openContextMenu, openDocument, openModal, preact, registerPanel, registerSheet }", () => {
     const frozen = freezeClientAPI(makeApi());
     // `registerPanel` added in Paso 18: the first extension-owned surface
     // that is not a modal sheet. `openDocument` in Paso 25: the way a panel
@@ -163,6 +163,7 @@ describe("freezeClientAPI", () => {
       "openContextMenu",
       "openDocument",
       "openModal",
+      "preact",
       "registerPanel",
       "registerSheet",
     ]);

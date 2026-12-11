@@ -3,6 +3,7 @@ import { messages, chatDraft } from "../../state/chat";
 import { sendChatMessage } from "../../net/socket";
 import { lastError } from "../../state/scene";
 import type { DiceResult, DiceRoll } from "@rollforge/protocol";
+import { sanitizeChatHtml } from "./sanitizeChatHtml";
 
 function RollBreakdown({ result }: { result: DiceResult }) {
   return (
@@ -135,7 +136,7 @@ export function ChatView() {
                 {/<\/?[a-z][\s\S]*>/i.test(m.text) ? (
                   <div
                     class="wrap-break-word text-fg"
-                    dangerouslySetInnerHTML={{ __html: m.text }}
+                    dangerouslySetInnerHTML={{ __html: sanitizeChatHtml(m.text) }}
                   />
                 ) : (
                   <div class={`wrap-break-word font-mono whitespace-pre-wrap text-fg ${isRoll ? "font-medium text-sm" : ""}`}>

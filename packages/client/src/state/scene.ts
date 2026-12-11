@@ -112,15 +112,15 @@ export function applyEvent(ev: SceneEvent): void {
       const nextToken: Token = {
         ...t,
         _rev: ev._rev,
-        ...(ev.patch.actorId !== undefined ? { actorId: ev.patch.actorId } : {}),
+        ...(ev.patch.actorId != null ? { actorId: ev.patch.actorId } : {}),
         ...(ev.patch.name !== undefined ? { name: ev.patch.name } : {}),
         ...(ev.patch.img !== undefined ? { img: ev.patch.img } : {}),
-        ...(ev.patch.bars !== undefined ? { bars: ev.patch.bars } : {}),
+        ...(ev.patch.bars != null ? { bars: ev.patch.bars } : {}),
       };
-      if (ev.patch.actorId === undefined && "actorId" in ev.patch) {
+      if (ev.patch.actorId === null || (ev.patch.actorId === undefined && "actorId" in ev.patch)) {
         delete nextToken.actorId;
       }
-      if (ev.patch.bars === undefined && "bars" in ev.patch) {
+      if (ev.patch.bars === null || (ev.patch.bars === undefined && "bars" in ev.patch)) {
         delete nextToken.bars;
       }
       upsertToken(nextToken);

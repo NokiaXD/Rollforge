@@ -44,6 +44,23 @@ describe("applyEvent", () => {
     expect(locks.value.has("t1")).toBe(false);
     expect(focusedTokenId.value).toBeNull();
   });
+
+  it("TokenUpdated clears actorId and bars when patched with null", () => {
+    tokens.value = new Map([
+      ["t1", baseToken({ actorId: "actor-1", bars: [{ attribute: "system.hp" }], _rev: 1 })],
+    ]);
+    applyEvent({
+      type: "TokenUpdated",
+      sceneId: "default",
+      tokenId: "t1",
+      patch: { actorId: null, bars: null },
+      _rev: 2,
+    });
+    const updated = tokens.value.get("t1");
+    expect(updated?.actorId).toBeUndefined();
+    expect(updated?.bars).toBeUndefined();
+    expect(updated?._rev).toBe(2);
+  });
 });
 
 describe("tokenAt", () => {

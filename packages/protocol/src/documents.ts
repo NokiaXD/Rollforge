@@ -286,10 +286,10 @@ export interface TokenUpdatedEvent {
   sceneId: string;
   tokenId: string;
   patch: {
-    actorId?: string;
+    actorId?: string | null;
     name?: string;
     img?: string;
-    bars?: TokenBar[];
+    bars?: TokenBar[] | null;
   };
   _rev: number;
 }

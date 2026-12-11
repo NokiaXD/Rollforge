@@ -6,9 +6,10 @@ import type { Database as DB } from "better-sqlite3";
 import { DocumentStore } from "../db/documentStore";
 import { openWorldDb } from "../db/connection";
 import { SceneState } from "../sync/sceneState";
-import { HooksEngine } from "@rollforge/extension-api";
+import { HooksEngine, type ServerExtensionAPI } from "@rollforge/extension-api";
 import { ChatCommandRegistry } from "./registry";
 import { ExtensionManager } from "./manager";
+import { createNodeRecursionTracker } from "./recursionTracker";
 import { createDiceAPI } from "./api/dice";
 import { invocationStorage } from "../sync/invocationContext";
 import {
@@ -16,7 +17,7 @@ import {
   updateDocumentWithHooks,
   deleteDocumentWithCascade,
 } from "../db/documentOperations";
-import type { Document, TokenRecord } from "@rollforge/protocol";
+import type { Document, ExtensionManifest, TokenRecord } from "@rollforge/protocol";
 import type { Server as SocketIOServer, Socket } from "socket.io";
 import { handleIntent } from "../sync/socket";
 
@@ -47,6 +48,31 @@ function createMockIO() {
   return { io, roomEvents };
 }
 
+async function activateTestExtension(
+  manager: ExtensionManager,
+  id = "cpr-test",
+  contributes?: ExtensionManifest["contributes"]
+): Promise<ServerExtensionAPI> {
+  let captured: ServerExtensionAPI | undefined;
+  const reg = manager.registerExtension({
+    manifest: {
+      id,
+      name: id,
+      version: "0.1.0",
+      engines: { core: ">=0.1.0" },
+      activationEvents: ["onReady"],
+      ...(contributes ? { contributes } : {}),
+    },
+    activate: (api) => {
+      captured = api;
+    },
+  });
+  expect(reg.ok).toBe(true);
+  await manager.ensureActivated(id);
+  expect(captured).toBeDefined();
+  return captured!;
+}
+
 describe("Rollforge System API Gaps Implementation", () => {
   let dir: string;
   let dbPath: string;
@@ -63,7 +89,7 @@ describe("Rollforge System API Gaps Implementation", () => {
     db = openWorldDb(dbPath);
     store = new DocumentStore(db);
     sceneState = new SceneState({ store });
-    hooks = new HooksEngine();
+    hooks = new HooksEngine({ recursionTracker: createNodeRecursionTracker() });
     commandRegistry = new ChatCommandRegistry();
     manager = new ExtensionManager({
       hooks,
@@ -129,7 +155,10 @@ describe("Rollforge System API Gaps Implementation", () => {
 
     const preSpy = vi.fn();
     const postSpy = vi.fn();
-    hooks.on("preDiceRoll", preSpy);
+    hooks.filter("preDiceRoll", (payload) => {
+      preSpy(payload);
+      return payload;
+    });
     hooks.on("postDiceRoll", postSpy);
 
     const diceAPI = createDiceAPI(hooks, "player-1", () => store);
@@ -206,19 +235,7 @@ describe("Rollforge System API Gaps Implementation", () => {
       });
     }
 
-    const reg = manager.registerExtension({
-      manifest: {
-        id: "cpr-test",
-        name: "CPR Test",
-        version: "0.1.0",
-        engines: { core: ">=0.1.0" },
-      },
-      activate: () => {},
-    });
-    expect(reg.ok).toBe(true);
-
-    const scopedAPI = manager.getAPI("cpr-test");
-    expect(scopedAPI).toBeDefined();
+    const scopedAPI = await activateTestExtension(manager, "cpr-test");
 
     // List with limit 10
     const listRes = await scopedAPI!.documents.list("cpr-item", { limit: 10 });
@@ -241,7 +258,7 @@ describe("Rollforge System API Gaps Implementation", () => {
 
   it("5. AsyncLocalStorage cuts recursion at depth 3 and preserves original write", async () => {
     let callCount = 0;
-    const scopedAPI = manager.getAPI("cpr-test");
+    const scopedAPI = await activateTestExtension(manager, "cpr-test");
 
     hooks.on("documentUpdated", async (payload: any) => {
       callCount++;
@@ -305,10 +322,9 @@ describe("Rollforge System API Gaps Implementation", () => {
     sceneState.createToken("tok-2", "scene-alpha", 15, 20);
     sceneState.createToken("tok-3", "scene-beta", 25, 30);
 
-    const scopedAPI = manager.getAPI("cpr-test");
-    expect(scopedAPI).toBeDefined();
+    const scopedAPI = await activateTestExtension(manager, "cpr-test");
 
-    const sceneTokens = await scopedAPI!.tokens.listInScene("scene-alpha");
+    const sceneTokens = await scopedAPI.tokens.listInScene("scene-alpha");
     expect(sceneTokens).toHaveLength(2);
     expect(sceneTokens.map((t: TokenRecord) => t.id)).toEqual(["tok-1", "tok-2"]);
   });
@@ -316,7 +332,7 @@ describe("Rollforge System API Gaps Implementation", () => {
   it("8. UpdateTokenIntent rejects unauthorized fields, non-owners, and enforces bars schema (max 4)", async () => {
     sceneState.createToken("tok-perm", "scene-1", 0, 0, 1, 1, { "player-1": "OWNER", default: "NONE" });
 
-    const { io } = createMockIO();
+    const { io, roomEvents } = createMockIO();
     const moveBuckets = new Map();
 
     // 1. Non-owner player cannot update token
@@ -521,7 +537,7 @@ describe("Rollforge System API Gaps Implementation", () => {
     sceneState.createToken("tok-p1", "scene-1", 0, 0, 1, 1, { "player-1": "OWNER", default: "NONE" });
     sceneState.createToken("tok-p2", "scene-1", 0, 0, 1, 1, { "player-2": "OWNER", default: "NONE" });
 
-    const { io } = createMockIO();
+    const { io, roomEvents } = createMockIO();
     const moveBuckets = new Map();
 
     // 1. player-2 cannot link token owned by player-1 (token ownership check)
@@ -631,28 +647,19 @@ describe("Rollforge System API Gaps Implementation", () => {
     const unlinkedTok = sceneState.getToken("tok-p1");
     expect(unlinkedTok?.actorId).toBeUndefined();
     expect(unlinkedTok?.bars).toBeUndefined();
+    const unlinkEv = roomEvents.at(-1)?.payload as { type: string; patch: Record<string, unknown> } | undefined;
+    expect(unlinkEv?.type).toBe("TokenUpdated");
+    expect(unlinkEv?.patch).toEqual({ actorId: null, bars: null });
   });
 
   it("10. Lazy migration on api.documents.get migrates document without firing documentUpdated hooks", async () => {
-    manager.registerExtension({
-      manifest: {
-        id: "cpr-gear-ext",
-        name: "CPR Gear",
-        version: "1.0.0",
-        engines: { core: ">=0.1.0" },
-        contributes: {
-          documentTypes: [
-            { id: "cpr-cyberware", name: "Cyberware", base: "Item", schemaVersion: 2 },
-          ],
-        },
-      },
-      activate: () => {},
+    const scopedAPI = await activateTestExtension(manager, "cpr-gear-ext", {
+      documentTypes: [
+        { id: "cpr-cyberware", base: "Item", schemaVersion: 2 },
+      ],
     });
 
-    const scopedAPI = manager.getAPI("cpr-gear-ext");
-    expect(scopedAPI).toBeDefined();
-
-    scopedAPI!.migrations.register("cpr-cyberware", [
+    scopedAPI.documents.registerMigrations("cpr-cyberware", [
       {
         from: 1,
         to: 2,
@@ -705,9 +712,8 @@ describe("Rollforge System API Gaps Implementation", () => {
     const deleteSpy = vi.fn();
     hooks.on("documentDeleted", deleteSpy);
 
-    const scopedAPI = manager.getAPI("cpr-test");
-    const ok = await scopedAPI!.documents.delete("actor-target-ext");
-    expect(ok).toBe(true);
+    const scopedAPI = await activateTestExtension(manager, "cpr-test");
+    await scopedAPI.documents.delete("actor-target-ext");
 
     expect(store.getById("actor-target-ext")).toBeNull();
     expect(sceneState.getToken("tok-scene-a")?.actorId).toBeUndefined();
@@ -731,8 +737,8 @@ describe("Rollforge System API Gaps Implementation", () => {
       });
     }
 
-    const scopedAPI = manager.getAPI("cpr-test");
-    const firstPage = await scopedAPI!.documents.list("cpr-weapon");
+    const scopedAPI = await activateTestExtension(manager, "cpr-test");
+    const firstPage = await scopedAPI.documents.list("cpr-weapon");
     expect(firstPage.items).toHaveLength(100);
     expect(firstPage.total).toBe(120);
     expect(firstPage.hasMore).toBe(true);

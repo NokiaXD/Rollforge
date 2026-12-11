@@ -16,6 +16,7 @@
     "@rollforge/extension-api": "workspace:*",
     "@rollforge/protocol": "workspace:*",
     "cropperjs": "^1.7.0",
+    "dompurify": "^3.5.1",
     "minidenticons": "^4.2.1",
     "pixi-viewport": "^6.0.0",
     "pixi.js": "^8.4.0",
