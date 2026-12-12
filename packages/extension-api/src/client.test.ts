@@ -164,6 +164,7 @@ describe("freezeClientAPI", () => {
     // wants the identical thing.
     expect(Object.keys(frozen.ui).sort()).toEqual([
       "closeModal",
+      "icon",
       "imagePicker",
       "makeDocumentDraggable",
       "makeDocumentDropZone",
