@@ -44,9 +44,13 @@ interface InsertChatEvent {
 // lastSeq() exists so the connect handler can stamp dedupe-stamps on the client if it ever needs to.
 export class ChatStore {
   // Shared better-sqlite3 handle from openWorldDb. Never exposed to consumers.
-  private readonly db: DB;
+  private db: DB;
 
   constructor(db: DB) {
+    this.db = db;
+  }
+
+  reattach(db: DB): void {
     this.db = db;
   }
 

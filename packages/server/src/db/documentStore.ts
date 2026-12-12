@@ -45,12 +45,21 @@ export type DocumentInput<TSystem = Record<string, unknown>> =
   };
 
 export class DocumentStore {
-  private readonly db: DB;
+  private db: DB;
   private getCurrentSchemaVersion: (type: string) => number | undefined;
 
   constructor(db: DB, opts: DocumentStoreOpts = {}) {
     this.db = db;
     this.getCurrentSchemaVersion = opts.getCurrentSchemaVersion ?? (() => undefined);
+    this.db.exec(SCHEMA);
+  }
+
+  getDb(): DB {
+    return this.db;
+  }
+
+  reattach(db: DB): void {
+    this.db = db;
     this.db.exec(SCHEMA);
   }
 

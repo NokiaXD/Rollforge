@@ -66,6 +66,16 @@ export class SceneState {
     this.ensureDefaultScene();
   }
 
+  reloadFromStore(): void {
+    this.tokens.clear();
+    this.locks.clear();
+    this.scenes.clear();
+    this.folders.clear();
+    this.activeSceneId = "default";
+    if (this.store) this.hydrate();
+    this.ensureDefaultScene();
+  }
+
   getActiveSceneId(): string {
     return this.activeSceneId;
   }
@@ -199,13 +209,16 @@ export class SceneState {
     return [...this.folders.values()];
   }
 
-  createFolder(folderId: string, name: string): FolderDoc {
+  createFolder(folderId: string, name: string, scope?: string, parent?: string | null): FolderDoc {
     if (this.folders.has(folderId)) throw new Error(`folder ${folderId} already exists`);
+    const system: FolderDoc["system"] = {};
+    if (scope !== undefined) system.scope = scope;
+    if (parent !== undefined) system.parent = parent;
     const doc: FolderDoc = {
       id: folderId,
       type: "Folder",
       name: name || folderId,
-      system: {},
+      system,
       flags: {},
       ownership: { default: "LIMITED" },
       schemaVersion: 0,
@@ -217,10 +230,12 @@ export class SceneState {
     return doc;
   }
 
-  updateFolder(folderId: string, name: string): FolderDoc | null {
+  updateFolder(folderId: string, name: string, scope?: string, parent?: string | null): FolderDoc | null {
     const existing = this.folders.get(folderId);
     if (!existing) return null;
     existing.name = name || folderId;
+    if (scope !== undefined) existing.system.scope = scope;
+    if (parent !== undefined) existing.system.parent = parent;
     existing._rev += 1;
     if (this.store) this.store.update(existing, existing._rev - 1);
     return existing;

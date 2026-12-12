@@ -20,6 +20,7 @@ const server = createRollforgeServer({
   dataDir: DATA_DIR,
   //  images live next to the .db, so a campaign is one folder to copy or back up.
   uploadsDir: join(dirname(DB_PATH), "assets"),
+  dbPath: DB_PATH,
   store,
   chatStore,
 });

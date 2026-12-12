@@ -1,6 +1,8 @@
 import express, { type Express } from "express";
 import { createServer, type Server as HttpServer } from "node:http";
-import { join } from "node:path";
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { Server as SocketIOServer } from "socket.io";
 import { attachSync, type SyncDeps } from "./sync/socket";
 import { SceneState } from "./sync/sceneState";
@@ -10,12 +12,14 @@ import { openWorldDb } from "./db/connection";
 import { UsersStore } from "./auth/usersStore";
 import { SessionsStore, SESSION_COOKIE, resolveSession } from "./auth/sessions";
 import { LoginRateLimiter } from "./auth/rateLimit";
-import { authMiddleware, parseCookies } from "./auth/middleware";
+import { authMiddleware, parseCookies, requireAuth, requireGm } from "./auth/middleware";
 import { createAuthRouter } from "./auth/routes";
 import { createAssetsRouter, createUploadsRouter, rejectOversizedUpload } from "./uploads";
 import { createDocumentRouter } from "./db/documentRoutes";
 import { createDocumentTypesRouter } from "./db/documentTypesRoute";
 import { createExtensionSourcesRouter } from "./db/extensionSourcesRouter";
+import { createExtensionLibsRouter, injectProductionImportMap } from "./db/extensionLibsRouter";
+import { packWorldArchive, parseWorldArchive, writeUnpackedWorld } from "./db/worldArchive";
 import type { Database as DB } from "better-sqlite3";
 import { ExtensionManager, type ExtensionEntry } from "./extensions/manager";
 import { loadExtensions } from "./extensions/loader";
@@ -49,6 +53,8 @@ export interface RollforgeServerOpts {
    *  to be rewritten when this moves.
    */
   uploadsDir?: string;
+  dbPath?: string;
+  clientDistDir?: string | null;
   registerBuiltins?: boolean;
   extensionsDir?: string;
   activationTimeoutMs?: number;
@@ -338,6 +344,7 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
+    app.use("/api/extension-libs", createExtensionLibsRouter());
 
     io.use((socket, next) => {
       const cookies = parseCookies(socket.handshake.headers.cookie);
@@ -369,6 +376,7 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
+    app.use("/api/extension-libs", createExtensionLibsRouter());
     attachSync(io, {
       state,
       users,
@@ -380,9 +388,73 @@ const staticUploads = express.static(uploadsDir, {
     });
   }
 
+  app.get("/api/world/export", requireAuth, requireGm, async (_req, res) => {
+    const activeDb = worldDb ?? store?.getDb() ?? null;
+    if (!activeDb) {
+      res.status(503).json({ error: "world-db-unavailable" });
+      return;
+    }
+    try {
+      const archive = await packWorldArchive(activeDb, uploadsDir);
+      res.setHeader("Content-Type", "application/gzip");
+      res.setHeader("Content-Disposition", 'attachment; filename="rollforge-world.tar.gz"');
+      res.send(archive);
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : "export-failed" });
+    }
+  });
+
+  app.post(
+    "/api/world/import",
+    requireAuth,
+    requireGm,
+    express.raw({ type: ["application/gzip", "application/x-gzip", "application/octet-stream"], limit: "100mb" }),
+    (req, res) => {
+      if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+        res.status(400).json({ error: "missing-archive" });
+        return;
+      }
+      const targetDbPath = opts.dbPath ?? join(dataDir, "world.db");
+      try {
+        const unpacked = parseWorldArchive(req.body);
+        // Close open DB handles before replacing the file on disk (prevents EBUSY on Windows).
+        const activeDb = worldDb ?? store?.getDb() ?? null;
+        if (activeDb && activeDb.open) {
+          activeDb.close();
+        }
+        writeUnpackedWorld(unpacked, targetDbPath, uploadsDir);
+        const reopened = openWorldDb(targetDbPath);
+        if (worldDb) worldDb = reopened;
+        if (store) store.reattach(reopened);
+        if (chatStore) chatStore.reattach(reopened);
+        state.reloadFromStore?.();
+        res.json({ ok: true, assetsCount: unpacked.assets.length });
+      } catch (err) {
+        res.status(400).json({ error: err instanceof Error ? err.message : "import-failed" });
+      }
+    },
+  );
+
   app.get("/api/health", (_req, res) => {
     res.json({ ok: true });
   });
+
+  // Production client static serving (when packages/client/dist is built).
+  const defaultDist = resolve(dirname(fileURLToPath(import.meta.url)), "../../client/dist");
+  const distDir = opts.clientDistDir === undefined ? defaultDist : opts.clientDistDir;
+  if (distDir && existsSync(join(distDir, "index.html"))) {
+    const rawHtml = readFileSync(join(distDir, "index.html"), "utf8");
+    const prodHtml = injectProductionImportMap(rawHtml);
+    app.use(express.static(distDir, { index: false }));
+    app.get("*", (req, res, next) => {
+      if (req.path.startsWith("/api/") || req.path.startsWith("/uploads/") || req.path.startsWith("/socket.io/")) {
+        next();
+        return;
+      }
+      res.setHeader("Content-Type", "text/html; charset=utf-8");
+      res.send(prodHtml);
+    });
+  }
 
   return {
     app,
