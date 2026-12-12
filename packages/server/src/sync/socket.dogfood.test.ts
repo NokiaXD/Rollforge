@@ -319,9 +319,13 @@ describe("Paso 12 — Extension architecture & Dogfood (socket.dogfood.test.ts)"
     expect(postRolls.some((p) => p.notation === "2d6")).toBe(true);
   });
 
-  // 6.f: /roll 2d6 + 3 (with spaces) rejects with not-a-command
-  it("rejects /roll 2d6 + 3 with not-a-command because rollHandler requires args.length === 1", async () => {
+  // 6.f: /roll 2d6 + 3 (with spaces) rolls normally; empty /roll rejects with not-a-command
+  it("accepts /roll 2d6 + 3 with spaces and rejects empty /roll with not-a-command", async () => {
     alice.socket.emit("chatMessage", { text: "/roll 2d6 + 3" });
+    const msg = await waitForChat(alice, (m) => m.kind === "roll" && m.text === "2d6+3");
+    expect(msg.result?.total).toBeGreaterThanOrEqual(5);
+
+    alice.socket.emit("chatMessage", { text: "/roll" });
     await new Promise((r) => setTimeout(r, 60));
     const rej = alice.rejections.find((r) => r.reason === "not-a-command");
     expect(rej).toBeTruthy();

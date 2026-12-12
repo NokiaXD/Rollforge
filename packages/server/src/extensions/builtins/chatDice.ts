@@ -36,13 +36,13 @@ export const manifest: ExtensionManifest = {
 
 export function activate(api: ServerExtensionAPI): void {
   const rollHandler = async (
-    { args }: { args: string[]; rest: string },
+    { rest }: { args: string[]; rest: string },
     ctx: { userId: string; isGM: boolean }
   ) => {
-    if (args.length !== 1) {
+    const notation = rest.replace(/\s+/g, "");
+    if (!notation) {
       throw new CommandRejection("not-a-command");
     }
-    const notation = args[0]!;
     const result = await api.dice.roll(notation, { userId: ctx.userId });
     await api.chat.send(notation, {
       kind: "roll",
