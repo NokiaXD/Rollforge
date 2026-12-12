@@ -32,6 +32,15 @@ export interface ClientDocumentsAPI {
 //  A sidebar panel. `entries` is resolved by the HOST from the
 //  documentTypes the panel declared, so the component stays a pure renderer
 //  and never has to know about fetch or the signal store.
+export interface ClientChatAccessoryProps {
+  api: ClientExtensionAPI;
+}
+
+export interface ClientChatAccessoryRegistration {
+  id: string;
+  component: ComponentType<ClientChatAccessoryProps>;
+}
+
 export interface ClientPanelProps {
   api: ClientExtensionAPI;
   entries: readonly Document[];
@@ -124,6 +133,7 @@ export interface ClientUIAPI {
   //  would have forced either a core-specific tab or a sheet abused as a
   //  panel. Semver: additive, and it opens the door for the later steps.
   registerPanel(opts: ClientPanelRegistration): void;
+  registerChatAccessory?(opts: ClientChatAccessoryRegistration): void;
   notify(message: string): void;
   //  Paso 25 — open a document in the host's sheet modal, the same signal the
   //  core Actores view writes. Without it a panel could list a collection but
@@ -270,6 +280,22 @@ export interface ClientSceneAPI {
 
 export interface ClientChatAPI {
   send(text: string): void;
+  getDraft?(): string;
+  setDraft?(text: string): void;
+}
+
+export interface ClientAssetsAPI {
+  /** Resolves an asset path inside the extension's `assets/` folder. */
+  url(relativePath: string): string;
+}
+
+export interface ClientStorageAPI {
+  /** Reads a persisted setting for the current user and extension. */
+  get<T = unknown>(key: string): Promise<T | undefined>;
+  /** Persists a setting for the current user and extension. */
+  set<T = unknown>(key: string, value: T): Promise<void>;
+  /** Reads all persisted settings for the current user and extension. */
+  getAll(): Promise<Record<string, unknown>>;
 }
 
 export interface ClientExtensionAPI {
@@ -280,6 +306,8 @@ export interface ClientExtensionAPI {
   canvas: ClientCanvasAPI;
   scene: ClientSceneAPI;
   chat: ClientChatAPI;
+  assets?: ClientAssetsAPI;
+  storage?: ClientStorageAPI;
 }
 
 //  re-exported so clients don't need a second import line.

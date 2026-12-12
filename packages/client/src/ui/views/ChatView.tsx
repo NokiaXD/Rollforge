@@ -5,6 +5,7 @@ import { messages, chatDraft } from "../../state/chat";
 import { sendChatMessage } from "../../net/socket";
 import { lastError } from "../../state/scene";
 import type { DiceResult, DiceRoll } from "@rollforge/protocol";
+import { listChatAccessories } from "../../extensions/clientChatAccessories";
 import { sanitizeChatHtml } from "./sanitizeChatHtml";
 
 function RollBreakdown({ result }: { result: DiceResult }) {
@@ -162,6 +163,11 @@ export function ChatView() {
           {errBanner}
         </div>
       )}
+
+      {listChatAccessories().map(({ accessory, api }) => {
+        const Accessory = accessory.component;
+        return <Accessory key={accessory.id} api={api} />;
+      })}
 
       <form onSubmit={onSubmit} class="flex gap-2 border-t border-white/10 bg-[#14171c]/80 p-2">
         <input

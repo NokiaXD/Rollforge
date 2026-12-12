@@ -1,4 +1,4 @@
-import { DocumentUpdateRejection, freezeClientAPI, type ClientExtensionAPI, type ClientPanelRegistration, type ClientViewportLike } from "@rollforge/extension-api";
+import { DocumentUpdateRejection, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientExtensionAPI, type ClientPanelRegistration, type ClientViewportLike } from "@rollforge/extension-api";
 import { effect } from "@preact/signals";
 import { Fragment, createContext, h } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -7,6 +7,7 @@ import type { Viewport } from "pixi-viewport";
 import type { Document } from "@rollforge/protocol";
 import { registerSheet, setOwnerMap } from "./clientSheets";
 import { registerPanel, registerCorePanel } from "./clientPanels";
+import { registerChatAccessory } from "./clientChatAccessories";
 import { clientHooks } from "./clientHooks";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
 import { CustomActorSheet } from "./builtins/customActorSheet";
@@ -30,6 +31,7 @@ import { openContextMenu, openDocument } from "../state/ui";
 import { makeDocumentDraggable, makeDocumentDropZone, readDocumentDrop } from "../state/dragDrop";
 import { loadClientExtensions } from "./extensionLoader";
 import { addToast } from "../state/toasts";
+import { chatDraft } from "../state/chat";
 import { sendChatMessage } from "../net/socket";
 
 //  the client-side "extension host" seed. Builds the frozen ClientExtensionAPI
@@ -102,6 +104,13 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
         // signal store by the time the tab is opened.
         registerPanel({
           panel: opts as ClientPanelRegistration,
+          api,
+          extensionId,
+        });
+      },
+      registerChatAccessory: (opts) => {
+        registerChatAccessory({
+          accessory: opts as ClientChatAccessoryRegistration,
           api,
           extensionId,
         });
@@ -189,9 +198,76 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       send: (text: string) => {
         sendChatMessage(text);
       },
+      getDraft: () => chatDraft.value,
+      setDraft: (text: string) => {
+        chatDraft.value = text;
+      },
     },
+    assets: {
+      url: (relativePath: string) => {
+        const clean = String(relativePath).replace(/^\/+/, "");
+        return `/api/extension-assets/${encodeURIComponent(extensionId)}/${clean}`;
+      },
+    },
+    storage: createClientStorage(extensionId),
   };
   return freezeClientAPI(api);
+}
+
+function createClientStorage(extensionId: string) {
+  let cache: Record<string, unknown> | null = null;
+  let inflightAll: Promise<Record<string, unknown>> | null = null;
+  const encodedExt = encodeURIComponent(extensionId);
+
+  const loadAll = async (): Promise<Record<string, unknown>> => {
+    if (cache) return cache;
+    if (inflightAll) return inflightAll;
+    inflightAll = (async () => {
+      try {
+        const res = await fetch(`/api/extension-settings/${encodedExt}`, {
+          credentials: "include",
+        });
+        if (!res.ok) {
+          cache = {};
+          return cache;
+        }
+        const body = (await res.json()) as { settings?: Record<string, unknown> };
+        cache = body.settings && typeof body.settings === "object" ? { ...body.settings } : {};
+        return cache;
+      } catch {
+        cache = {};
+        return cache;
+      } finally {
+        inflightAll = null;
+      }
+    })();
+    return inflightAll;
+  };
+
+  return {
+    async get<T = unknown>(key: string): Promise<T | undefined> {
+      const all = await loadAll();
+      return all[key] as T | undefined;
+    },
+    async set<T = unknown>(key: string, value: T): Promise<void> {
+      const all = await loadAll();
+      all[key] = value;
+      try {
+        await fetch(`/api/extension-settings/${encodedExt}/${encodeURIComponent(key)}`, {
+          method: "PUT",
+          credentials: "include",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ value }),
+        });
+      } catch {
+        // Keep in-memory cache updated even if network is temporarily unavailable
+      }
+    },
+    async getAll(): Promise<Record<string, unknown>> {
+      const all = await loadAll();
+      return { ...all };
+    },
+  };
 }
 
 //  Static core registrations. BASE_TYPE_OWNERS pre-seeds Actor/Item/Scene
