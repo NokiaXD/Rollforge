@@ -26,6 +26,10 @@ import { DOCUMENT_DRAG_MIME, handleSceneCanvasDrop } from "../state/dragDrop";
 import { ToastContainer } from "./ToastContainer";
 import { GmUsersModal } from "./GmUsersModal";
 import { SettingsModal } from "./SettingsModal";
+import { ShownJournalModal } from "./ShownJournalModal";
+import { GlobalSearchModal } from "./GlobalSearchModal";
+import { MacroHotbar } from "./MacroHotbar";
+import { globalSearchOpen } from "../state/campaign";
 import { OwnershipModal } from "./OwnershipModal";
 import { SceneFormModal } from "./SceneFormModal";
 import { FolderFormModal } from "./FolderFormModal";
@@ -65,6 +69,11 @@ export function App() {
   useEffect(() => {
     if (status !== "authenticated") return;
     const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        globalSearchOpen.value = !globalSearchOpen.value;
+        return;
+      }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
         e.preventDefault();
         if (e.altKey || e.shiftKey) {
@@ -310,6 +319,9 @@ export function App() {
             <div class="absolute left-3 top-3 z-20">
               <CanvasToolbar />
             </div>
+            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
+              <MacroHotbar />
+            </div>
             {showCenterDropHint.value && (
               <div class="pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border-2 border-dashed border-accent/70 bg-accent/5">
                 <span class="rounded bg-accent/90 px-3 py-1 text-xs font-semibold text-white">
@@ -344,6 +356,8 @@ export function App() {
       {/* Modales, diálogos y menú contextual */}
       {gmUsersModalOpen.value && <GmUsersModal />}
       {settingsModalOpen.value && <SettingsModal />}
+      <ShownJournalModal />
+      <GlobalSearchModal />
       <OwnershipModal />
       <SceneFormModal />
       <FolderFormModal />

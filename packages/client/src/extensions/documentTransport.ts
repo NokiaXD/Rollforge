@@ -159,3 +159,22 @@ export async function httpPostDocument(
   // network-error, which is the honest "we did not expect this".
   throw new DocumentUpdateRejection("network-error");
 }
+
+export async function httpDeleteDocument(
+  id: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: true }> {
+  let res: Response;
+  try {
+    res = await fetchImpl(`/api/documents/${encodeURIComponent(id)}`, {
+      method: "DELETE",
+      credentials: "include",
+    });
+  } catch {
+    throw new DocumentUpdateRejection("network-error");
+  }
+  if (res.ok) return { ok: true };
+  if (res.status === 403) throw new DocumentUpdateRejection("forbidden");
+  if (res.status === 404) throw new DocumentUpdateRejection("not-found");
+  throw new DocumentUpdateRejection("network-error");
+}

@@ -1,0 +1,181 @@
+import { useEffect, useState } from "preact/hooks";
+import type { Macro } from "@rollforge/protocol";
+import { fetchDocuments, listDocumentsByType } from "../state/documents";
+import { currentUser } from "../state/auth";
+import { httpDeleteDocument, httpPatchDocument, httpPostDocument } from "../extensions/documentTransport";
+import { sendChatMessage } from "../net/socket";
+import { addToast } from "../state/toasts";
+
+const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
+
+function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
+export function MacroHotbar() {
+  const userId = currentUser.value?.id;
+  const [editingSlot, setEditingSlot] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  const [command, setCommand] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void fetchDocuments("Macro").catch(() => {});
+  }, []);
+
+  const macros = listDocumentsByType<Macro>("Macro");
+  const bySlot = new Map<number, Macro>();
+  for (const m of macros) {
+    const slot = m.system?.slot;
+    if (typeof slot === "number") bySlot.set(slot, m);
+  }
+
+  const runSlot = (slot: number) => {
+    const m = bySlot.get(slot);
+    if (!m || !m.system?.command?.trim()) return;
+    sendChatMessage(m.system.command.trim());
+  };
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      if (!/^[0-9]$/.test(e.key)) return;
+      const slot = Number(e.key);
+      if (bySlot.has(slot)) {
+        e.preventDefault();
+        runSlot(slot);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [macros]);
+
+  const openEditor = (slot: number) => {
+    const existing = bySlot.get(slot);
+    setEditingSlot(slot);
+    setName(existing?.name ?? `Macro ${slot}`);
+    setCommand(existing?.system?.command ?? "/roll 1d20");
+  };
+
+  const save = async () => {
+    if (editingSlot === null || !command.trim()) return;
+    setBusy(true);
+    try {
+      const existing = bySlot.get(editingSlot);
+      if (existing) {
+        await httpPatchDocument(existing.id, {
+          name: name.trim() || `Macro ${editingSlot}`,
+          system: { command: command.trim(), slot: editingSlot },
+        });
+      } else {
+        await httpPostDocument({
+          id: `macro-${crypto.randomUUID().slice(0, 8)}`,
+          type: "Macro",
+          name: name.trim() || `Macro ${editingSlot}`,
+          system: { command: command.trim(), slot: editingSlot },
+          ownership: userId ? { [userId]: "OWNER", default: "NONE" } : { default: "OWNER" },
+        });
+      }
+      setEditingSlot(null);
+    } catch (err) {
+      addToast({ text: err instanceof Error ? err.message : "Error al guardar macro", kind: "error" });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const clearSlot = async () => {
+    if (editingSlot === null) return;
+    const existing = bySlot.get(editingSlot);
+    if (!existing) {
+      setEditingSlot(null);
+      return;
+    }
+    try {
+      await httpDeleteDocument(existing.id);
+      setEditingSlot(null);
+    } catch (err) {
+      addToast({ text: err instanceof Error ? err.message : "Error al borrar macro", kind: "error" });
+    }
+  };
+
+  return (
+    <div class="pointer-events-auto relative flex items-center gap-1 rounded-lg border border-white/10 bg-[#14171c]/95 px-2 py-1.5 shadow-xl backdrop-blur-xs">
+      {SLOTS.map((slot) => {
+        const m = bySlot.get(slot);
+        return (
+          <button
+            key={slot}
+            type="button"
+            onClick={() => (m ? runSlot(slot) : openEditor(slot))}
+            onContextMenu={(e) => {
+              e.preventDefault();
+              openEditor(slot);
+            }}
+            title={m ? `${m.name}: ${m.system.command} (clic derecho para editar)` : `Slot ${slot} (vacío)`}
+            class={`relative flex h-9 w-10 flex-col items-center justify-center rounded border text-[10px] transition-colors ${
+              m
+                ? "border-accent/40 bg-accent/15 text-white hover:bg-accent/25"
+                : "border-white/10 bg-black/30 text-muted hover:border-white/25 hover:text-white"
+            }`}
+          >
+            <span class="absolute left-1 top-0.5 text-[8px] font-mono opacity-60">{slot}</span>
+            <span class="truncate max-w-[34px] px-0.5 font-medium">{m ? m.name : "+"}</span>
+          </button>
+        );
+      })}
+
+      {editingSlot !== null && (
+        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 w-72 rounded-lg border border-white/15 bg-[#181a1f] p-3 shadow-2xl text-xs text-[#e7e9ee] space-y-2">
+          <div class="font-semibold text-white">Macro — Slot {editingSlot}</div>
+          <input
+            type="text"
+            value={name}
+            onInput={(e) => setName(e.currentTarget.value)}
+            placeholder="Nombre corto"
+            class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-white"
+          />
+          <input
+            type="text"
+            value={command}
+            onInput={(e) => setCommand(e.currentTarget.value)}
+            placeholder="/roll 1d20+5"
+            class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 font-mono text-white"
+          />
+          <div class="flex items-center justify-between gap-1.5">
+            {bySlot.has(editingSlot) ? (
+              <button
+                type="button"
+                onClick={() => void clearSlot()}
+                class="rounded border border-red-500/30 px-2 py-1 text-red-400 hover:bg-red-500/10"
+              >
+                Borrar
+              </button>
+            ) : (
+              <span />
+            )}
+            <div class="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setEditingSlot(null)}
+                class="rounded border border-white/15 px-2 py-1"
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void save()}
+                class="rounded bg-accent px-2.5 py-1 font-semibold text-white"
+              >
+                Guardar
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
