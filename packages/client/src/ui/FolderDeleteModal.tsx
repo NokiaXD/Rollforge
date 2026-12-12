@@ -1,4 +1,6 @@
 import { useEffect, useCallback } from "preact/hooks";
+import { FaTriangleExclamation } from "react-icons/fa6";
+import { LuX } from "react-icons/lu";
 import { folderDeleteConfirm } from "../state/ui";
 import { currentUser } from "../state/auth";
 import { folders as foldersSignal } from "../state/folders";
@@ -33,10 +35,12 @@ export function FolderDeleteModal() {
       <div class="flex max-h-[85vh] w-full max-w-md flex-col rounded-lg border border-white/10 bg-[#181a1f] shadow-2xl text-xs text-[#e7e9ee]">
         <header class="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-[#14171c] rounded-t-lg">
           <div class="flex items-center gap-2">
-            <span class="text-base">⚠️</span>
+            <FaTriangleExclamation className="h-4 w-4 text-amber-400" aria-hidden="true" />
             <h2 class="text-sm font-semibold tracking-wide text-white">Delete folder</h2>
           </div>
-          <button type="button" onClick={close} class="rounded p-1 text-muted hover:bg-white/10 hover:text-white" title="Cerrar (Esc)">✕</button>
+          <button type="button" onClick={close} class="rounded p-1 text-muted hover:bg-white/10 hover:text-white" title="Cerrar (Esc)">
+            <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </header>
         <div class="flex-1 overflow-y-auto p-5 space-y-3">
           <p>

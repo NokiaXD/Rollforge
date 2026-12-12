@@ -1,11 +1,16 @@
 import type { DiceResult, RollActorRef } from "./dice";
-import type { Document } from "./documents";
+import type { Combatant, CombatDoc, Document } from "./documents";
 
 export type CoreHookName =
   | "ready"
   | "preChatMessage"
   | "preDiceRoll"
   | "postDiceRoll"
+  | "preInitiativeRoll"
+  | "postInitiativeRoll"
+  | "onTurnStart"
+  | "onRoundEnd"
+  | "onCombatEnd"
   | "documentCreated"
   | "documentUpdated"
   | "documentDeleted";
@@ -49,6 +54,29 @@ export interface PostDiceRollPayload {
   userId: string;
   result: DiceResult;
   actor: RollActorRef;
+}
+
+export interface PreInitiativeRollPayload {
+  combat: CombatDoc;
+  combatant: Combatant;
+  formula: string;
+  modifier: number;
+  userId: string;
+}
+
+export interface PostInitiativeRollPayload {
+  combat: CombatDoc;
+  combatant: Combatant;
+  formula: string;
+  total: number;
+  userId: string;
+}
+
+export interface CombatTurnPayload {
+  combat: CombatDoc;
+  combatant: Combatant | null;
+  round: number;
+  turn: number;
 }
 
 export type NotifyHandler<T = unknown> = (payload: T) => void | Promise<void>;

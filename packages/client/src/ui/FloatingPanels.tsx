@@ -9,7 +9,7 @@ import { startPanelDrag } from "../state/panelDrag";
 import { focusWindow, windowFocusOrder } from "../state/ui";
 import { listPanels, panelEntries } from "../extensions/clientPanels";
 import { WindowFrame } from "./WindowFrame";
-import { Icon } from "./layout/ActivityBar";
+import { Icon } from "./Icon";
 import {
   calculateCascadePosition,
   calculateWindowZIndex,
@@ -44,7 +44,7 @@ function FloatingPanelWindow({ id }: { id: string }) {
   return (
     <WindowFrame
       title={entry.panel.title}
-      icon={<Icon icon={entry.panel.icon ?? "nf-cod-window"} class="text-base" />}
+      icon={<Icon icon={entry.panel.icon ?? "nf-cod-window"} class="h-4 w-4" />}
       backdrop="none"
       initialX={initialPos.current.x}
       initialY={initialPos.current.y}

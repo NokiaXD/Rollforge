@@ -11,11 +11,23 @@ import type { Viewport } from "pixi-viewport";
 //  to the previous one. A callback that only fires on the first mount would leave
 //  the extension holding a destroyed viewport with no way to notice.
 
+import type { Viewport } from "pixi-viewport";
+import type { CanvasLayers } from "./layers";
+
 let current: Viewport | null = null;
+let currentLayers: CanvasLayers | null = null;
 const ready = new Set<(vp: Viewport) => void>();
 
 export function getViewport(): Viewport | null {
   return current;
+}
+
+export function getLayers(): CanvasLayers | null {
+  return currentLayers;
+}
+
+export function setLayers(layers: CanvasLayers | null): void {
+  currentLayers = layers;
 }
 
 export function onViewportReady(cb: (vp: Viewport) => void): void {

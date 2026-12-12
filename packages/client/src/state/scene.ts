@@ -1,7 +1,20 @@
 import { computed, effect, signal } from "@preact/signals";
-import type { Scene, SceneEvent, SceneSystem, TokenBar } from "@rollforge/protocol";
+import type { CanvasPingEvent, Scene, SceneEvent, SceneSystem, TokenBar, TokenVision } from "@rollforge/protocol";
 import { currentUser } from "./auth";
 import { removeFolder, upsertFolder } from "./folders";
+
+export type CanvasTool =
+  | "select"
+  | "ping"
+  | "draw-freehand"
+  | "draw-rect"
+  | "draw-circle"
+  | "template-circle"
+  | "template-cone"
+  | "template-line"
+  | "fog-reveal"
+  | "fog-hide"
+  | "wall";
 
 export interface Token {
   id: string;
@@ -17,6 +30,9 @@ export interface Token {
   name?: string;
   img?: string;
   bars?: TokenBar[];
+  hidden?: boolean;
+  conditions?: string[];
+  vision?: TokenVision;
 }
 
 // activeSceneId: server-controlled. What players see.
@@ -35,6 +51,29 @@ export const locks = signal<Map<string, string>>(new Map());
 // brief error banner shown when an intent is rejected. Cleared on next user action.
 export const lastError = signal<string | null>(null);
 export const focusedTokenId = signal<string | null>(null);
+export const selectedTokenIds = signal<Set<string>>(new Set());
+export const activeCanvasTool = signal<CanvasTool>("select");
+export const lastCanvasPing = signal<CanvasPingEvent | null>(null);
+
+export function selectToken(id: string, additive = false): void {
+  if (!additive) {
+    selectedTokenIds.value = new Set([id]);
+    focusedTokenId.value = id;
+    return;
+  }
+  const next = new Set(selectedTokenIds.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  selectedTokenIds.value = next;
+  focusedTokenId.value = next.size > 0 ? id : null;
+}
+
+export function clearSelection(): void {
+  if (selectedTokenIds.value.size > 0) {
+    selectedTokenIds.value = new Set();
+  }
+  focusedTokenId.value = null;
+}
 
 // All scenes loaded in memory
 export const scenes = signal<Map<string, Scene>>(new Map());
@@ -117,12 +156,18 @@ export function applyEvent(ev: SceneEvent): void {
         ...(ev.patch.img !== undefined ? { img: ev.patch.img } : {}),
         ...(ev.patch.bars != null ? { bars: ev.patch.bars } : {}),
         ...(ev.patch.ownership !== undefined ? { ownership: ev.patch.ownership } : {}),
+        ...(ev.patch.hidden !== undefined ? { hidden: ev.patch.hidden } : {}),
+        ...(ev.patch.conditions !== undefined ? { conditions: ev.patch.conditions } : {}),
+        ...(ev.patch.vision != null ? { vision: ev.patch.vision } : {}),
       };
       if (ev.patch.actorId === null || (ev.patch.actorId === undefined && "actorId" in ev.patch)) {
         delete nextToken.actorId;
       }
       if (ev.patch.bars === null || (ev.patch.bars === undefined && "bars" in ev.patch)) {
         delete nextToken.bars;
+      }
+      if (ev.patch.vision === null || (ev.patch.vision === undefined && "vision" in ev.patch)) {
+        delete nextToken.vision;
       }
       upsertToken(nextToken);
       return;
@@ -146,6 +191,15 @@ export function applyEvent(ev: SceneEvent): void {
       nextLocks.delete(ev.tokenId);
       locks.value = nextLocks;
       if (focusedTokenId.value === ev.tokenId) focusedTokenId.value = null;
+      if (selectedTokenIds.value.has(ev.tokenId)) {
+        const nextSel = new Set(selectedTokenIds.value);
+        nextSel.delete(ev.tokenId);
+        selectedTokenIds.value = nextSel;
+      }
+      return;
+    }
+    case "CanvasPing": {
+      lastCanvasPing.value = ev;
       return;
     }
     case "SceneCreated":
@@ -198,4 +252,6 @@ export function applyEvent(ev: SceneEvent): void {
 export function resetScene(seed: Token[]): void {
   tokens.value = new Map(seed.map((t) => [t.id, t]));
   locks.value = new Map();
+  selectedTokenIds.value = new Set();
+  focusedTokenId.value = null;
 }

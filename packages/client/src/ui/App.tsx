@@ -1,6 +1,7 @@
 import { useEffect } from "preact/hooks";
 import { effect } from "@preact/signals";
 import { Graphics } from "pixi.js";
+import { LuX } from "react-icons/lu";
 import { authStatus, currentUser } from "../state/auth";
 import { lastError, currentSceneId, cellSize, tokenAt } from "../state/scene";
 import {
@@ -35,10 +36,19 @@ import { SheetModal } from "./SheetModal";
 import { FloatingPanels } from "./FloatingPanels";
 import "../extensions/bootstrap";
 import { createPixi } from "../canvas/pixiApp";
-import { setViewport } from "../canvas/currentViewport";
+import { setViewport, setLayers } from "../canvas/currentViewport";
+import { createCanvasLayers } from "../canvas/layers";
 import { drawGrid } from "../canvas/grid";
 import { drawBackground, type BackgroundHandle } from "../canvas/background";
 import { SceneRenderer } from "../canvas/sceneRenderer";
+import { TilesRenderer } from "../canvas/tilesRenderer";
+import { AnnotationsRenderer } from "../canvas/annotationsRenderer";
+import { FogRenderer } from "../canvas/fogRenderer";
+import { PingsRenderer } from "../canvas/pingsRenderer";
+import { CanvasToolsController } from "../canvas/canvasTools";
+import { CanvasToolbar } from "./CanvasToolbar";
+import { tokenConditions } from "../state/conditions";
+import { activeCombat, addTokenToCombat } from "../state/combat";
 import {
   connectSocket,
   createTokenRequest,
@@ -85,6 +95,9 @@ export function App() {
       let background: BackgroundHandle | null = null;
       const disposers: Array<() => void> = [];
 
+      const layers = createCanvasLayers(ctx.viewport);
+      disposers.push(() => layers.destroy());
+
       // Reactive grid + viewport size. Re-draws whenever the rendered scene's grid/world changes.
       const offGrid = effect(() => {
         const scene = viewedScene.value;
@@ -94,10 +107,10 @@ export function App() {
         const color = scene?.system.grid.color ?? 0x2c313a;
         ctx.viewport.resize(ctx.viewport.screenWidth, ctx.viewport.screenHeight, width, height);
         if (grid) {
-          ctx.viewport.removeChild(grid);
+          layers.background.removeChild(grid);
           grid.destroy();
         }
-        grid = drawGrid(ctx.viewport, width, height, size, color);
+        grid = drawGrid(layers.background, width, height, size, color);
       });
       disposers.push(offGrid);
 
@@ -113,7 +126,7 @@ export function App() {
         }
         if (!bg) return;
         const myToken = ++bgToken;
-        void drawBackground(ctx.viewport, bg, w, h).then((handle) => {
+        void drawBackground(layers.background, bg, w, h).then((handle) => {
           if (myToken !== bgToken) {
             handle?.destroy();
             return;
@@ -123,12 +136,27 @@ export function App() {
       });
       disposers.push(offBg);
 
-      const renderer = new SceneRenderer(ctx.viewport, sendIntent);
+      const tilesRenderer = new TilesRenderer(layers.tiles);
+      disposers.push(() => tilesRenderer.destroy());
+      const annotationsRenderer = new AnnotationsRenderer(layers.drawings, layers.templates);
+      disposers.push(() => annotationsRenderer.destroy());
+      const renderer = new SceneRenderer(ctx.viewport, layers.tokens, sendIntent);
       disposers.push(() => renderer.destroy());
-      //  Publishes the viewport to the extension host (canvas/currentViewport.ts).
+      const fogRenderer = new FogRenderer(layers.fog);
+      disposers.push(() => fogRenderer.destroy());
+      const pingsRenderer = new PingsRenderer(ctx.viewport, layers.pings);
+      disposers.push(() => pingsRenderer.destroy());
+      const toolsController = new CanvasToolsController(ctx.viewport, layers.pings);
+      disposers.push(() => toolsController.destroy());
+
+      //  Publishes the viewport & layers to the extension host (canvas/currentViewport.ts).
       //  Cleared in cleanup so extensions don't read a destroyed Pixi instance.
+      setLayers(layers);
       setViewport(ctx.viewport);
-      disposers.push(() => setViewport(null));
+      disposers.push(() => {
+        setLayers(null);
+        setViewport(null);
+      });
       connectSocket();
 
       //  native contextmenu fires after a non-drag right-click; the browser
@@ -158,6 +186,53 @@ export function App() {
                   onClick: () =>
                     openOwnershipModal({ kind: "token", sceneId: t.sceneId, tokenId: t.id }),
                 },
+                {
+                  label: t.hidden ? "Mostrar a jugadores" : "Ocultar a jugadores",
+                  onClick: () =>
+                    sendIntent({
+                      type: "UpdateToken",
+                      sceneId: t.sceneId,
+                      tokenId: t.id,
+                      patch: { hidden: !t.hidden },
+                    }),
+                },
+                {
+                  label: t.vision?.enabled ? "Desactivar visión" : "Activar visión (60 ft)",
+                  onClick: () =>
+                    sendIntent({
+                      type: "UpdateToken",
+                      sceneId: t.sceneId,
+                      tokenId: t.id,
+                      patch: {
+                        vision: t.vision?.enabled ? null : { enabled: true, range: cellSize.value * 12 },
+                      },
+                    }),
+                },
+                ...(activeCombat.value
+                  ? [
+                      {
+                        label: "Añadir al combate",
+                        onClick: () => addTokenToCombat(activeCombat.value!.id, t.id),
+                      },
+                    ]
+                  : []),
+                { divider: true },
+                ...tokenConditions.value.slice(0, 4).map((cond) => {
+                  const has = t.conditions?.includes(cond.id) ?? false;
+                  return {
+                    label: `${has ? "✓ " : ""}${cond.label}`,
+                    onClick: () => {
+                      const prev = t.conditions ?? [];
+                      const next = has ? prev.filter((c) => c !== cond.id) : [...prev, cond.id];
+                      sendIntent({
+                        type: "UpdateToken",
+                        sceneId: t.sceneId,
+                        tokenId: t.id,
+                        patch: { conditions: next },
+                      });
+                    },
+                  };
+                }),
                 { divider: true },
                 {
                   label: "Eliminar token",
@@ -232,6 +307,9 @@ export function App() {
 
           {/* Área central transparente passthrough para interactuar directamente con el canvas */}
           <div class="flex-1 h-full pointer-events-none relative">
+            <div class="absolute left-3 top-3 z-20">
+              <CanvasToolbar />
+            </div>
             {showCenterDropHint.value && (
               <div class="pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border-2 border-dashed border-accent/70 bg-accent/5">
                 <span class="rounded bg-accent/90 px-3 py-1 text-xs font-semibold text-white">
@@ -248,9 +326,10 @@ export function App() {
                 <button
                   type="button"
                   onClick={() => (lastError.value = null)}
-                  class="ml-2 text-red-300/70 hover:text-white"
+                  class="ml-2 inline-flex items-center text-red-300/70 hover:text-white"
+                  title="Cerrar"
                 >
-                  ✕
+                  <LuX className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
             )}

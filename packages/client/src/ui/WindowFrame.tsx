@@ -1,5 +1,6 @@
 import { type ComponentChildren } from "preact";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { LuChevronDown, LuChevronUp, LuMaximize2, LuMinimize2, LuX } from "react-icons/lu";
 import { clampPosition, computeResizeRect, type ResizeDir } from "./windowFrameUtils";
 
 /**
@@ -293,7 +294,7 @@ export function WindowFrame({
               class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
               title="Cerrar (Esc)"
             >
-              ✕
+              <LuX className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </header>
           {children}
@@ -383,7 +384,11 @@ export function WindowFrame({
                 class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
                 title={collapsed ? "Expandir" : "Colapsar a la cabecera"}
               >
-                {collapsed ? "▴" : "▾"}
+                {collapsed ? (
+                  <LuChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <LuChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
               </button>
             )}
             {allowMaximize && !isSmallScreen && (
@@ -393,7 +398,11 @@ export function WindowFrame({
                 class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
                 title={isMaximized ? "Restaurar" : "Maximizar"}
               >
-                {isMaximized ? "🗗" : "🗖"}
+                {isMaximized ? (
+                  <LuMinimize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                ) : (
+                  <LuMaximize2 className="h-3.5 w-3.5" aria-hidden="true" />
+                )}
               </button>
             )}
             <button
@@ -402,7 +411,7 @@ export function WindowFrame({
               class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
               title="Cerrar (Esc)"
             >
-              ✕
+              <LuX className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </header>

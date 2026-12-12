@@ -3,7 +3,17 @@ import type { Viewport } from "pixi-viewport";
 import { effect } from "@preact/signals";
 import type { Intent } from "@rollforge/protocol";
 import type { Token } from "../state/scene";
-import { cellSize, focusedTokenId, locks, myUserId } from "../state/scene";
+import {
+  cellSize,
+  focusedTokenId,
+  locks,
+  myUserId,
+  selectedTokenIds,
+  selectToken,
+  tokens,
+} from "../state/scene";
+import { activeCombatTokenId } from "../state/combat";
+import { conditionColor } from "../state/conditions";
 import { identiconCells, tokenSeed, type IdenticonCells } from "./identicon";
 
 const THROTTLE_MS = 50; // ~20Hz cap; client-side throttle per plan Paso 4.
@@ -16,6 +26,8 @@ const COLORS = {
   lockedOther: 0x9b59b6,
   stroke: 0xffffff,
   focus: 0xffeb3b,
+  selected: 0x38bdf8,
+  activeTurn: 0x00e5ff,
   empty: 0x1c212a,
 };
 
@@ -42,6 +54,8 @@ export class TokenSprite {
   private readonly identicon: IdenticonCells;
   private dragging = false;
   private pendingDrag = false;
+  private dragStartX = 0;
+  private dragStartY = 0;
   private lastSent = 0;
   private readonly viewport: Viewport;
   private readonly sendIntent: (i: Intent) => void;
@@ -80,12 +94,14 @@ export class TokenSprite {
     // pointertap fires on click without drag, so it doesn't conflict with the drag flow.
     this.container.on("pointertap", this.onPointerTap);
 
-    // Reactive redraw on lock or focus change.
+    // Reactive redraw on lock, focus, selection, or active combat turn change.
     const off = effect(() => {
-      // touch both signals so the effect tracks them
+      // touch signals so the effect tracks them
       locks.value.get(this.token.id);
       myUserId.value;
       focusedTokenId.value;
+      selectedTokenIds.value;
+      activeCombatTokenId.value;
       this.draw();
     });
     this.disposers.push(off);
@@ -144,6 +160,7 @@ export class TokenSprite {
   applyRemote(token: Token): void {
     if (token._rev <= this.token._rev) return;
     this.token = token;
+    this.draw();
     if (this.dragging) return;
     this.tweenFromX = this.container.position.x;
     this.tweenFromY = this.container.position.y;
@@ -164,6 +181,8 @@ export class TokenSprite {
     const lockOwner = locks.value.get(this.token.id);
     const me = myUserId.value;
     const focused = focusedTokenId.value === this.token.id;
+    const selected = selectedTokenIds.value.has(this.token.id);
+    this.container.alpha = this.token.hidden ? 0.45 : 1;
     //  No border unless something has to say: an unlocused, unlocked token draws
     //  nothing. The identicon is the token; a permanent ring just boxes it in.
     const border = lockOwner
@@ -172,14 +191,22 @@ export class TokenSprite {
         : COLORS.lockedOther
       : focused
         ? COLORS.focus
-        : null;
+        : selected
+          ? COLORS.selected
+          : null;
     const cell = cellSize.value;
     const w = this.token.w * cell;
     const h = this.token.h * cell;
     this.gfx.clear();
     this.gfx.roundRect(-w / 2, -h / 2, w, h, 6).fill({ color: COLORS.empty });
     if (border !== null) {
-      this.gfx.stroke({ color: border, width: focused ? 4 : 2 });
+      this.gfx.stroke({ color: border, width: focused || selected ? 3 : 2 });
+    }
+    if (activeCombatTokenId.value === this.token.id) {
+      this.gfx.roundRect(-w / 2 - 4, -h / 2 - 4, w + 8, h + 8, 9).stroke({
+        color: COLORS.activeTurn,
+        width: 3,
+      });
     }
 
     // 5x5 identicon inset by 2px so it never sits under the border. Drawn as plain
@@ -195,10 +222,26 @@ export class TokenSprite {
     for (const [cx, cy] of this.identicon.cells) {
       this.gfx.rect(-gw / 2 + cx * cw, -gh / 2 + cy * ch, cw, ch).fill(fill);
     }
+
+    // Condition badges along the bottom edge
+    const conditions = this.token.conditions ?? [];
+    if (conditions.length > 0) {
+      const badgeR = Math.max(4, Math.min(7, cell * 0.13));
+      const step = badgeR * 2 + 2;
+      const maxBadges = Math.min(conditions.length, Math.max(1, Math.floor((w - 4) / step)));
+      for (let i = 0; i < maxBadges; i++) {
+        const bx = -w / 2 + badgeR + 3 + i * step;
+        const by = h / 2 - badgeR - 3;
+        this.gfx
+          .circle(bx, by, badgeR)
+          .fill({ color: conditionColor(conditions[i]!) })
+          .stroke({ color: 0x0f172a, width: 1.5 });
+      }
+    }
   }
 
-  private onPointerTap = () => {
-    focusedTokenId.value = this.token.id;
+  private onPointerTap = (e: FederatedPointerEvent) => {
+    selectToken(this.token.id, e.shiftKey);
   };
 
   private onPointerDown = (e: FederatedPointerEvent) => {
@@ -208,6 +251,8 @@ export class TokenSprite {
     if (e.button !== 0) return;
     e.stopPropagation();
     this.pendingDrag = true;
+    this.dragStartX = this.token.x;
+    this.dragStartY = this.token.y;
     this.syncTo(this.container.position.x, this.container.position.y);
     this.sendIntent({
       type: "AcquireDragLock",
@@ -228,6 +273,8 @@ export class TokenSprite {
     this.viewport.off("pointerup", this.endDrag);
     this.viewport.off("pointerupoutside", this.endDrag);
     const snapped = snapToGrid(this.container.position.x, this.container.position.y, cellSize.value);
+    const dx = snapped.x - this.dragStartX;
+    const dy = snapped.y - this.dragStartY;
     this.syncTo(snapped.x, snapped.y);
     this.sendIntent({
       type: "ReleaseDragLock",
@@ -235,6 +282,24 @@ export class TokenSprite {
       tokenId: this.token.id,
     });
     this.sendMove(snapped.x, snapped.y);
+
+    // Group drag: apply the same delta to other selected tokens
+    const selected = selectedTokenIds.value;
+    if (selected.has(this.token.id) && selected.size > 1 && (dx !== 0 || dy !== 0)) {
+      for (const otherId of selected) {
+        if (otherId === this.token.id) continue;
+        const other = tokens.value.get(otherId);
+        if (!other) continue;
+        this.sendIntent({
+          type: "MoveToken",
+          sceneId: other.sceneId,
+          tokenId: other.id,
+          x: other.x + dx,
+          y: other.y + dy,
+          _rev: other._rev,
+        });
+      }
+    }
   };
 
   private sendMove(snappedX: number, snappedY: number): void {

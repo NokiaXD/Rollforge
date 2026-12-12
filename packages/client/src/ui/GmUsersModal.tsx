@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "preact/hooks";
+import { FaShieldHalved } from "react-icons/fa6";
+import { LuX } from "react-icons/lu";
 import { users as usersSignal, currentUser, type PublicUser } from "../state/auth";
 import { gmUsersModalOpen } from "../state/ui";
 import { listUsers, gmResetPassword, gmDeleteUser } from "../net/auth";
@@ -80,7 +82,7 @@ export function GmUsersModal() {
         {/* Header */}
         <header class="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-[#14171c] rounded-t-lg">
           <div class="flex items-center gap-2">
-            <span class="text-base">🛡️</span>
+            <FaShieldHalved className="h-4 w-4 text-accent" aria-hidden="true" />
             <h2 class="text-sm font-semibold tracking-wide text-white">
               Gestión de Cuentas de Usuario (GM)
             </h2>
@@ -91,7 +93,7 @@ export function GmUsersModal() {
             class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
             title="Cerrar (Esc)"
           >
-            ✕
+            <LuX className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </header>
 

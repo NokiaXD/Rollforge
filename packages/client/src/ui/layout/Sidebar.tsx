@@ -1,3 +1,4 @@
+import { LuX } from "react-icons/lu";
 import { panelEntries, listPanels } from "../../extensions/clientPanels";
 import {
   effectiveLeftTab,
@@ -44,7 +45,7 @@ export function Sidebar() {
           title="Colapsar barra lateral"
           class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors text-xs"
         >
-          ✕
+          <LuX className="h-3.5 w-3.5" />
         </button>
       </div>
 

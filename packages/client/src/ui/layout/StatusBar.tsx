@@ -1,3 +1,4 @@
+import { FaCrown, FaUser } from "react-icons/fa6";
 import { tokens, locks } from "../../state/scene";
 import { viewedScene } from "../../state/scenes";
 import { currentUser, authStatus } from "../../state/auth";
@@ -37,9 +38,12 @@ export function StatusBar() {
       {/* Right: User & Version */}
       <div class="flex items-center gap-3">
         {user && (
-          <span class="text-white/80 font-medium">
-           
-            {user.role === "GM" ?  <i class="nf nf-fa-crown mr-1"></i> : <i class="nf nf-fa-user mr-1"></i>}
+          <span class="inline-flex items-center gap-1 text-white/80 font-medium">
+            {user.role === "GM" ? (
+              <FaCrown className="h-3 w-3 text-amber-400" aria-hidden="true" />
+            ) : (
+              <FaUser className="h-3 w-3" aria-hidden="true" />
+            )}
             {user.username}
           </span>
         )}

@@ -1,3 +1,4 @@
+import { FaLock, FaUserGroup } from "react-icons/fa6";
 import { tokens, locks, currentSceneId } from "../../state/scene";
 import { createTokenRequest } from "../../net/socket";
 
@@ -26,7 +27,7 @@ export function TokensView() {
 
       {tokenList.length === 0 ? (
         <div class="flex flex-1 flex-col items-center justify-center p-6 text-center text-muted">
-          <span class="text-2xl mb-2">👥</span>
+          <FaUserGroup className="mb-2 h-7 w-7 text-muted/60" aria-hidden="true" />
           <p class="font-medium">No tokens in this scene</p>
           <p class="text-[11px] text-muted/70 mt-1">
             Click "+ Add Token" to spawn a token on the board.
@@ -56,10 +57,10 @@ export function TokensView() {
                 </div>
                 {lockUser && (
                   <span
-                    class="shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300"
+                    class="inline-flex items-center gap-1 shrink-0 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300"
                     title={`Locked by ${lockUser}`}
                   >
-                    🔒 {lockUser}
+                    <FaLock className="h-2.5 w-2.5" aria-hidden="true" /> {lockUser}
                   </span>
                 )}
               </div>

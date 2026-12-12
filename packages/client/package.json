@@ -21,6 +21,7 @@
     "pixi-viewport": "^6.0.0",
     "pixi.js": "^8.4.0",
     "preact": "^10.24.0",
+    "react-icons": "^5.7.0",
     "socket.io-client": "^4.8.0"
   },
   "devDependencies": {

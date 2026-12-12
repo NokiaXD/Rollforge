@@ -22,6 +22,7 @@ export type IntentRejectReason =
   | "too-many-terms"
   | "stale-or-locked"
   | "locked"
+  | "blocked-by-wall"
   | "not-in-active-scene"
   | "invalid"
   | "conflict"

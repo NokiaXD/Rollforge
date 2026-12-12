@@ -1,4 +1,4 @@
-import type { Document, Folder, FolderSystem, OwnershipLevel, SceneSystem, TokenBar, TokenRecord } from "@rollforge/protocol";
+import type { Document, Folder, FolderSystem, OwnershipLevel, SceneSystem, TokenBar, TokenRecord, TokenVision } from "@rollforge/protocol";
 import type { DocumentStore } from "../db/documentStore";
 
 export type TokenOwnership = Record<string, OwnershipLevel> & { default?: OwnershipLevel };
@@ -13,6 +13,9 @@ export interface TokenSystem {
   name?: string;
   bars?: TokenBar[];
   bar1?: TokenBar;
+  hidden?: boolean;
+  conditions?: string[];
+  vision?: TokenVision;
 }
 
 export type { TokenRecord };
@@ -102,6 +105,9 @@ export class SceneState {
           : doc.system.bar1 !== undefined
           ? { bars: [doc.system.bar1] }
           : {}),
+        ...(doc.system.hidden !== undefined ? { hidden: doc.system.hidden } : {}),
+        ...(doc.system.conditions !== undefined ? { conditions: doc.system.conditions } : {}),
+        ...(doc.system.vision !== undefined ? { vision: doc.system.vision } : {}),
       });
     }
     for (const doc of this.store.getByType<SceneSystem>("Scene")) {
@@ -277,8 +283,19 @@ export class SceneState {
     return this.tokens.get(id);
   }
 
-  getSceneTokens(sceneId: string): TokenRecord[] {
-    return [...this.tokens.values()].filter((t) => t.sceneId === sceneId);
+  getSceneTokens(sceneId: string, includeHidden = true): TokenRecord[] {
+    return [...this.tokens.values()].filter(
+      (t) => t.sceneId === sceneId && (includeHidden || !t.hidden),
+    );
+  }
+
+  patchSceneSystem(sceneId: string, patch: Partial<SceneSystem>): SceneDoc | null {
+    const scene = this.scenes.get(sceneId);
+    if (!scene) return null;
+    scene.system = { ...scene.system, ...patch };
+    scene._rev += 1;
+    if (this.store) this.store.update(scene, scene._rev - 1);
+    return scene;
   }
 
   //  drops the token and any lock on it. Persistence follows the scene/folder pattern:
@@ -374,7 +391,16 @@ export class SceneState {
 
   updateToken(
     tokenId: string,
-    patch: { actorId?: string | null; name?: string | null; img?: string | null; bars?: TokenBar[] | null },
+    patch: {
+      actorId?: string | null;
+      name?: string | null;
+      img?: string | null;
+      bars?: TokenBar[] | null;
+      ownership?: TokenOwnership;
+      hidden?: boolean;
+      conditions?: string[];
+      vision?: TokenVision | null;
+    },
   ): TokenRecord | null {
     const token = this.tokens.get(tokenId);
     if (!token) return null;
@@ -393,6 +419,21 @@ export class SceneState {
     if ("bars" in patch) {
       if (patch.bars === null || patch.bars === undefined) delete token.bars;
       else token.bars = patch.bars;
+    }
+    if ("ownership" in patch && patch.ownership !== undefined) {
+      token.ownership = patch.ownership;
+    }
+    if ("hidden" in patch) {
+      if (patch.hidden) token.hidden = true;
+      else delete token.hidden;
+    }
+    if ("conditions" in patch) {
+      if (!patch.conditions || patch.conditions.length === 0) delete token.conditions;
+      else token.conditions = patch.conditions;
+    }
+    if ("vision" in patch) {
+      if (patch.vision === null || patch.vision === undefined) delete token.vision;
+      else token.vision = patch.vision;
     }
     token._rev += 1;
     this.persistUpdate(token);
@@ -426,6 +467,9 @@ export class SceneState {
     };
     if (token.actorId !== undefined) system.actorId = token.actorId;
     if (token.bars !== undefined) system.bars = token.bars;
+    if (token.hidden !== undefined) system.hidden = token.hidden;
+    if (token.conditions !== undefined) system.conditions = token.conditions;
+    if (token.vision !== undefined) system.vision = token.vision;
 
     const doc: Document<TokenSystem> = {
       id: token.id,

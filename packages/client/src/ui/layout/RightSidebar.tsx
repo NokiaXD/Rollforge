@@ -13,7 +13,8 @@ import {
 } from "../../state/layout";
 import { panelDropZone, startPanelDrag } from "../../state/panelDrag";
 import { SidebarResizeHandle } from "./SidebarResizeHandle";
-import { Icon } from "./ActivityBar";
+import { LuX } from "react-icons/lu";
+import { Icon } from "../Icon";
 
 export function RightSidebar() {
   if (!isRightSidebarEffectiveOpen.value) return null;
@@ -70,7 +71,7 @@ export function RightSidebar() {
                       : "text-muted hover:bg-white/5 hover:text-white"
                   }`}
                 >
-                  <Icon icon={p.panel.icon ?? "nf-cod-window"} class="text-sm" />
+                  <Icon icon={p.panel.icon ?? "nf-cod-window"} class="h-3.5 w-3.5 shrink-0" />
                   <span class="truncate">{p.panel.title}</span>
                 </button>
               );
@@ -81,7 +82,7 @@ export function RightSidebar() {
             class="flex min-w-0 cursor-grab items-center gap-1.5 truncate px-1 text-[11px] font-semibold uppercase tracking-wider text-muted active:cursor-grabbing"
             onPointerDown={(e) => startPanelDrag(entry.panel.id, e)}
           >
-            <Icon icon={entry.panel.icon ?? "nf-cod-window"} class="text-sm" />
+            <Icon icon={entry.panel.icon ?? "nf-cod-window"} class="h-3.5 w-3.5 shrink-0" />
             <span class="truncate">{entry.panel.title}</span>
           </div>
         )}
@@ -93,7 +94,7 @@ export function RightSidebar() {
             title="Colapsar barra lateral"
             class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors text-xs"
           >
-            ✕
+            <LuX className="h-3.5 w-3.5" />
           </button>
         </div>
       </div>

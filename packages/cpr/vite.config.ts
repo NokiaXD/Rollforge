@@ -25,7 +25,7 @@ export default defineConfig({
   },
   build: {
     lib: {
-      entry: "src/main.client.tsx",
+      entry: "src/main.client.js",
       formats: ["es"],
       fileName: () => "main.client.js",
     },

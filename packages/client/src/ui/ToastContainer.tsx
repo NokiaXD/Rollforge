@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { FaComments, FaDiceD20, FaTriangleExclamation } from "react-icons/fa6";
+import { LuX } from "react-icons/lu";
 import { toasts, removeToast, type ToastItem } from "../state/toasts";
 import {
   effectiveSidebarWidths,
@@ -57,8 +59,14 @@ function ToastCard({ toast }: { toast: ToastItem }) {
       onClick={() => removeToast(toast.id)}
       class="pointer-events-auto flex items-center gap-2 rounded-md border border-white/15 bg-[#14171c]/95 px-3 py-1.5 text-xs text-white shadow-xl backdrop-blur-md transition-all hover:border-white/30 cursor-pointer max-w-md select-none animate-in fade-in slide-in-from-top-1"
     >
-      <span class="text-sm">
-        {toast.kind === "chat" ? "🎲" : toast.kind === "warn" ? "⚠️" : "💬"}
+      <span class="flex items-center">
+        {toast.kind === "chat" ? (
+          <FaDiceD20 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+        ) : toast.kind === "warn" ? (
+          <FaTriangleExclamation className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+        ) : (
+          <FaComments className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+        )}
       </span>
       <span class="truncate">{toast.text}</span>
       <button
@@ -67,10 +75,10 @@ function ToastCard({ toast }: { toast: ToastItem }) {
           e.stopPropagation();
           removeToast(toast.id);
         }}
-        class="ml-1 text-muted hover:text-white transition-colors text-[10px]"
+        class="ml-1 text-muted hover:text-white transition-colors"
         title="Cerrar"
       >
-        ✕
+        <LuX className="h-3 w-3" aria-hidden="true" />
       </button>
     </div>
   );

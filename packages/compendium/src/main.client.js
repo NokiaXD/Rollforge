@@ -147,7 +147,9 @@ function CompendiumPanel({ entries, api }) {
       ? h(
           "div",
           { class: "flex flex-col items-center justify-center p-6 text-center text-muted" },
-          h("span", { class: "mb-2 text-2xl" }, "\ud83d\udcbe"),
+          api && api.ui && api.ui.icon
+            ? h(api.ui.icon, { icon: "save", class: "mb-2 h-7 w-7 text-muted/60" })
+            : null,
           h("p", { class: "font-medium" }, "El pack no está cargado"),
           h(
             "p",

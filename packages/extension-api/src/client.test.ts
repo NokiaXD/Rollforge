@@ -24,14 +24,17 @@ function makeApi(): ClientExtensionAPI {
     readDocumentDrop: () => null,
     closeModal: () => {},
     imagePicker: () => null,
+    icon: () => null,
     preact: {
       h: (() => null) as never,
       Fragment: (() => null) as never,
+      createContext: (() => ({})) as never,
       useState: (() => []) as never,
       useRef: (() => ({ current: null })) as never,
       useEffect: () => {},
       useMemo: (() => null) as never,
       useCallback: (() => null) as never,
+      useContext: (() => null) as never,
     },
   };
   const hooksEngine = new HooksEngine();

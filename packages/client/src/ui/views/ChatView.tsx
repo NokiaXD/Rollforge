@@ -1,4 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
+import { FaComments } from "react-icons/fa6";
+import { VscSend } from "react-icons/vsc";
 import { messages, chatDraft } from "../../state/chat";
 import { sendChatMessage } from "../../net/socket";
 import { lastError } from "../../state/scene";
@@ -91,7 +93,7 @@ export function ChatView() {
       <div ref={listRef} class="chat-scroll flex-1 space-y-2.5 overflow-y-auto p-3">
         {list.length === 0 ? (
           <div class="flex h-full flex-col items-center justify-center p-4 text-center text-muted">
-            <span class="text-2xl mb-2">💬</span>
+            <FaComments className="mb-2 h-7 w-7 text-muted/60" aria-hidden="true" />
             <p class="font-medium">No messages yet</p>
             <p class="text-[11px] text-muted/70 mt-1">
               Type <code class="bg-white/10 px-1 py-0.5 rounded text-white">/roll 1d20</code> or chat with players.
@@ -171,9 +173,10 @@ export function ChatView() {
         />
         <button
           type="submit"
-          class=" text-white *:hover:text-accent transition-opacity text-2xl"
+          class="flex items-center justify-center px-1.5 text-white hover:text-accent transition-colors"
+          title="Enviar"
         >
-          <i class="nf nf-cod-send"></i>
+          <VscSend className="h-5 w-5" aria-hidden="true" />
         </button>
       </form>
     </div>

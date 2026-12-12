@@ -32,6 +32,9 @@ import type { UsersStore } from "../auth/usersStore";
 import type { ExtensionManager } from "../extensions/manager";
 import { CommandRejection, type HooksEngine } from "@rollforge/extension-api";
 import { invocationStorage } from "./invocationContext";
+import { handleCombatIntent } from "./combatHandlers";
+import { handleSceneLayerIntent } from "./sceneLayerHandlers";
+import { movementBlockedByWall } from "./wallCollision";
 
 export interface SyncDeps {
   state: SceneState;
@@ -142,7 +145,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
     socket.on("joinScene", (sceneId: string, ack?: (payload: { tokens: ReturnType<SceneState["getSceneTokens"]> }) => void) => {
       if (typeof sceneId !== "string" || !sceneId) return;
       socket.join(`scene:${sceneId}`);
-      ack?.({ tokens: state.getSceneTokens(sceneId) });
+      ack?.({ tokens: state.getSceneTokens(sceneId, isGM) });
     });
 
     socket.on("leaveScene", (sceneId: string) => {
@@ -207,19 +210,44 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         );
         return;
       }
-      handleIntent(
+      void handleCombatIntent(intent, {
         io,
-        state,
         socket,
         userId,
+        username,
         isGM,
-        intent,
-        moveBuckets,
-        moveHzCap,
-        gateSceneActive,
+        state,
         documents,
-        extensionManager
-      );
+        chatStore,
+        hooks,
+      }).then((handled) => {
+        if (handled) return;
+        if (
+          handleSceneLayerIntent(intent, {
+            io,
+            socket,
+            userId,
+            role,
+            isGM,
+            state,
+          })
+        ) {
+          return;
+        }
+        handleIntent(
+          io,
+          state,
+          socket,
+          userId,
+          isGM,
+          intent,
+          moveBuckets,
+          moveHzCap,
+          gateSceneActive,
+          documents,
+          extensionManager
+        );
+      });
     });
 
     if (chatStore) {
@@ -671,6 +699,13 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
+      if (!isGM) {
+        const scene = state.getScene(token.sceneId);
+        if (movementBlockedByWall(token.x, token.y, intent.x, intent.y, scene?.system.walls)) {
+          socket.emit("intentRejected", { intent, reason: "blocked-by-wall" });
+          return;
+        }
+      }
       if (moveHzCap > 0 && !consumeBucket(buckets, userId, moveHzCap)) return;
       const updated = state.moveToken(intent.tokenId, userId, intent.x, intent.y, intent._rev);
       if (!updated) {
@@ -685,7 +720,7 @@ export function handleIntent(
         y: intent.y,
         _rev: updated._rev,
       };
-      io.to(`scene:${intent.sceneId}`).emit("event", diff);
+      emitToScene(io, intent.sceneId, "event", diff, Boolean(updated.hidden));
       return;
     }
     case "DeleteToken": {
@@ -820,7 +855,7 @@ export function handleIntent(
       }
 
       const rawPatch = intent.patch as Record<string, unknown>;
-      const allowedKeys = new Set(["name", "img", "bars", "ownership"]);
+      const allowedKeys = new Set(["name", "img", "bars", "ownership", "hidden", "conditions", "vision"]);
       for (const key of Object.keys(rawPatch)) {
         if (!allowedKeys.has(key)) {
           socket.emit("intentRejected", { intent, reason: "invalid" });
@@ -828,12 +863,7 @@ export function handleIntent(
         }
       }
 
-      const cleanPatch: {
-        name?: string | null;
-        img?: string | null;
-        bars?: TokenBar[] | null;
-        ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
-      } = {};
+      const cleanPatch: TokenUpdatedEvent["patch"] = {};
 
       if ("ownership" in rawPatch) {
         if (!isGM) {
@@ -951,11 +981,73 @@ export function handleIntent(
         }
       }
 
+      if ("hidden" in rawPatch) {
+        if (!isGM) {
+          socket.emit("intentRejected", { intent, reason: "forbidden" });
+          return;
+        }
+        if (typeof rawPatch.hidden !== "boolean") {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.hidden = rawPatch.hidden;
+      }
+
+      if ("conditions" in rawPatch) {
+        if (!Array.isArray(rawPatch.conditions) || rawPatch.conditions.length > 32) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        const cleaned: string[] = [];
+        for (const c of rawPatch.conditions) {
+          if (typeof c !== "string" || !c.trim() || c.length > 32) {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+          cleaned.push(c.trim());
+        }
+        cleanPatch.conditions = cleaned;
+      }
+
+      if ("vision" in rawPatch) {
+        if (!isGM) {
+          socket.emit("intentRejected", { intent, reason: "forbidden" });
+          return;
+        }
+        if (rawPatch.vision === null || rawPatch.vision === undefined) {
+          cleanPatch.vision = null;
+        } else if (typeof rawPatch.vision === "object" && !Array.isArray(rawPatch.vision)) {
+          const v = rawPatch.vision as Record<string, unknown>;
+          if (
+            typeof v.enabled === "boolean" &&
+            typeof v.range === "number" &&
+            Number.isFinite(v.range) &&
+            v.range >= 0
+          ) {
+            cleanPatch.vision = {
+              enabled: v.enabled,
+              range: v.range,
+              ...(typeof v.dimRange === "number" && Number.isFinite(v.dimRange)
+                ? { dimRange: v.dimRange }
+                : {}),
+            };
+          } else {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+        } else {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+      }
+
+      const wasHidden = Boolean(token.hidden);
       const updated = state.updateToken(intent.tokenId, cleanPatch);
       if (!updated) {
         socket.emit("intentRejected", { intent, reason: "not-found" });
         return;
       }
+      const nowHidden = Boolean(updated.hidden);
 
       const ev: TokenUpdatedEvent = {
         type: "TokenUpdated",
@@ -964,12 +1056,51 @@ export function handleIntent(
         patch: cleanPatch,
         _rev: updated._rev,
       };
-      io.to(`scene:${token.sceneId}`).emit("event", ev);
+      if (!wasHidden && nowHidden) {
+        emitToScene(io, token.sceneId, "event", ev, true);
+        emitToScene(
+          io,
+          token.sceneId,
+          "event",
+          { type: "TokenDeleted", sceneId: token.sceneId, tokenId: token.id } satisfies TokenDeletedEvent,
+          false,
+          true,
+        );
+      } else if (wasHidden && !nowHidden) {
+        emitToScene(io, token.sceneId, "event", ev, true);
+        emitToScene(io, token.sceneId, "tokenCreated", updated, false, true);
+      } else {
+        emitToScene(io, token.sceneId, "event", ev, nowHidden);
+      }
       return;
     }
     case "SendChatMessage": {
       return;
     }
+  }
+}
+
+function emitToScene(
+  io: SocketIOServer,
+  sceneId: string,
+  eventName: string,
+  payload: unknown,
+  gmOnly = false,
+  playersOnly = false,
+): void {
+  if (!gmOnly && !playersOnly) {
+    io.to(`scene:${sceneId}`).emit(eventName, payload);
+    return;
+  }
+  const room = io.sockets.adapter.rooms.get(`scene:${sceneId}`);
+  if (!room) return;
+  for (const sid of room) {
+    const sock = io.sockets.sockets.get(sid);
+    if (!sock) continue;
+    const isGM = sock.data.role === "GM";
+    if (gmOnly && !isGM) continue;
+    if (playersOnly && isGM) continue;
+    sock.emit(eventName, payload);
   }
 }
 

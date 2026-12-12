@@ -10,13 +10,15 @@ import { registerPanel, registerCorePanel } from "./clientPanels";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
 import { CustomActorSheet } from "./builtins/customActorSheet";
 import { ImagePicker } from "../ui/ImagePicker";
+import { Icon } from "../ui/Icon";
 import { ScenesView } from "../ui/views/ScenesView";
 import { TokensView } from "../ui/views/TokensView";
 import { ChatView } from "../ui/views/ChatView";
+import { CombatView } from "../ui/views/CombatView";
 import { documents, listDocumentsByType, upsertDocument } from "../state/documents";
 import { myUserId, currentSceneId, cellSize, tokens } from "../state/scene";
 import { viewedScene } from "../state/scenes";
-import { getViewport, onViewportReady } from "../canvas/currentViewport";
+import { getLayers, getViewport, onViewportReady } from "../canvas/currentViewport";
 import { httpPatchDocument, httpPostDocument } from "./documentTransport";
 import { fetchDocumentTypes } from "../state/extensionSources";
 import { currentUser, fetchMe, authStatus } from "../state/auth";
@@ -127,6 +129,7 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       //  Bound here because the picker opens the cropper through the host's
       //  modal registry, which needs the api of the extension asking for it.
       imagePicker: (props) => <ImagePicker {...props} api={api} />,
+      icon: (props) => <Icon {...props} />,
       //  The core's ContextMenu, same renderer the Actores view uses. The item
       //  shape is ClientContextMenuItem, a copy of the core's, so it needs no
       //  adapter here.
@@ -155,6 +158,9 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
     canvas: {
       get viewport() {
         return getViewport() as ClientViewportLike | null;
+      },
+      get layers() {
+        return getLayers() as any;
       },
       //  The classes are handed over, not imported by the extension: a raw-served
       //  client file can only resolve what index.html's import map covers, and
@@ -232,6 +238,17 @@ registerCorePanel({
     title: "Chat & Dados",
     icon: "nf-fa-comments",
     component: () => <ChatView />,
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "combat",
+    title: "Combate",
+    icon: "nf-fa-swords",
+    component: () => <CombatView />,
   },
   api,
   extensionId: "core",

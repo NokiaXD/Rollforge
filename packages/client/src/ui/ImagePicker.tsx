@@ -11,6 +11,7 @@
 //  also rendered inside a sidebar panel, where an overlay is clipped by the panel.
 
 import { useEffect, useRef, useState } from "preact/hooks";
+import { LuCamera, LuX } from "react-icons/lu";
 import Cropper from "cropperjs";
 import "cropperjs/dist/cropper.css";
 import type {
@@ -386,11 +387,11 @@ export function ImagePicker({
               </button>
               <button
                 type="button"
-                class="w-full rounded bg-red-500/30 hover:bg-red-500/50 text-[10px] text-red-200 py-0.5 font-mono font-medium transition-colors"
+                class="w-full inline-flex items-center justify-center gap-1 rounded bg-red-500/30 hover:bg-red-500/50 text-[10px] text-red-200 py-0.5 font-mono font-medium transition-colors"
                 onClick={clear}
                 title="Quitar imagen"
               >
-                ✕ Quitar
+                <LuX className="h-2.5 w-2.5" aria-hidden="true" /> Quitar
               </button>
             </div>
           </>
@@ -406,7 +407,7 @@ export function ImagePicker({
                 : "border-white/20 bg-black/30 text-white/60 hover:border-accent hover:text-white hover:bg-black/40"
             }`}
           >
-            <span class="text-xs">📷</span>
+            <LuCamera className="h-3.5 w-3.5" aria-hidden="true" />
             <span class="text-[9px] font-mono tracking-wider uppercase font-semibold">
               {busy ? "..." : "Subir"}
             </span>
@@ -448,7 +449,7 @@ export function ImagePicker({
                 : "border-white/15 text-muted hover:border-accent hover:text-white"
             }`}
           >
-            <span class="text-sm">📷</span>
+            <LuCamera className="h-5 w-5" aria-hidden="true" />
             <span>{busy ? "Cargando..." : "Subir foto"}</span>
           </button>
         )}

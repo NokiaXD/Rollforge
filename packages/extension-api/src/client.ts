@@ -142,6 +142,7 @@ export interface ClientUIAPI {
   //  file can offer an upload without a `<input type=file>`, a canvas and a
   //  data URL of its own in every extension that needs one.
   imagePicker: ComponentType<ClientImagePickerProps>;
+  icon: ComponentType<{ icon: string; class?: string }>;
   //  The host's own right-click menu. `pos` is in client coordinates, so both
   //  `e.clientX/clientY` and a `getBoundingClientRect()` corner work.
   openContextMenu(
@@ -219,12 +220,23 @@ export interface ClientViewportLike {
   on(event: string, fn: (e: ClientViewportEvent) => void): void;
 }
 
+export interface ClientCanvasLayers {
+  readonly background: ClientViewportLike;
+  readonly tiles: ClientViewportLike;
+  readonly drawings: ClientViewportLike;
+  readonly tokens: ClientViewportLike;
+  readonly templates: ClientViewportLike;
+  readonly fog: ClientViewportLike;
+  readonly pings: ClientViewportLike;
+}
+
 export interface ClientCanvasAPI {
   //  Live viewport, or null before the canvas mounts. It is a getter on purpose:
   //  extensions activate before ui/App.tsx creates Pixi, so a captured value
   //  would be permanently null. Read-only by construction (accessor with no
   //  setter) — deepFreeze skips accessors, see server.ts.
   readonly viewport: ClientViewportLike | null;
+  readonly layers?: ClientCanvasLayers | null;
   readonly pixi: { Container: unknown; Graphics: unknown; Text: unknown };
   //  Fires for EVERY viewport, not once: ui/App.tsx is HMR'd in development, and
   //  that recreates Pixi from scratch, orphaning anything attached to the old

@@ -7,6 +7,7 @@ describe("server API freeze", () => {
   it("freezes the api object so internals and nested objects cannot be mutated", () => {
     const api: ServerExtensionAPI = {
       documents: {} as any,
+      tokens: { listInScene: async () => [] } as any,
       hooks: {} as any,
       chat: {
         send: async () => {},
@@ -177,6 +178,7 @@ describe("DocumentsAPI.registerMigrations", () => {
         delete: async () => {},
         registerMigrations: () => ({ ok: true }),
       } as any,
+      tokens: { listInScene: async () => [] } as any,
       hooks: {} as any,
       chat: { send: async () => {}, registerCommand: () => {} } as any,
       dice: {} as any,
@@ -197,6 +199,7 @@ describe("MigrationsAPI", () => {
   it("lives on the frozen ServerExtensionAPI surface", () => {
     const api: ServerExtensionAPI = {
       documents: {} as any,
+      tokens: { listInScene: async () => [] } as any,
       hooks: {} as any,
       chat: { send: async () => {}, registerCommand: () => {} } as any,
       dice: {} as any,
@@ -228,8 +231,12 @@ describe("ServerExtensionAPI contract", () => {
         create: async (input: any) => input as any,
         update: async (id: string) => ({ id } as any),
         delete: async () => {},
+        list: async () => ({ items: [], total: 0, hasMore: false }),
+        listChildren: async () => ({ items: [], total: 0, hasMore: false }),
+        query: async () => ({ items: [], total: 0, hasMore: false }),
         registerMigrations: () => ({ ok: true }),
       },
+      tokens: { listInScene: async () => [] },
       hooks: { on: () => {}, filter: () => {}, off: () => {} },
       chat: { send: async () => {}, registerCommand: () => {} },
       dice: {
@@ -251,7 +258,7 @@ describe("ServerExtensionAPI contract", () => {
     };
   }
 
-  it("exposes exactly the eight documented top-level keys", () => {
+  it("exposes exactly the nine documented top-level keys", () => {
     const frozen = freezeServerAPI(makeFullApi());
     expect(Object.keys(frozen).sort()).toEqual([
       "chat",
@@ -261,16 +268,20 @@ describe("ServerExtensionAPI contract", () => {
       "errors",
       "hooks",
       "migrations",
+      "tokens",
       "users",
     ]);
   });
 
-  it("documents surface exposes exactly { get, create, update, delete, registerMigrations }", () => {
+  it("documents surface exposes exactly { get, create, update, delete, list, listChildren, query, registerMigrations }", () => {
     const frozen = freezeServerAPI(makeFullApi());
     expect(Object.keys(frozen.documents).sort()).toEqual([
       "create",
       "delete",
       "get",
+      "list",
+      "listChildren",
+      "query",
       "registerMigrations",
       "update",
     ]);

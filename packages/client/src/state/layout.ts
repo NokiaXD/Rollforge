@@ -24,6 +24,7 @@ import { openWindow, closeWindow, windowFocusOrder } from "./ui";
 const DEFAULT_PANEL_DOCKS: Record<string, PanelDock> = {
   scenes: "left",
   tokens: "left",
+  combat: "left",
   chat: "right",
 };
 

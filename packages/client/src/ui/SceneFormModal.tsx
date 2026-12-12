@@ -1,4 +1,6 @@
 import { useEffect, useState, useCallback } from "preact/hooks";
+import { FaMap } from "react-icons/fa6";
+import { LuX } from "react-icons/lu";
 import { sceneFormModal } from "../state/ui";
 import { currentUser } from "../state/auth";
 import { scenes } from "../state/scenes";
@@ -125,6 +127,12 @@ function SceneForm({
       grid: { size: gs, color: gc, type: gridType },
       cellLength: cl,
       units,
+      ...(scene.system.tiles !== undefined ? { tiles: scene.system.tiles } : {}),
+      ...(scene.system.drawings !== undefined ? { drawings: scene.system.drawings } : {}),
+      ...(scene.system.templates !== undefined ? { templates: scene.system.templates } : {}),
+      ...(scene.system.fog !== undefined ? { fog: scene.system.fog } : {}),
+      ...(scene.system.walls !== undefined ? { walls: scene.system.walls } : {}),
+      ...(scene.system.lights !== undefined ? { lights: scene.system.lights } : {}),
     };
     updateSceneRequest(scene.id, name, system, img, folderId);
     setFeedback({ kind: "ok", text: "Scene updated." });
@@ -138,12 +146,14 @@ function SceneForm({
       <div class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-lg border border-white/10 bg-[#181a1f] shadow-2xl text-xs text-[#e7e9ee]">
         <header class="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-[#14171c] rounded-t-lg">
           <div class="flex items-center gap-2">
-            <span class="text-base">🗺️</span>
+            <FaMap className="h-4 w-4 text-accent" aria-hidden="true" />
             <h2 class="text-sm font-semibold tracking-wide text-white">
               {mode === "create" ? "Create Scene" : "Edit Scene"}
             </h2>
           </div>
-          <button type="button" onClick={close} class="rounded p-1 text-muted hover:bg-white/10 hover:text-white" title="Cerrar (Esc)">✕</button>
+          <button type="button" onClick={close} class="rounded p-1 text-muted hover:bg-white/10 hover:text-white" title="Cerrar (Esc)">
+            <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
         </header>
         <form onSubmit={submit} class="flex-1 overflow-y-auto p-5 space-y-2">
           {mode === "create" && (

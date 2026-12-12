@@ -20,6 +20,116 @@ export interface Document<TSystem = Record<string, unknown>> {
 // ActorSystem / Item were removed — see customActorSheet for the Actor example.
 // Extension authors declare their own System shape alongside their sheet code.
 
+export interface TileRecord {
+  id: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  img: string;
+  hidden?: boolean;
+  zIndex?: number;
+}
+
+export type SceneDrawing =
+  | {
+      id: string;
+      kind: "freehand";
+      points: Array<{ x: number; y: number }>;
+      color: number;
+      strokeWidth: number;
+      authorId?: string;
+    }
+  | {
+      id: string;
+      kind: "rect";
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      color: number;
+      strokeWidth: number;
+      authorId?: string;
+    }
+  | {
+      id: string;
+      kind: "circle";
+      x: number;
+      y: number;
+      radius: number;
+      color: number;
+      strokeWidth: number;
+      authorId?: string;
+    };
+
+export interface SceneTemplate {
+  id: string;
+  kind: "circle" | "cone" | "line";
+  x: number;
+  y: number;
+  angle: number;
+  distance: number;
+  color: number;
+  authorId?: string;
+}
+
+export type FogShape =
+  | { id: string; kind: "rect"; mode: "reveal" | "hide"; x: number; y: number; w: number; h: number }
+  | { id: string; kind: "circle"; mode: "reveal" | "hide"; x: number; y: number; radius: number }
+  | { id: string; kind: "polygon"; mode: "reveal" | "hide"; points: Array<{ x: number; y: number }> };
+
+export interface SceneFog {
+  enabled: boolean;
+  revealed: FogShape[];
+}
+
+export type WallDoorState = "none" | "closed" | "open" | "locked";
+
+export interface WallSegment {
+  id: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  blocksMovement: boolean;
+  blocksSight: boolean;
+  door?: WallDoorState;
+}
+
+export interface SceneLight {
+  id: string;
+  x: number;
+  y: number;
+  brightRange: number;
+  dimRange?: number;
+  color?: string;
+}
+
+export interface TokenVision {
+  enabled: boolean;
+  range: number;
+  dimRange?: number;
+}
+
+export interface Combatant {
+  id: string;
+  tokenId?: string;
+  actorId?: string;
+  name: string;
+  img?: string;
+  initiative: number | null;
+  hidden?: boolean;
+}
+
+export interface CombatSystem {
+  sceneId: string;
+  round: number;
+  turn: number;
+  active: boolean;
+  combatants: Combatant[];
+}
+export type CombatDoc = Document<CombatSystem>;
+
 export interface SceneSystem {
   width: number;
   height: number;
@@ -33,6 +143,12 @@ export interface SceneSystem {
   // apply. Readers fall back to 5 / "ft" (see the `ruler` extension).
   cellLength?: number;
   units?: "ft" | "m";
+  tiles?: TileRecord[];
+  drawings?: SceneDrawing[];
+  templates?: SceneTemplate[];
+  fog?: SceneFog;
+  walls?: WallSegment[];
+  lights?: SceneLight[];
 }
 export type Scene = Document<SceneSystem>;
 
@@ -55,6 +171,9 @@ export interface TokenRecord {
   name?: string;
   img?: string;
   bars?: TokenBar[];
+  hidden?: boolean;
+  conditions?: string[];
+  vision?: TokenVision;
 }
 
 export interface MoveTokenIntent {
@@ -165,7 +284,117 @@ export interface UpdateTokenIntent {
     img?: string;
     bars?: TokenBar[];
     ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
+    hidden?: boolean;
+    conditions?: string[];
+    vision?: TokenVision | null;
   };
+}
+
+export interface PingCanvasIntent {
+  type: "PingCanvas";
+  sceneId: string;
+  x: number;
+  y: number;
+  pull?: boolean;
+}
+
+export type SceneAnnotationTarget =
+  | "drawings"
+  | "templates"
+  | "tiles"
+  | "fog"
+  | "walls"
+  | "lights";
+
+export interface AddSceneAnnotationIntent {
+  type: "AddSceneAnnotation";
+  sceneId: string;
+  target: SceneAnnotationTarget;
+  item: SceneDrawing | SceneTemplate | TileRecord | FogShape | WallSegment | SceneLight;
+}
+
+export interface RemoveSceneAnnotationIntent {
+  type: "RemoveSceneAnnotation";
+  sceneId: string;
+  target: SceneAnnotationTarget;
+  itemId: string;
+}
+
+export interface UpdateSceneLayerIntent {
+  type: "UpdateSceneLayer";
+  sceneId: string;
+  patch: {
+    tiles?: TileRecord[];
+    drawings?: SceneDrawing[];
+    templates?: SceneTemplate[];
+    fog?: SceneFog;
+    walls?: WallSegment[];
+    lights?: SceneLight[];
+  };
+}
+
+export interface ToggleDoorIntent {
+  type: "ToggleDoor";
+  sceneId: string;
+  wallId: string;
+  state?: WallDoorState;
+}
+
+export interface StartCombatIntent {
+  type: "StartCombat";
+  sceneId: string;
+  combatId?: string;
+}
+
+export interface EndCombatIntent {
+  type: "EndCombat";
+  combatId: string;
+}
+
+export interface AddCombatantIntent {
+  type: "AddCombatant";
+  combatId: string;
+  tokenId?: string;
+  actorId?: string;
+  name: string;
+  img?: string;
+  initiative?: number | null;
+  hidden?: boolean;
+}
+
+export interface RemoveCombatantIntent {
+  type: "RemoveCombatant";
+  combatId: string;
+  combatantId: string;
+}
+
+export interface SetInitiativeIntent {
+  type: "SetInitiative";
+  combatId: string;
+  combatantId: string;
+  initiative: number | null;
+}
+
+export interface RollInitiativeIntent {
+  type: "RollInitiative";
+  combatId: string;
+  combatantIds: string[];
+  formula?: string;
+}
+
+export interface NextTurnIntent {
+  type: "NextTurn";
+  combatId: string;
+}
+
+export interface PrevTurnIntent {
+  type: "PrevTurn";
+  combatId: string;
+}
+
+export interface NextRoundIntent {
+  type: "NextRound";
+  combatId: string;
 }
 
 export type Intent =
@@ -175,6 +404,20 @@ export type Intent =
   | DeleteTokenIntent
   | LinkTokenIntent
   | UpdateTokenIntent
+  | PingCanvasIntent
+  | AddSceneAnnotationIntent
+  | RemoveSceneAnnotationIntent
+  | UpdateSceneLayerIntent
+  | ToggleDoorIntent
+  | StartCombatIntent
+  | EndCombatIntent
+  | AddCombatantIntent
+  | RemoveCombatantIntent
+  | SetInitiativeIntent
+  | RollInitiativeIntent
+  | NextTurnIntent
+  | PrevTurnIntent
+  | NextRoundIntent
   | SetActiveSceneIntent
   | CreateSceneIntent
   | UpdateSceneIntent
@@ -293,8 +536,21 @@ export interface TokenUpdatedEvent {
     img?: string;
     bars?: TokenBar[] | null;
     ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
+    hidden?: boolean;
+    conditions?: string[];
+    vision?: TokenVision | null;
   };
   _rev: number;
+}
+
+export interface CanvasPingEvent {
+  type: "CanvasPing";
+  sceneId: string;
+  x: number;
+  y: number;
+  userId: string;
+  role: "GM" | "Player" | null;
+  pull?: boolean;
 }
 
 export interface DocumentCreatedEvent {
@@ -328,5 +584,6 @@ export type SceneEvent =
   | DocumentCreatedEvent
   | DocumentUpdatedEvent
   | DocumentDeletedEvent
+  | CanvasPingEvent
   | ChatMessageEvent
   | ChatHistoryEvent;

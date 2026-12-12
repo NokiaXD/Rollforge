@@ -16,16 +16,9 @@ import {
   selectLeftTab,
 } from "../../state/layout";
 import { startPanelDrag } from "../../state/panelDrag";
+import { Icon, isIconClass } from "../Icon";
 
-export const isIconClass = (icon: string) => icon.startsWith("nf-");
-
-export function Icon({ icon, class: cls }: { icon: string; class?: string }) {
-  return isIconClass(icon) ? (
-    <i class={`nf ${icon} ${cls ?? ""}`} />
-  ) : (
-    <i class={`nf ${cls ?? ""}`}>{icon}</i>
-  );
-}
+export { Icon, isIconClass };
 
 export function ActivityBar() {
   const user = currentUser.value;
@@ -97,7 +90,7 @@ export function ActivityBar() {
               {isActive && (
                 <div class="absolute left-0 top-1.5 bottom-1.5 w-0.5 rounded-r bg-accent" />
               )}
-              <Icon icon={item.panel.icon ?? "nf-cod-window"} class="text-2xl" />
+              <Icon icon={item.panel.icon ?? "nf-cod-window"} class="h-5 w-5" />
             </button>
           );
         })}
@@ -112,7 +105,7 @@ export function ActivityBar() {
             title="Gestión de Cuentas GM"
             class="group relative flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-white/5 hover:text-white transition-colors"
           >
-            <Icon icon="nf-fa-shield_halved" class="text-2xl" />
+            <Icon icon="nf-fa-shield_halved" class="h-5 w-5" />
           </button>
         )}
         <button
@@ -121,7 +114,7 @@ export function ActivityBar() {
           title="Ajustes y Atajos"
           class="group relative flex h-10 w-10 items-center justify-center rounded-md text-muted hover:bg-white/5 hover:text-white transition-colors"
         >
-          <Icon icon="nf-cod-gear" class="text-2xl" />
+          <Icon icon="nf-cod-gear" class="h-5 w-5" />
         </button>
 
         {/* User avatar circle */}

@@ -1,8 +1,7 @@
-import { Graphics } from "pixi.js";
-import type { Viewport } from "pixi-viewport";
+import { Container, Graphics } from "pixi.js";
 
 export function drawGrid(
-  viewport: Viewport,
+  parent: Container,
   worldWidth: number,
   worldHeight: number,
   cellSize: number,
@@ -18,6 +17,6 @@ export function drawGrid(
     grid.moveTo(0, y).lineTo(worldWidth, y);
   }
   grid.stroke({ color, width: 1, alpha: 0.6 });
-  viewport.addChild(grid);
+  parent.addChild(grid);
   return grid;
 }

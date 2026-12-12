@@ -1,3 +1,5 @@
+import { FaArrowRight } from "react-icons/fa6";
+import { LuPanelRight } from "react-icons/lu";
 import { activeSceneId, currentSceneId, gmCameraSceneId } from "../../state/scene";
 import { scenes } from "../../state/scenes";
 import { currentUser, authStatus } from "../../state/auth";
@@ -73,9 +75,9 @@ export function TopBar() {
                 type="button"
                 onClick={onBringPlayers}
                 title={`Mover jugadores a "${cameraScene?.name ?? gmCameraSceneId.value}"`}
-                class="rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25 transition-colors animate-pulse"
+                class="inline-flex items-center gap-1 rounded border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 text-[11px] font-medium text-amber-200 hover:bg-amber-500/25 transition-colors animate-pulse"
               >
-                Traer jugadores aquí ➔
+                Traer jugadores aquí <FaArrowRight className="h-2.5 w-2.5" aria-hidden="true" />
               </button>
             )}
           </>
@@ -92,7 +94,7 @@ export function TopBar() {
         >
           {/* VS Code secondary sidebar icon (right panel) */}
          
-          <div class="rotate-90"><i class="nf nf-fa-window_maximize text-3xl"></i></div>
+          <LuPanelRight className="h-4 w-4" aria-hidden="true" />
           
         </button>
       </div>

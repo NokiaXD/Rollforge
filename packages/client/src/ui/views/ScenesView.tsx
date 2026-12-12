@@ -1,5 +1,12 @@
 import { useState, useMemo } from "preact/hooks";
 import type { CSSProperties, HTMLAttributes } from "preact";
+import {
+  FaChevronDown,
+  FaChevronRight,
+  FaFolderPlus,
+  FaMap,
+  FaPlus,
+} from "react-icons/fa6";
 import type { CollisionDetection, DragEndEvent } from "@dnd-kit/core";
 import {
   DndContext,
@@ -241,17 +248,17 @@ export function ScenesView() {
               <button
                 type="button"
                 onClick={createFolder}
-                class="rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
+                class="inline-flex items-center justify-center rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
                 title="Nueva carpeta"
               >
-                <i class="nf nf-fa-folder_plus"></i>
+                <FaFolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
                 type="button"
                 onClick={() => (sceneFormModal.value = { mode: "create" })}
-                class="rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
+                class="inline-flex items-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
               >
-                <i class="nf nf-fa-plus"></i> Scene
+                <FaPlus className="h-3 w-3" aria-hidden="true" /> Scene
               </button>
             </div>
           )}
@@ -259,7 +266,7 @@ export function ScenesView() {
 
         {empty ? (
           <div class="flex flex-1 flex-col items-center justify-center p-6 text-center text-muted">
-            <span class=" mb-2 text-7xl"><div class="nf nf-fa-map"></div></span>
+            <FaMap className="mb-3 h-14 w-14 text-muted/50" aria-hidden="true" />
             <p class="font-medium">No scenes available</p>
             {isGM && <p class="mt-1 text-[11px]">Empezá creando una carpeta o escena.</p>}
           </div>
@@ -359,7 +366,13 @@ function IconSection({
           class="flex flex-1 items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-muted hover:text-white justify-center"
         >
         <span>{title}</span>
-          <span>{open ? <i class= "nf nf-fa-chevron_down text-xl"></i> : <i class="nf nf-fa-chevron_right text-xl"></i>}</span>
+          <span class="flex items-center">
+            {open ? (
+              <FaChevronDown className="h-3 w-3" aria-hidden="true" />
+            ) : (
+              <FaChevronRight className="h-3 w-3" aria-hidden="true" />
+            )}
+          </span>
         </button>
       </header>
       {open && (
@@ -437,7 +450,9 @@ function SceneIcon({ scene }: { scene: Scene }) {
           {thumbnailSrc(scene) ? (
             <img src={thumbnailSrc(scene) ?? ""} alt="" class="h-full w-full object-cover" />
           ) : (
-            <div class="flex h-full w-full items-center justify-center text-2xl text-muted/40">🗺️</div>
+            <div class="flex h-full w-full items-center justify-center text-muted/40">
+              <FaMap className="h-6 w-6" aria-hidden="true" />
+            </div>
           )}
         </div>
         <span

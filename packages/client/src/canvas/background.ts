@@ -1,12 +1,11 @@
 import { Assets, Container, Graphics, Sprite, type Texture } from "pixi.js";
-import type { Viewport } from "pixi-viewport";
 
 export interface BackgroundHandle {
   destroy: () => void;
 }
 
 export function drawColorBackground(
-  viewport: Viewport,
+  parent: Container,
   color: number,
   worldWidth: number,
   worldHeight: number,
@@ -15,26 +14,26 @@ export function drawColorBackground(
   const graphics = new Graphics();
   graphics.rect(0, 0, worldWidth, worldHeight).fill(color);
   container.addChild(graphics);
-  viewport.addChildAt(container, 0);
+  parent.addChildAt(container, 0);
   return {
     destroy: () => {
-      viewport.removeChild(container);
+      parent.removeChild(container);
       container.destroy({ children: true });
     },
   };
 }
 
-export async function drawImageBackground(viewport: Viewport, url: string): Promise<BackgroundHandle | null> {
+export async function drawImageBackground(parent: Container, url: string): Promise<BackgroundHandle | null> {
   try {
     const texture = await Assets.load<Texture>(url);
     const sprite = new Sprite(texture);
     sprite.x = 0;
     sprite.y = 0;
-    viewport.addChildAt(sprite, 0);
+    parent.addChildAt(sprite, 0);
     return {
       destroy: () => {
         if (!sprite.destroyed) {
-          viewport.removeChild(sprite);
+          parent.removeChild(sprite);
           sprite.destroy();
         }
       },
@@ -47,7 +46,7 @@ export async function drawImageBackground(viewport: Viewport, url: string): Prom
 // background lives at world (0,0) at native size — grid shares origin so they coincide
 // automatically when the GM picks the right grid.size. See plan Paso 10 image-upload section.
 export async function drawBackground(
-  viewport: Viewport,
+  parent: Container,
   background: string | null,
   worldWidth: number,
   worldHeight: number,
@@ -56,7 +55,7 @@ export async function drawBackground(
   if (background.startsWith("#")) {
     const color = parseInt(background.slice(1), 16);
     if (!Number.isFinite(color)) return null;
-    return drawColorBackground(viewport, color, worldWidth, worldHeight);
+    return drawColorBackground(parent, color, worldWidth, worldHeight);
   }
-  return drawImageBackground(viewport, background);
+  return drawImageBackground(parent, background);
 }
