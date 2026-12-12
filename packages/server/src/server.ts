@@ -18,6 +18,9 @@ import { createAssetsRouter, createUploadsRouter, rejectOversizedUpload } from "
 import { createDocumentRouter } from "./db/documentRoutes";
 import { createDocumentTypesRouter } from "./db/documentTypesRoute";
 import { createExtensionSourcesRouter } from "./db/extensionSourcesRouter";
+import { createExtensionAssetsRouter } from "./db/extensionAssetsRouter";
+import { ExtensionSettingsStore } from "./db/extensionSettingsStore";
+import { createExtensionSettingsRouter } from "./db/extensionSettingsRouter";
 import { createExtensionLibsRouter, injectProductionImportMap } from "./db/extensionLibsRouter";
 import { packWorldArchive, parseWorldArchive, writeUnpackedWorld } from "./db/worldArchive";
 import type { Database as DB } from "better-sqlite3";
@@ -112,6 +115,8 @@ const staticUploads = express.static(uploadsDir, {
     chatStore = opts.chatStore ?? null;
   }
 
+  const activeDb = worldDb ?? store?.getDb() ?? null;
+  const extensionSettingsStore = activeDb ? new ExtensionSettingsStore(activeDb) : null;
   const state = new SceneState({ store: store ?? undefined });
 
   const users: UsersStore | null = authEnabled
@@ -344,6 +349,8 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
+    app.use("/api/extension-assets", createExtensionAssetsRouter({ extensionManager: extensions }));
+    app.use("/api/extension-settings", createExtensionSettingsRouter({ store: extensionSettingsStore }));
     app.use("/api/extension-libs", createExtensionLibsRouter());
 
     io.use((socket, next) => {
@@ -376,6 +383,8 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
+    app.use("/api/extension-assets", createExtensionAssetsRouter({ extensionManager: extensions }));
+    app.use("/api/extension-settings", createExtensionSettingsRouter({ store: extensionSettingsStore }));
     app.use("/api/extension-libs", createExtensionLibsRouter());
     attachSync(io, {
       state,
