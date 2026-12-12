@@ -34,6 +34,7 @@ import { CommandRejection, type HooksEngine } from "@rollforge/extension-api";
 import { invocationStorage } from "./invocationContext";
 import { handleCombatIntent } from "./combatHandlers";
 import { handleSceneLayerIntent } from "./sceneLayerHandlers";
+import { createAudioState, handleCampaignIntent } from "./campaignHandlers";
 import { movementBlockedByWall } from "./wallCollision";
 
 export interface SyncDeps {
@@ -95,6 +96,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
   } = deps;
   const moveBuckets = new Map<string, ClientMoveBucket>();
   const chatBuckets = new Map<string, ChatBucket>();
+  const audioState = createAudioState();
 
   io.on("connection", (socket) => {
     const userId = resolveUserId ? resolveUserId(socket) : `user-${socket.id}`;
@@ -127,8 +129,16 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         type: "FolderCreated",
         folderId: folder.id,
         name: folder.name,
+        ...(folder.system.scope !== undefined ? { scope: folder.system.scope } : {}),
+        ...(folder.system.parent !== undefined ? { parent: folder.system.parent } : {}),
         _rev: folder._rev,
       } satisfies FolderCreatedEvent);
+    }
+    if (audioState.ambient) {
+      socket.emit("event", {
+        type: "AudioState",
+        state: { ambient: { ...audioState.ambient } },
+      });
     }
     for (const scene of state.listScenes()) {
       socket.emit("event", {
@@ -230,6 +240,19 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
             role,
             isGM,
             state,
+          })
+        ) {
+          return;
+        }
+        if (
+          handleCampaignIntent(intent, {
+            io,
+            socket,
+            userId,
+            username,
+            isGM,
+            documents: documents ?? undefined,
+            audioState,
           })
         ) {
           return;
@@ -567,7 +590,7 @@ export function handleIntent(
       const name = typeof intent.name === "string" && intent.name.trim() ? intent.name.trim() : intent.folderId;
       let created;
       try {
-        created = state.createFolder(intent.folderId, name);
+        created = state.createFolder(intent.folderId, name, intent.scope, intent.parent);
       } catch {
         socket.emit("intentRejected", { intent, reason: "conflict" });
         return;
@@ -576,6 +599,8 @@ export function handleIntent(
         type: "FolderCreated",
         folderId: created.id,
         name: created.name,
+        ...(created.system.scope !== undefined ? { scope: created.system.scope } : {}),
+        ...(created.system.parent !== undefined ? { parent: created.system.parent } : {}),
         _rev: created._rev,
       };
       io.emit("event", ev);
@@ -591,7 +616,7 @@ export function handleIntent(
         return;
       }
       const name = typeof intent.name === "string" && intent.name.trim() ? intent.name.trim() : intent.folderId;
-      const updated = state.updateFolder(intent.folderId, name);
+      const updated = state.updateFolder(intent.folderId, name, intent.scope, intent.parent);
       if (!updated) {
         socket.emit("intentRejected", { intent, reason: "not-found" });
         return;
@@ -600,6 +625,8 @@ export function handleIntent(
         type: "FolderUpdated",
         folderId: updated.id,
         name: updated.name,
+        ...(updated.system.scope !== undefined ? { scope: updated.system.scope } : {}),
+        ...(updated.system.parent !== undefined ? { parent: updated.system.parent } : {}),
         _rev: updated._rev,
       };
       io.emit("event", ev);
