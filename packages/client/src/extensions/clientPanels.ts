@@ -15,8 +15,24 @@ export interface ClientPanelEntry {
 
 const panels = signal<readonly ClientPanelEntry[]>([]);
 
-export const CORE_PANEL_IDS: ReadonlySet<string> = new Set(["scenes", "tokens", "chat"]);
-const CORE_ORDER: readonly string[] = ["scenes", "tokens", "chat"];
+export const CORE_PANEL_IDS: ReadonlySet<string> = new Set([
+  "scenes",
+  "tokens",
+  "chat",
+  "combat",
+  "journals",
+  "tables",
+  "audio",
+]);
+const CORE_ORDER: readonly string[] = [
+  "scenes",
+  "tokens",
+  "chat",
+  "combat",
+  "journals",
+  "tables",
+  "audio",
+];
 
 export function registerCorePanel(entry: ClientPanelEntry): void {
   const existingIdx = panels.value.findIndex((p) => p.panel.id === entry.panel.id);

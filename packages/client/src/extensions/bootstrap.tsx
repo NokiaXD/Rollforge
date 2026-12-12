@@ -7,6 +7,7 @@ import type { Viewport } from "pixi-viewport";
 import type { Document } from "@rollforge/protocol";
 import { registerSheet, setOwnerMap } from "./clientSheets";
 import { registerPanel, registerCorePanel } from "./clientPanels";
+import { clientHooks } from "./clientHooks";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
 import { CustomActorSheet } from "./builtins/customActorSheet";
 import { ImagePicker } from "../ui/ImagePicker";
@@ -15,6 +16,9 @@ import { ScenesView } from "../ui/views/ScenesView";
 import { TokensView } from "../ui/views/TokensView";
 import { ChatView } from "../ui/views/ChatView";
 import { CombatView } from "../ui/views/CombatView";
+import { JournalsView } from "../ui/views/JournalsView";
+import { RollTablesView } from "../ui/views/RollTablesView";
+import { AudioView } from "../ui/views/AudioView";
 import { documents, listDocumentsByType, upsertDocument } from "../state/documents";
 import { myUserId, currentSceneId, cellSize, tokens } from "../state/scene";
 import { viewedScene } from "../state/scenes";
@@ -78,14 +82,7 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
         return doc as T;
       },
     },
-    hooks: {
-      // client-side hook surface is intentionally empty — no client
-      // hook engine exists yet. Sheets that try to hook get a silent no-op
-      // rather than a thrown frozen-stub.
-      on: () => {},
-      filter: () => {},
-      off: () => {},
-    },
+    hooks: clientHooks,
     ui: {
       registerSheet: (opts) => {
         // host-side closure registers the sheet against the
@@ -249,6 +246,39 @@ registerCorePanel({
     title: "Combate",
     icon: "nf-fa-swords",
     component: () => <CombatView />,
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "journals",
+    title: "Diarios",
+    icon: "nf-fa-book",
+    component: () => <JournalsView />,
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "tables",
+    title: "Tablas",
+    icon: "nf-fa-list",
+    component: () => <RollTablesView />,
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "audio",
+    title: "Audio & Assets",
+    icon: "nf-fa-music",
+    component: () => <AudioView />,
   },
   api,
   extensionId: "core",

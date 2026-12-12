@@ -1,8 +1,10 @@
 import { io, type Socket } from "socket.io-client";
 import { effect } from "@preact/signals";
 import type {
+  AudioControlIntent,
   ChatHistoryEvent,
   ChatMessageEvent,
+  CombatDoc,
   Intent,
   RollActorRef,
   SceneEvent,
@@ -21,7 +23,9 @@ import {
   type Token,
 } from "../state/scene";
 import { appendMessage, replaceMessages } from "../state/chat";
-import { upsertDocumentFromEvent, removeDocument } from "../state/documents";
+import { documents, upsertDocumentFromEvent, removeDocument } from "../state/documents";
+import { audioState, installAudioSync, playSfx, shownJournal } from "../state/campaign";
+import { emitClientHook } from "../extensions/clientHooks";
 import { closeDocument } from "../state/ui";
 import { shouldShowChatToast, formatChatToastText } from "../state/layoutTransitions";
 import {
@@ -79,15 +83,83 @@ export function connectSocket(): Socket {
         initialActiveSync = false;
         gmCameraSceneId.value = ev.sceneId;
       }
+      void emitClientHook("sceneChanged", { sceneId: ev.sceneId });
       return;
     }
-    if (ev.type === "DocumentCreated" || ev.type === "DocumentUpdated") {
+    if (ev.type === "DocumentCreated") {
       upsertDocumentFromEvent(ev.document);
+      void emitClientHook("documentCreated", { doc: ev.document, changedBy: { kind: "system" } });
+      return;
+    }
+    if (ev.type === "DocumentUpdated") {
+      const prev = documents.value.get(ev.document.id) ?? null;
+      upsertDocumentFromEvent(ev.document);
+      void emitClientHook("documentUpdated", {
+        before: prev ?? ev.document,
+        after: ev.document,
+        changedBy: { kind: "system" },
+      });
+      if (ev.document.type === "Combat") {
+        const after = ev.document as CombatDoc;
+        const before = prev as CombatDoc | null;
+        const combatant = after.system.combatants[after.system.turn] ?? null;
+        if (before && after.system.active && (after.system.round !== before.system.round || after.system.turn !== before.system.turn)) {
+          if (after.system.round > before.system.round) {
+            void emitClientHook("onRoundEnd", {
+              combat: after,
+              combatant,
+              round: before.system.round,
+              turn: before.system.turn,
+            });
+          }
+          void emitClientHook("onTurnStart", {
+            combat: after,
+            combatant,
+            round: after.system.round,
+            turn: after.system.turn,
+          });
+        } else if (before && before.system.active && !after.system.active) {
+          void emitClientHook("onCombatEnd", {
+            combat: after,
+            combatant: null,
+            round: after.system.round,
+            turn: after.system.turn,
+          });
+        }
+      }
       return;
     }
     if (ev.type === "DocumentDeleted") {
+      const prev = documents.value.get(ev.id) ?? null;
       removeDocument(ev.id);
       closeDocument(ev.id);
+      if (prev) {
+        void emitClientHook("documentDeleted", { doc: prev, changedBy: { kind: "system" } });
+      }
+      return;
+    }
+    if (ev.type === "JournalShown") {
+      shownJournal.value = ev;
+      return;
+    }
+    if (ev.type === "AudioState") {
+      installAudioSync();
+      audioState.value = ev.state;
+      return;
+    }
+    if (ev.type === "AudioSfx") {
+      playSfx(ev.url, ev.volume);
+      return;
+    }
+    if (ev.type === "TokenPositionDiff") {
+      applyEvent(ev);
+      void emitClientHook("tokenMoved", {
+        sceneId: ev.sceneId,
+        tokenId: ev.tokenId,
+        x: ev.x,
+        y: ev.y,
+        _rev: ev._rev,
+      });
       return;
     }
     applyEvent(ev);
@@ -109,6 +181,15 @@ export function connectSocket(): Socket {
 
   socket.on("chatMessage", (m: ChatMessageEvent) => {
     appendMessage(m);
+    void emitClientHook("chatMessage", m);
+    if (m.kind === "roll" && m.result) {
+      void emitClientHook("postDiceRoll", {
+        notation: m.text,
+        userId: m.userId,
+        result: m.result,
+        actor: m.actor ?? { type: "user", userId: m.userId, name: m.username },
+      });
+    }
 
     const chatDock = panelDocks.value.chat ?? "right";
     if (
@@ -180,12 +261,55 @@ export function updateSceneRequest(sceneId: string, name: string, system: SceneS
   sendIntent({ type: "UpdateScene", sceneId, name, system, ...(img !== undefined ? { img } : {}), ...(folder !== undefined ? { folder } : {}) });
 }
 
-export function createFolderRequest(folderId: string, name: string): void {
-  sendIntent({ type: "CreateFolder", folderId, name });
+export function createFolderRequest(
+  folderId: string,
+  name: string,
+  scope?: string,
+  parent?: string | null,
+): void {
+  sendIntent({
+    type: "CreateFolder",
+    folderId,
+    name,
+    ...(scope !== undefined ? { scope } : {}),
+    ...(parent !== undefined ? { parent } : {}),
+  });
 }
 
-export function updateFolderRequest(folderId: string, name: string): void {
-  sendIntent({ type: "UpdateFolder", folderId, name });
+export function updateFolderRequest(
+  folderId: string,
+  name: string,
+  scope?: string,
+  parent?: string | null,
+): void {
+  sendIntent({
+    type: "UpdateFolder",
+    folderId,
+    name,
+    ...(scope !== undefined ? { scope } : {}),
+    ...(parent !== undefined ? { parent } : {}),
+  });
+}
+
+export function showJournalRequest(journalId: string, targetUserIds?: string[]): void {
+  sendIntent({
+    type: "ShowJournal",
+    journalId,
+    ...(targetUserIds !== undefined ? { targetUserIds } : {}),
+  });
+}
+
+export function audioControlRequest(
+  action: AudioControlIntent["action"],
+  opts?: { url?: string; name?: string; volume?: number },
+): void {
+  sendIntent({
+    type: "AudioControl",
+    action,
+    ...(opts?.url !== undefined ? { url: opts.url } : {}),
+    ...(opts?.name !== undefined ? { name: opts.name } : {}),
+    ...(opts?.volume !== undefined ? { volume: opts.volume } : {}),
+  });
 }
 
 export function deleteFolderRequest(folderId: string): void {

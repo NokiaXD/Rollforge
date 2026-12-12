@@ -233,7 +233,10 @@ export function applyEvent(ev: SceneEvent): void {
         id: ev.folderId,
         type: "Folder",
         name: ev.name || ev.folderId,
-        system: {},
+        system: {
+          ...(ev.scope !== undefined ? { scope: ev.scope } : {}),
+          ...(ev.parent !== undefined ? { parent: ev.parent } : {}),
+        },
         flags: {},
         ownership: {},
         schemaVersion: 0,
