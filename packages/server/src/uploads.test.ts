@@ -98,12 +98,54 @@ describe("uploads HTTP integration", () => {
     expect(r.status).toBe(401);
   });
 
-  it("rejects non-GM uploads with 403", async () => {
+  it("allows authenticated Player image uploads and rejects audio uploads with 403", async () => {
     const r = await request(port, "POST", "/api/uploads", {
       data: `data:image/png;base64,${TINY_PNG_B64}`,
-      name: "x.png",
+      name: "portrait.png",
     }, playerCookie);
-    expect(r.status).toBe(403);
+    expect(r.status).toBe(200);
+    const { url } = JSON.parse(r.body) as { url: string };
+    expect(url).toMatch(/^\/uploads\/[0-9a-f]+\.png$/);
+
+    const ogg = Buffer.from("OggS\x00\x02\x00\x00").toString("base64");
+    const audioRes = await request(port, "POST", "/api/uploads", {
+      data: `data:audio/ogg;base64,${ogg}`,
+      name: "bgm.ogg",
+    }, playerCookie);
+    expect(audioRes.status).toBe(403);
+  });
+
+  it("allows GM audio uploads (mp3)", async () => {
+    const mp3 = Buffer.from("ID3\x03\x00\x00\x00\x00\x00\x00").toString("base64");
+    const r = await request(port, "POST", "/api/uploads", {
+      data: `data:audio/mp3;base64,${mp3}`,
+      name: "bgm.mp3",
+    }, gmCookie);
+    expect(r.status).toBe(200);
+    const { url, kind } = JSON.parse(r.body) as { url: string; kind: string };
+    expect(url).toMatch(/^\/uploads\/[0-9a-f]+\.mp3$/);
+    expect(kind).toBe("audio");
+  });
+
+  it("allows GM to list and delete assets via /api/assets and blocks Player", async () => {
+    const up = await request(port, "POST", "/api/uploads", {
+      data: `data:image/png;base64,${TINY_PNG_B64}`,
+      name: "map.png",
+    }, gmCookie);
+    const { url } = JSON.parse(up.body) as { url: string };
+    const filename = url.replace(/^\/uploads\//, "");
+
+    const playerList = await request(port, "GET", "/api/assets", undefined, playerCookie);
+    expect(playerList.status).toBe(403);
+
+    const gmList = await request(port, "GET", "/api/assets", undefined, gmCookie);
+    expect(gmList.status).toBe(200);
+    const { assets } = JSON.parse(gmList.body) as { assets: Array<{ filename: string }> };
+    expect(assets.some((a) => a.filename === filename)).toBe(true);
+
+    const del = await request(port, "DELETE", `/api/assets/${filename}`, undefined, gmCookie);
+    expect(del.status).toBe(200);
+    expect(existsSync(join(dataDir, "uploads", filename))).toBe(false);
   });
 
   it("accepts a GM PNG upload and serves it back at the returned URL", async () => {

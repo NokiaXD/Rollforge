@@ -21,6 +21,7 @@ import type {
 } from "@rollforge/extension-api";
 
 import { openModal } from "../extensions/clientModals";
+import { uploadDataUrl } from "../net/uploads";
 
 // Cut size in px, and the size of the crop box the user frames in.
 export const IMAGE_SIZE = 256;
@@ -287,7 +288,9 @@ export function ImagePicker({
             setCurShape(shape);
             setColor(color);
             setSquare(rawSquare ?? cut);
-            onChange(cut);
+            void uploadDataUrl(cut, "portrait.png")
+              .then((res) => onChange(res.url))
+              .catch(() => onChange(cut));
           },
         },
       },

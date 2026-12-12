@@ -12,7 +12,7 @@ import { SessionsStore, SESSION_COOKIE, resolveSession } from "./auth/sessions";
 import { LoginRateLimiter } from "./auth/rateLimit";
 import { authMiddleware, parseCookies } from "./auth/middleware";
 import { createAuthRouter } from "./auth/routes";
-import { createUploadsRouter, rejectOversizedUpload } from "./uploads";
+import { createAssetsRouter, createUploadsRouter, rejectOversizedUpload } from "./uploads";
 import { createDocumentRouter } from "./db/documentRoutes";
 import { createDocumentTypesRouter } from "./db/documentTypesRoute";
 import { createExtensionSourcesRouter } from "./db/extensionSourcesRouter";
@@ -334,6 +334,7 @@ const staticUploads = express.static(uploadsDir, {
 
     app.use("/uploads", staticUploads);
     app.use("/api/uploads", createUploadsRouter({ dir: uploadsDir }));
+    app.use("/api/assets", createAssetsRouter({ dir: uploadsDir }));
     app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
@@ -364,6 +365,7 @@ const staticUploads = express.static(uploadsDir, {
   } else {
     app.use("/uploads", staticUploads);
     app.use("/api/uploads", createUploadsRouter({ dir: uploadsDir }));
+    app.use("/api/assets", createAssetsRouter({ dir: uploadsDir }));
     app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
