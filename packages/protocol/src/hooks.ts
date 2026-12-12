@@ -4,6 +4,7 @@ import type { Combatant, CombatDoc, Document } from "./documents";
 export type CoreHookName =
   | "ready"
   | "preChatMessage"
+  | "chatMessage"
   | "preDiceRoll"
   | "postDiceRoll"
   | "preInitiativeRoll"
@@ -11,6 +12,8 @@ export type CoreHookName =
   | "onTurnStart"
   | "onRoundEnd"
   | "onCombatEnd"
+  | "sceneChanged"
+  | "tokenMoved"
   | "documentCreated"
   | "documentUpdated"
   | "documentDeleted";
@@ -77,6 +80,18 @@ export interface CombatTurnPayload {
   combatant: Combatant | null;
   round: number;
   turn: number;
+}
+
+export interface SceneChangedPayload {
+  sceneId: string;
+}
+
+export interface TokenMovedPayload {
+  sceneId: string;
+  tokenId: string;
+  x: number;
+  y: number;
+  _rev: number;
 }
 
 export type NotifyHandler<T = unknown> = (payload: T) => void | Promise<void>;

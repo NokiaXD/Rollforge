@@ -153,9 +153,57 @@ export interface SceneSystem {
 export type Scene = Document<SceneSystem>;
 
 export interface FolderSystem {
-  parent?: null;
+  parent?: string | null;
+  scope?: string;
 }
 export type Folder = Document<FolderSystem>;
+
+export interface JournalSystem {
+  content: string;
+  img?: string;
+  folder?: string | null;
+  order?: number;
+}
+export type Journal = Document<JournalSystem>;
+
+export interface MacroSystem {
+  command: string;
+  icon?: string;
+  slot?: number;
+}
+export type Macro = Document<MacroSystem>;
+
+export interface RollTableRow {
+  min: number;
+  max: number;
+  text: string;
+  documentId?: string;
+  img?: string;
+}
+
+export interface RollTableSystem {
+  formula: string;
+  folder?: string | null;
+  rows: RollTableRow[];
+}
+export type RollTable = Document<RollTableSystem>;
+
+export interface AudioTrack {
+  id: string;
+  name: string;
+  url: string;
+  loop?: boolean;
+  volume?: number;
+}
+
+export interface AudioState {
+  ambient: {
+    url: string;
+    name: string;
+    playing: boolean;
+    volume: number;
+  } | null;
+}
 
 export interface TokenRecord {
   id: string;
@@ -243,12 +291,16 @@ export interface CreateFolderIntent {
   type: "CreateFolder";
   folderId: string;
   name: string;
+  scope?: string;
+  parent?: string | null;
 }
 
 export interface UpdateFolderIntent {
   type: "UpdateFolder";
   folderId: string;
   name: string;
+  scope?: string;
+  parent?: string | null;
 }
 
 export interface DeleteFolderIntent {
@@ -392,6 +444,20 @@ export interface PrevTurnIntent {
   combatId: string;
 }
 
+export interface ShowJournalIntent {
+  type: "ShowJournal";
+  journalId: string;
+  targetUserIds?: string[];
+}
+
+export interface AudioControlIntent {
+  type: "AudioControl";
+  action: "playAmbient" | "stopAmbient" | "playSfx";
+  url?: string;
+  name?: string;
+  volume?: number;
+}
+
 export interface NextRoundIntent {
   type: "NextRound";
   combatId: string;
@@ -426,6 +492,8 @@ export type Intent =
   | CreateFolderIntent
   | UpdateFolderIntent
   | DeleteFolderIntent
+  | ShowJournalIntent
+  | AudioControlIntent
   | SendChatMessageIntent;
 
 export interface TokenPositionDiff {
@@ -490,6 +558,8 @@ export interface FolderCreatedEvent {
   type: "FolderCreated";
   folderId: string;
   name: string;
+  scope?: string;
+  parent?: string | null;
   _rev: number;
 }
 
@@ -497,6 +567,8 @@ export interface FolderUpdatedEvent {
   type: "FolderUpdated";
   folderId: string;
   name: string;
+  scope?: string;
+  parent?: string | null;
   _rev: number;
 }
 
@@ -568,6 +640,27 @@ export interface DocumentDeletedEvent {
   id: string;
 }
 
+export interface JournalShownEvent {
+  type: "JournalShown";
+  journalId: string;
+  name: string;
+  content: string;
+  img?: string;
+  shownBy: string;
+}
+
+export interface AudioStateEvent {
+  type: "AudioState";
+  state: AudioState;
+}
+
+export interface AudioSfxEvent {
+  type: "AudioSfx";
+  url: string;
+  name: string;
+  volume: number;
+}
+
 export type SceneEvent =
   | TokenPositionDiff
   | TokenDeletedEvent
@@ -584,6 +677,9 @@ export type SceneEvent =
   | DocumentCreatedEvent
   | DocumentUpdatedEvent
   | DocumentDeletedEvent
+  | JournalShownEvent
+  | AudioStateEvent
+  | AudioSfxEvent
   | CanvasPingEvent
   | ChatMessageEvent
   | ChatHistoryEvent;
