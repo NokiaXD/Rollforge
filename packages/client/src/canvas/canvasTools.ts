@@ -47,6 +47,7 @@ export class CanvasToolsController {
       return;
     }
     if ((e.key === "Delete" || e.key === "Backspace") && currentUser.value?.role === "GM") {
+      if (activeCanvasTool.value === "tiles") return;
       const sel = selectedTokenIds.value;
       if (sel.size === 0) return;
       for (const tokenId of sel) {
@@ -59,6 +60,7 @@ export class CanvasToolsController {
   private onPointerDown = (e: FederatedPointerEvent) => {
     if (e.button !== 0) return;
     const tool = activeCanvasTool.value;
+    if (tool === "tiles") return;
     const world = this.viewport.toWorld(e.global);
     const sceneId = currentSceneId.value;
     const isGM = currentUser.value?.role === "GM";

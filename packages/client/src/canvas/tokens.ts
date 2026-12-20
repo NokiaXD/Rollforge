@@ -13,6 +13,8 @@ import {
   tokens,
 } from "../state/scene";
 import { activeCombatTokenId } from "../state/combat";
+import { openDocument } from "../state/ui";
+import { runClientFilter } from "../extensions/clientHooks";
 import { conditionColor } from "../state/conditions";
 import { identiconCells, tokenSeed, type IdenticonCells } from "./identicon";
 
@@ -69,7 +71,9 @@ export class TokenSprite {
   private tweenStart = 0;
   private tweening = false;
   private rafHandle: number | null = null;
+  private lastTapAt = 0;
   private static readonly TWEEN_MS = 80;
+  private static readonly DBLCLICK_MS = 320;
 
   constructor(opts: TokenSpriteOptions) {
     this.viewport = opts.viewport;
@@ -242,7 +246,30 @@ export class TokenSprite {
 
   private onPointerTap = (e: FederatedPointerEvent) => {
     selectToken(this.token.id, e.shiftKey);
+    if (e.button !== 0 || e.shiftKey) {
+      this.lastTapAt = 0;
+      return;
+    }
+    const now = performance.now();
+    if (now - this.lastTapAt <= TokenSprite.DBLCLICK_MS) {
+      this.lastTapAt = 0;
+      void this.handleDoubleClick();
+    } else {
+      this.lastTapAt = now;
+    }
   };
+
+  private async handleDoubleClick(): Promise<void> {
+    const res = await runClientFilter("preTokenDoubleClick", {
+      tokenId: this.token.id,
+      sceneId: this.token.sceneId,
+      ...(this.token.actorId !== undefined ? { actorId: this.token.actorId } : {}),
+    });
+    if (res === null) return;
+    if (res.actorId) {
+      await openDocument(res.actorId, { tokenId: this.token.id, source: "token-dblclick" });
+    }
+  }
 
   private onPointerDown = (e: FederatedPointerEvent) => {
     //  only left-button starts a drag. Right/middle are reserved for

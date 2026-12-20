@@ -1,4 +1,6 @@
 import { signal, computed } from "@preact/signals";
+import type { BackgroundFit } from "@rollforge/protocol";
+import { runClientFilter } from "../extensions/clientHooks";
 
 //  Core tabs are a fixed union; extension panels (Paso 18's
 //  api.ui.registerPanel) add their own ids at runtime, so the tab is just a
@@ -27,8 +29,17 @@ export const activeDocument = computed<string | null>(() => {
   return docs.length > 0 ? docs[docs.length - 1]!.slice(4) : null;
 });
 
-export function openDocument(id: string): void {
-  windowFocusOrder.value = openWindowState(windowFocusOrder.value, `doc:${id}`);
+export async function openDocument(
+  id: string,
+  opts?: { tokenId?: string; source?: "token-dblclick" | "sheet" | "api" },
+): Promise<void> {
+  const filtered = await runClientFilter("preOpenDocument", {
+    documentId: id,
+    ...(opts?.tokenId !== undefined ? { tokenId: opts.tokenId } : {}),
+    ...(opts?.source !== undefined ? { source: opts.source } : {}),
+  });
+  if (filtered === null) return;
+  windowFocusOrder.value = openWindowState(windowFocusOrder.value, `doc:${filtered.documentId}`);
 }
 
 export function closeDocument(id: string): void {
@@ -53,6 +64,7 @@ export function focusWindow(key: string): void {
 
 export const gmUsersModalOpen = signal<boolean>(false);
 export const settingsModalOpen = signal<boolean>(false);
+export const worldsModalOpen = signal<boolean>(false);
 
 export type OwnershipModalTarget =
   | { kind: "document"; documentId: string }
@@ -73,6 +85,35 @@ export type SceneFormContext =
   | { mode: "edit"; sceneId: string };
 
 export const sceneFormModal = signal<SceneFormContext | null>(null);
+
+export type JournalModalContext =
+  | { mode: "create"; folderId?: string | null }
+  | { mode: "view"; journalId: string }
+  | { mode: "edit"; journalId: string };
+
+export const journalModal = signal<JournalModalContext | null>(null);
+
+export const journalShareModal = signal<{ journalId: string } | null>(null);
+
+export interface SceneAlignmentPreview {
+  sceneId: string;
+  width: number;
+  height: number;
+  background: string | null;
+  backgroundOffsetX: number;
+  backgroundOffsetY: number;
+  backgroundScale: number;
+  backgroundFit: BackgroundFit;
+  backgroundColor: string | null;
+  gridType: "square" | "hex";
+  gridSize: number;
+  gridColor: number;
+  gridOffsetX: number;
+  gridOffsetY: number;
+  gridAlpha: number;
+}
+
+export const sceneAlignmentPreview = signal<SceneAlignmentPreview | null>(null);
 
 export type FolderFormContext = { folderId: string };
 

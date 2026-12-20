@@ -178,3 +178,26 @@ export async function httpDeleteDocument(
   if (res.status === 404) throw new DocumentUpdateRejection("not-found");
   throw new DocumentUpdateRejection("network-error");
 }
+
+export async function httpFetchChildren(
+  parentId: string,
+  type?: string,
+  fetchImpl: typeof fetch = fetch,
+): Promise<unknown[]> {
+  const qs = new URLSearchParams({ parentId });
+  if (type) qs.set("type", type);
+  let res: Response;
+  try {
+    res = await fetchImpl(`/api/documents?${qs.toString()}`, {
+      credentials: "include",
+    });
+  } catch {
+    throw new DocumentUpdateRejection("network-error");
+  }
+  if (!res.ok) {
+    if (res.status === 403) throw new DocumentUpdateRejection("forbidden");
+    throw new DocumentUpdateRejection("network-error");
+  }
+  const body = (await res.json()) as unknown;
+  return Array.isArray(body) ? body : [];
+}

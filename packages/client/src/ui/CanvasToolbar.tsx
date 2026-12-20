@@ -4,6 +4,7 @@ import {
   LuCircle,
   LuCircleDot,
   LuCloud,
+  LuImage,
   LuLocateFixed,
   LuMousePointer,
   LuPencil,
@@ -26,6 +27,7 @@ interface ToolItem {
 
 const TOOLS: ToolItem[] = [
   { id: "select", icon: LuMousePointer, title: "Seleccionar (Shift+arrastrar para selección múltiple)" },
+  { id: "tiles", icon: LuImage, title: "Tiles e imágenes (seleccionar, mover, redimensionar)", gmOnly: true },
   { id: "ping", icon: LuLocateFixed, title: "Ping en el mapa (GM: Shift+clic centra cámara)" },
   { id: "draw-freehand", icon: LuPencil, title: "Dibujo libre" },
   { id: "draw-rect", icon: LuSquare, title: "Dibujar rectángulo" },

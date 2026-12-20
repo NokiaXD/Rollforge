@@ -98,24 +98,20 @@ body {
 .chat-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.32);
 }
-/*  cropper.js, dressed for the host theme. Only the noise goes: the dashed
-    guides, the resize handles, and the crop box's own border — the picker's
-    window IS that box (same side, same centre), so leaving cropper's border on
-    drew a second square just inside the real one. Scoped to .image-cropper so
-    nothing else inherits it. */
-.image-cropper .cropper-dashed {
-  display: none;
-}
-.image-cropper .cropper-point {
-  display: none;
-}
-.image-cropper .cropper-container {
-  background: transparent;
-}
-.image-cropper .cropper-view-box,
-.image-cropper .cropper-face {
-  border: 0;
-  outline: 0;
+/* Subtle transparency checkerboard for the image cropper stage and previews. */
+.image-checkerboard {
+  background-color: #11141a;
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%),
+    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%);
+  background-size: 16px 16px;
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
 }
 
 /*  Native, stylable <select>. base-select hands both the closed control and the

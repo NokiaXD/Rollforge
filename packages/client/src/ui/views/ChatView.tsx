@@ -6,6 +6,7 @@ import { sendChatMessage } from "../../net/socket";
 import { lastError } from "../../state/scene";
 import type { DiceResult, DiceRoll } from "@rollforge/protocol";
 import { listChatAccessories } from "../../extensions/clientChatAccessories";
+import { getChatCardRenderer } from "../../extensions/clientChatCards";
 import { sanitizeChatHtml } from "./sanitizeChatHtml";
 
 function RollBreakdown({ result }: { result: DiceResult }) {
@@ -152,6 +153,16 @@ export function ChatView() {
                     <RollBreakdown result={m.result} />
                   </div>
                 )}
+                {m.card && (() => {
+                  const reg = getChatCardRenderer(m.card.extensionId, m.card.kind);
+                  if (!reg) return null;
+                  const Card = reg.component;
+                  return (
+                    <div class="mt-1.5 border-t border-white/5 pt-1.5">
+                      <Card api={reg.api} message={m} />
+                    </div>
+                  );
+                })()}
               </div>
             );
           })

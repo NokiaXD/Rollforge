@@ -18,6 +18,9 @@ const panels = signal<readonly ClientPanelEntry[]>([]);
 export const CORE_PANEL_IDS: ReadonlySet<string> = new Set([
   "scenes",
   "tokens",
+  "actors",
+  "items",
+  "compendiums",
   "chat",
   "combat",
   "journals",
@@ -27,6 +30,9 @@ export const CORE_PANEL_IDS: ReadonlySet<string> = new Set([
 const CORE_ORDER: readonly string[] = [
   "scenes",
   "tokens",
+  "actors",
+  "items",
+  "compendiums",
   "chat",
   "combat",
   "journals",

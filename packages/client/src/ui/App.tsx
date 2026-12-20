@@ -1,16 +1,19 @@
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { effect } from "@preact/signals";
 import { Graphics } from "pixi.js";
 import { LuX } from "react-icons/lu";
 import { authStatus, currentUser } from "../state/auth";
 import { lastError, currentSceneId, cellSize, tokenAt } from "../state/scene";
+import { runClientFilter } from "../extensions/clientHooks";
 import {
   activeSidebarTab,
   toggleSidebar,
   gmUsersModalOpen,
   settingsModalOpen,
+  worldsModalOpen,
   openContextMenu,
   openOwnershipModal,
+  sceneAlignmentPreview,
   type ContextMenuItem,
 } from "../state/ui";
 import { LoginForm } from "./LoginForm";
@@ -22,13 +25,24 @@ import { StatusBar } from "./layout/StatusBar";
 import { toggleChat } from "../state/chat";
 import { toggleLeftSidebar, toggleRightSidebar } from "../state/layout";
 import { showCenterDropHint } from "../state/panelDrag";
-import { DOCUMENT_DRAG_MIME, handleSceneCanvasDrop } from "../state/dragDrop";
+import {
+  DOCUMENT_DRAG_MIME,
+  handleImageTileDrop,
+  handleSceneCanvasDrop,
+  hasImageFileDrag,
+} from "../state/dragDrop";
 import { ToastContainer } from "./ToastContainer";
 import { GmUsersModal } from "./GmUsersModal";
 import { SettingsModal } from "./SettingsModal";
+import { WorldsModal } from "./WorldsModal";
 import { ShownJournalModal } from "./ShownJournalModal";
+import { JournalModal } from "./JournalModal";
+import { JournalShareModal } from "./JournalShareModal";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 import { MacroHotbar } from "./MacroHotbar";
+import { TokenHud } from "./TokenHud";
+import { TileHud } from "./TileHud";
+import { dispatchKeybinding } from "../extensions/clientKeybindings";
 import { globalSearchOpen } from "../state/campaign";
 import { OwnershipModal } from "./OwnershipModal";
 import { SceneFormModal } from "./SceneFormModal";
@@ -64,6 +78,7 @@ import { viewedScene } from "../state/scenes";
 
 export function App() {
   const status = authStatus.value;
+  const [showTileDropHint, setShowTileDropHint] = useState(false);
 
   // Global keyboard shortcuts (e.g. Ctrl+B for primary sidebar, Ctrl+Alt+B for chat sidebar)
   useEffect(() => {
@@ -81,7 +96,9 @@ export function App() {
         } else {
           toggleLeftSidebar();
         }
+        return;
       }
+      dispatchKeybinding(e);
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
@@ -107,35 +124,61 @@ export function App() {
       const layers = createCanvasLayers(ctx.viewport);
       disposers.push(() => layers.destroy());
 
-      // Reactive grid + viewport size. Re-draws whenever the rendered scene's grid/world changes.
+      // Reactive grid + viewport size. Re-draws whenever the rendered scene's grid/world changes
+      // or when the GM adjusts alignment live inside SceneFormModal.
       const offGrid = effect(() => {
         const scene = viewedScene.value;
-        const size = scene?.system.grid.size ?? 50;
-        const width = scene?.system.width ?? 4000;
-        const height = scene?.system.height ?? 4000;
-        const color = scene?.system.grid.color ?? 0x2c313a;
+        const preview = sceneAlignmentPreview.value;
+        const usePreview = Boolean(scene && preview && preview.sceneId === scene.id);
+        const type = usePreview ? preview!.gridType : (scene?.system.grid.type ?? "square");
+        const size = usePreview ? preview!.gridSize : (scene?.system.grid.size ?? 50);
+        const width = usePreview ? preview!.width : (scene?.system.width ?? 4000);
+        const height = usePreview ? preview!.height : (scene?.system.height ?? 4000);
+        const color = usePreview ? preview!.gridColor : (scene?.system.grid.color ?? 0x2c313a);
+        const offsetX = usePreview ? preview!.gridOffsetX : (scene?.system.grid.offsetX ?? 0);
+        const offsetY = usePreview ? preview!.gridOffsetY : (scene?.system.grid.offsetY ?? 0);
+        const alpha = usePreview ? preview!.gridAlpha : (scene?.system.grid.alpha ?? 0.6);
         ctx.viewport.resize(ctx.viewport.screenWidth, ctx.viewport.screenHeight, width, height);
         if (grid) {
           layers.background.removeChild(grid);
           grid.destroy();
         }
-        grid = drawGrid(layers.background, width, height, size, color);
+        grid = drawGrid(layers.background, width, height, size, color, {
+          type,
+          offsetX,
+          offsetY,
+          alpha,
+        });
       });
       disposers.push(offGrid);
 
       // Reactive background. Token-cancellable so a slow image load can't override a newer scene.
       const offBg = effect(() => {
         const scene = viewedScene.value;
-        const bg = scene?.system.background ?? null;
-        const w = scene?.system.width ?? 4000;
-        const h = scene?.system.height ?? 4000;
+        const preview = sceneAlignmentPreview.value;
+        const usePreview = Boolean(scene && preview && preview.sceneId === scene.id);
+        const bg = usePreview ? preview!.background : (scene?.system.background ?? null);
+        const w = usePreview ? preview!.width : (scene?.system.width ?? 4000);
+        const h = usePreview ? preview!.height : (scene?.system.height ?? 4000);
+        const offsetX = usePreview ? preview!.backgroundOffsetX : (scene?.system.backgroundOffsetX ?? 0);
+        const offsetY = usePreview ? preview!.backgroundOffsetY : (scene?.system.backgroundOffsetY ?? 0);
+        const scale = usePreview ? preview!.backgroundScale : (scene?.system.backgroundScale ?? 1);
+        const fit = usePreview ? preview!.backgroundFit : (scene?.system.backgroundFit ?? "native");
+        const backgroundColor = usePreview
+          ? preview!.backgroundColor
+          : (scene?.system.backgroundColor ?? null);
         if (background) {
           background.destroy();
           background = null;
         }
-        if (!bg) return;
         const myToken = ++bgToken;
-        void drawBackground(layers.background, bg, w, h).then((handle) => {
+        void drawBackground(layers.background, bg, w, h, {
+          offsetX,
+          offsetY,
+          scale,
+          fit,
+          backgroundColor,
+        }).then((handle) => {
           if (myToken !== bgToken) {
             handle?.destroy();
             return;
@@ -145,7 +188,7 @@ export function App() {
       });
       disposers.push(offBg);
 
-      const tilesRenderer = new TilesRenderer(layers.tiles);
+      const tilesRenderer = new TilesRenderer(ctx.viewport, layers.tiles);
       disposers.push(() => tilesRenderer.destroy());
       const annotationsRenderer = new AnnotationsRenderer(layers.drawings, layers.templates);
       disposers.push(() => annotationsRenderer.destroy());
@@ -176,9 +219,10 @@ export function App() {
         const onContextMenu = (e: MouseEvent) => {
           const rect = ctx.app.canvas.getBoundingClientRect();
           if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+          e.preventDefault();
           const world = ctx.viewport.toWorld({ x: e.clientX - rect.left, y: e.clientY - rect.top });
           const t = tokenAt(world.x, world.y);
-          const items: ContextMenuItem[] = t
+          const baseItems: ContextMenuItem[] = t
             ? [
                 { label: "Centrar cámara aquí", onClick: () => ctx.viewport.moveCenter(t.x, t.y) },
                 {
@@ -258,7 +302,29 @@ export function App() {
                   onClick: () => createTokenRequest(currentSceneId.value, world.x, world.y),
                 },
               ];
-          openContextMenu(e, items);
+          if (!t) {
+            openContextMenu(e, baseItems);
+            return;
+          }
+          void (async () => {
+            const filtered = await runClientFilter("tokenContextMenu", {
+              token: {
+                id: t.id,
+                sceneId: t.sceneId,
+                x: t.x,
+                y: t.y,
+                w: t.w,
+                h: t.h,
+                ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
+                ...(t.name !== undefined ? { name: t.name } : {}),
+                ...(t.flags !== undefined ? { flags: t.flags } : {}),
+              },
+              world,
+              items: baseItems,
+            });
+            if (filtered === null) return;
+            openContextMenu(e, filtered.items as ContextMenuItem[]);
+          })();
         };
         ctx.app.canvas.addEventListener("contextmenu", onContextMenu);
         disposers.push(() => ctx.app.canvas.removeEventListener("contextmenu", onContextMenu));
@@ -299,12 +365,27 @@ export function App() {
           if (e.dataTransfer?.types.includes(DOCUMENT_DRAG_MIME)) {
             e.preventDefault();
             e.dataTransfer.dropEffect = "copy";
+          } else if (currentUser.value?.role === "GM" && hasImageFileDrag(e)) {
+            e.preventDefault();
+            e.dataTransfer!.dropEffect = "copy";
+            if (!showTileDropHint) setShowTileDropHint(true);
+          }
+        }}
+        onDragLeave={(e) => {
+          if (e.currentTarget === e.target && showTileDropHint) {
+            setShowTileDropHint(false);
           }
         }}
         onDrop={(e) => {
-          void handleSceneCanvasDrop(e);
+          setShowTileDropHint(false);
+          if (e.dataTransfer?.types.includes(DOCUMENT_DRAG_MIME)) {
+            void handleSceneCanvasDrop(e);
+          } else if (currentUser.value?.role === "GM" && hasImageFileDrag(e)) {
+            void handleImageTileDrop(e);
+          }
         }}
       />
+      <TokenHud />
 
       {/* 2. UI Overlay Layer (Plano superior por encima del canvas) */}
       <div class="relative z-10 flex h-full w-full flex-col pointer-events-none">
@@ -316,12 +397,20 @@ export function App() {
 
           {/* Área central transparente passthrough para interactuar directamente con el canvas */}
           <div class="flex-1 h-full pointer-events-none relative">
-            <div class="absolute left-3 top-3 z-20">
+            <div class="absolute left-3 top-3 z-20 flex flex-col items-start gap-2">
               <CanvasToolbar />
+              <TileHud />
             </div>
             <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
               <MacroHotbar />
             </div>
+            {showTileDropHint && (
+              <div class="pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border-2 border-dashed border-sky-400/70 bg-sky-400/10">
+                <span class="rounded bg-sky-500/90 px-3 py-1 text-xs font-semibold text-white shadow">
+                  Soltar imagen como tile en el mapa
+                </span>
+              </div>
+            )}
             {showCenterDropHint.value && (
               <div class="pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border-2 border-dashed border-accent/70 bg-accent/5">
                 <span class="rounded bg-accent/90 px-3 py-1 text-xs font-semibold text-white">
@@ -356,7 +445,10 @@ export function App() {
       {/* Modales, diálogos y menú contextual */}
       {gmUsersModalOpen.value && <GmUsersModal />}
       {settingsModalOpen.value && <SettingsModal />}
+      {worldsModalOpen.value && <WorldsModal />}
       <ShownJournalModal />
+      <JournalModal />
+      <JournalShareModal />
       <GlobalSearchModal />
       <OwnershipModal />
       <SceneFormModal />

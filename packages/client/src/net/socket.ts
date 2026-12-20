@@ -26,6 +26,7 @@ import { appendMessage, replaceMessages } from "../state/chat";
 import { documents, upsertDocumentFromEvent, removeDocument } from "../state/documents";
 import { audioState, installAudioSync, playSfx, shownJournal } from "../state/campaign";
 import { emitClientHook } from "../extensions/clientHooks";
+import { invalidateWorldSettingsCache } from "../extensions/worldSettingsCache";
 import { closeDocument } from "../state/ui";
 import { shouldShowChatToast, formatChatToastText } from "../state/layoutTransitions";
 import {
@@ -215,6 +216,12 @@ export function connectSocket(): Socket {
 
   socket.on("chatHistory", (h: ChatHistoryEvent) => {
     replaceMessages(h.messages);
+  });
+
+  socket.on("worldSettingsUpdated", (ev: { extensionId?: string }) => {
+    if (ev && typeof ev.extensionId === "string") {
+      invalidateWorldSettingsCache(ev.extensionId);
+    }
   });
 
   // Sync joinScene/leaveScene with currentSceneId (derived from role).

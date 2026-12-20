@@ -1,9 +1,9 @@
 import { FaArrowRight } from "react-icons/fa6";
-import { LuPanelRight } from "react-icons/lu";
+import { LuGlobe, LuPanelRight } from "react-icons/lu";
 import { activeSceneId, currentSceneId, gmCameraSceneId } from "../../state/scene";
 import { scenes } from "../../state/scenes";
 import { currentUser, authStatus } from "../../state/auth";
-import { gmUsersModalOpen } from "../../state/ui";
+import { gmUsersModalOpen, worldsModalOpen } from "../../state/ui";
 import { createTokenRequest, setActiveSceneAsGM, setGmCamera } from "../../net/socket";
 import { logout } from "../../net/auth";
 
@@ -86,6 +86,17 @@ export function TopBar() {
 
       {/* Right: Actions & Secondary Sidebar toggle */}
       <div class="flex items-center gap-2.5">
+        {isGM && (
+          <button
+            type="button"
+            onClick={() => (worldsModalOpen.value = true)}
+            title="Mundos y Sistemas"
+            class="inline-flex items-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-slate-200 hover:bg-white/10 hover:text-white"
+          >
+            <LuGlobe className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Mundos</span>
+          </button>
+        )}
         <button
           type="button"
           onClick={() => toggleRightSidebar()}

@@ -1,4 +1,4 @@
-import { DocumentUpdateRejection, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientExtensionAPI, type ClientPanelRegistration, type ClientViewportLike } from "@rollforge/extension-api";
+import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
 import { effect } from "@preact/signals";
 import { Fragment, createContext, h } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -8,6 +8,9 @@ import type { Document } from "@rollforge/protocol";
 import { registerSheet, setOwnerMap } from "./clientSheets";
 import { registerPanel, registerCorePanel } from "./clientPanels";
 import { registerChatAccessory } from "./clientChatAccessories";
+import { registerChatCardRenderer } from "./clientChatCards";
+import { registerTokenHudButton } from "./clientTokenHud";
+import { registerKeybinding } from "./clientKeybindings";
 import { clientHooks } from "./clientHooks";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
 import { CustomActorSheet } from "./builtins/customActorSheet";
@@ -15,16 +18,29 @@ import { ImagePicker } from "../ui/ImagePicker";
 import { Icon } from "../ui/Icon";
 import { ScenesView } from "../ui/views/ScenesView";
 import { TokensView } from "../ui/views/TokensView";
+import { DocumentDirectoryView } from "../ui/views/DocumentDirectoryView";
 import { ChatView } from "../ui/views/ChatView";
 import { CombatView } from "../ui/views/CombatView";
 import { JournalsView } from "../ui/views/JournalsView";
 import { RollTablesView } from "../ui/views/RollTablesView";
 import { AudioView } from "../ui/views/AudioView";
-import { documents, listDocumentsByType, upsertDocument } from "../state/documents";
-import { myUserId, currentSceneId, cellSize, tokens } from "../state/scene";
+import { documents, listDocumentChildren, listDocumentsByType, removeDocument, upsertDocument } from "../state/documents";
+import { myUserId, currentSceneId, cellSize, selectedTokenIds, tokens } from "../state/scene";
+import {
+  activeCombat,
+  addTokenToCombat,
+  endCombat,
+  nextRound,
+  nextTurn,
+  prevTurn,
+  removeCombatant,
+  rollInitiative,
+  setInitiative,
+  startCombat,
+} from "../state/combat";
 import { viewedScene } from "../state/scenes";
 import { getLayers, getViewport, onViewportReady } from "../canvas/currentViewport";
-import { httpPatchDocument, httpPostDocument } from "./documentTransport";
+import { httpDeleteDocument, httpFetchChildren, httpPatchDocument, httpPostDocument } from "./documentTransport";
 import { fetchDocumentTypes } from "../state/extensionSources";
 import { currentUser, fetchMe, authStatus } from "../state/auth";
 import { openContextMenu, openDocument } from "../state/ui";
@@ -33,6 +49,13 @@ import { loadClientExtensions } from "./extensionLoader";
 import { addToast } from "../state/toasts";
 import { chatDraft } from "../state/chat";
 import { sendChatMessage } from "../net/socket";
+
+import {
+  getWorldSettingsCache,
+  setWorldSettingsCache,
+} from "./worldSettingsCache";
+
+const exposedClientApis = new Map<string, unknown>();
 
 //  the client-side "extension host" seed. Builds the frozen ClientExtensionAPI
 // from the host's transport (signal store + httpPatchDocument), then hands it
@@ -83,6 +106,25 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
         upsertDocument(doc);
         return doc as T;
       },
+      listChildren: <T extends Document = Document>(
+        parentId: string,
+        opts?: { type?: string },
+      ): readonly T[] =>
+        listDocumentChildren(parentId, opts?.type) as unknown as readonly T[],
+      fetchChildren: async <T extends Document = Document>(
+        parentId: string,
+        opts?: { type?: string },
+      ): Promise<readonly T[]> => {
+        const list = (await httpFetchChildren(parentId, opts?.type)) as Document[];
+        for (const doc of list) {
+          if (doc && typeof doc.id === "string") upsertDocument(doc);
+        }
+        return list as unknown as readonly T[];
+      },
+      delete: async (id: string): Promise<void> => {
+        await httpDeleteDocument(id);
+        removeDocument(id);
+      },
     },
     hooks: clientHooks,
     ui: {
@@ -96,6 +138,7 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
           extensionId,
         };
         if (opts.default !== undefined) entry.default = opts.default;
+        if (opts.initialWidth !== undefined) entry.initialWidth = opts.initialWidth;
         registerSheet(entry);
       },
       registerPanel: (opts) => {
@@ -115,6 +158,18 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
           extensionId,
         });
       },
+      registerChatCardRenderer: (opts: ClientChatCardRegistration) => {
+        registerChatCardRenderer({
+          extensionId,
+          kind: opts.kind,
+          component: opts.component,
+          api,
+        });
+      },
+      registerTokenHudButton: (opts: ClientTokenHudRegistration) =>
+        registerTokenHudButton(extensionId, opts),
+      registerKeybinding: (opts: ClientKeybindingRegistration) =>
+        registerKeybinding(opts),
       notify: (msg) => {
         addToast({ text: msg, kind: "info" });
       },
@@ -192,7 +247,23 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
           ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
           ...(t.name !== undefined ? { name: t.name } : {}),
           ...(t.bars !== undefined ? { bars: t.bars } : {}),
+          ...(t.flags !== undefined ? { flags: t.flags } : {}),
         })),
+      selectedTokenIds: () => [...selectedTokenIds.value],
+    },
+    combat: {
+      getActive: () => activeCombat.value,
+      startCombat: (sceneId?: string) => startCombat(sceneId),
+      endCombat: (combatId: string) => endCombat(combatId),
+      addCombatant: (combatId: string, tokenId: string) => addTokenToCombat(combatId, tokenId),
+      removeCombatant: (combatId: string, combatantId: string) => removeCombatant(combatId, combatantId),
+      rollInitiative: (combatId: string, combatantIds: string[], formula?: string) =>
+        rollInitiative(combatId, combatantIds, formula),
+      setInitiative: (combatId: string, combatantId: string, initiative: number | null) =>
+        setInitiative(combatId, combatantId, initiative),
+      nextTurn: (combatId: string) => nextTurn(combatId),
+      prevTurn: (combatId: string) => prevTurn(combatId),
+      nextRound: (combatId: string) => nextRound(combatId),
     },
     chat: {
       send: (text: string) => {
@@ -210,8 +281,101 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       },
     },
     storage: createClientStorage(extensionId),
+    rpc: {
+      call: async <TResult = unknown, TInput = unknown>(
+        method: string,
+        input?: TInput,
+      ): Promise<TResult> => {
+        const res = await fetch(
+          `/api/extensions/${encodeURIComponent(extensionId)}/rpc/${encodeURIComponent(method)}`,
+          {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(input ?? {}),
+          },
+        );
+        const body = (await res.json().catch(() => ({}))) as {
+          result?: TResult;
+          error?: string;
+          message?: string;
+        };
+        if (!res.ok) {
+          throw new Error(body.message || body.error || `RPC failed (${res.status})`);
+        }
+        return body.result as TResult;
+      },
+    },
+    worldSettings: createWorldSettingsClient(extensionId),
+    extensions: {
+      expose: (publicApi) => {
+        exposedClientApis.set(extensionId, deepFreeze(publicApi));
+      },
+      get: <T extends object = Record<string, unknown>>(targetId: string): T | null => {
+        return (exposedClientApis.get(targetId) as T | undefined) ?? null;
+      },
+    },
   };
   return freezeClientAPI(api);
+}
+
+function createWorldSettingsClient(extensionId: string) {
+  const encodedExt = encodeURIComponent(extensionId);
+  let inflightAll: Promise<Record<string, unknown>> | null = null;
+
+  const loadAll = async (): Promise<Record<string, unknown>> => {
+    const cached = getWorldSettingsCache(extensionId);
+    if (cached) return cached;
+    if (inflightAll) return inflightAll;
+    inflightAll = (async () => {
+      try {
+        const res = await fetch(`/api/world-settings/${encodedExt}`, {
+          credentials: "include",
+        });
+        if (!res.ok) {
+          const empty: Record<string, unknown> = {};
+          setWorldSettingsCache(extensionId, empty);
+          return empty;
+        }
+        const body = (await res.json()) as { settings?: Record<string, unknown> };
+        const loaded =
+          body.settings && typeof body.settings === "object" ? { ...body.settings } : {};
+        setWorldSettingsCache(extensionId, loaded);
+        return loaded;
+      } catch {
+        const empty: Record<string, unknown> = {};
+        setWorldSettingsCache(extensionId, empty);
+        return empty;
+      } finally {
+        inflightAll = null;
+      }
+    })();
+    return inflightAll;
+  };
+
+  return {
+    async get<T = unknown>(key: string): Promise<T | undefined> {
+      const all = await loadAll();
+      return all[key] as T | undefined;
+    },
+    async set<T = unknown>(key: string, value: T): Promise<void> {
+      const res = await fetch(`/api/world-settings/${encodedExt}/${encodeURIComponent(key)}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value }),
+      });
+      if (!res.ok) {
+        throw new Error(`Failed to save world setting "${key}" (${res.status})`);
+      }
+      const all = await loadAll();
+      all[key] = value;
+    },
+    async getAll(): Promise<Record<string, unknown>> {
+      const all = await loadAll();
+      return { ...all };
+    },
+  };
 }
 
 function createClientStorage(extensionId: string) {
@@ -300,6 +464,45 @@ registerCorePanel({
     title: "Tokens en Escena",
     icon: "nf-fa-user_group",
     component: () => <TokensView />,
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "actors",
+    title: "Actores",
+    icon: "nf-fa-user",
+    component: () => (
+      <DocumentDirectoryView mode="campaign" base="Actor" title="Actores" />
+    ),
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "items",
+    title: "Ítems",
+    icon: "nf-fa-cube",
+    component: () => (
+      <DocumentDirectoryView mode="campaign" base="Item" title="Ítems" />
+    ),
+  },
+  api,
+  extensionId: "core",
+});
+
+registerCorePanel({
+  panel: {
+    id: "compendiums",
+    title: "Compendios",
+    icon: "nf-fa-box_archive",
+    component: () => (
+      <DocumentDirectoryView mode="compendium" title="Compendios" />
+    ),
   },
   api,
   extensionId: "core",

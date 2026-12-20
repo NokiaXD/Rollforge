@@ -7,6 +7,7 @@ import {
   FaMap,
   FaPlus,
 } from "react-icons/fa6";
+import { LuPen, LuPlay } from "react-icons/lu";
 import type { CollisionDetection, DragEndEvent } from "@dnd-kit/core";
 import {
   DndContext,
@@ -23,6 +24,7 @@ import { folders as foldersSignal, createFolder } from "../../state/folders";
 import { activeSceneId, gmCameraSceneId } from "../../state/scene";
 import { currentUser } from "../../state/auth";
 import {
+  createSceneRequest,
   setActiveSceneAsGM,
   setGmCamera,
   deleteSceneRequest,
@@ -35,6 +37,7 @@ import {
   openContextMenu,
   type ContextMenuItem,
 } from "../../state/ui";
+import { isHexColor, isImageUrl, slugifySceneId } from "../sceneFormUtils";
 import type { Scene } from "@rollforge/protocol";
 
 //  drop target ids are prefixed to disambiguate from scene ids. "folder:" = root,
@@ -50,13 +53,22 @@ function parseFolderDropId(id: string): string | null {
   return id.slice(FOLDER_DROP_PREFIX.length) || null;
 }
 
-//  fall back to background image URL when no explicit thumbnail is set, so the
-// GM only uploads one image per scene. Only URL-shaped backgrounds render — colors fall through.
+// Fall back to background image URL when no explicit thumbnail is set, so the
+// GM only uploads one image per scene.
 function thumbnailSrc(scene: Scene): string | null {
-  if (scene.img) return scene.img;
+  if (scene.img && isImageUrl(scene.img)) return scene.img;
   const bg = scene.system.background;
-  if (bg && (bg.startsWith("/uploads/") || bg.startsWith("http"))) return bg;
+  if (bg && isImageUrl(bg)) return bg;
   return null;
+}
+
+function previewBgColor(scene: Scene): string {
+  const bg = scene.system.background;
+  if (bg && isHexColor(bg)) return bg;
+  if (scene.system.backgroundColor && isHexColor(scene.system.backgroundColor)) {
+    return scene.system.backgroundColor;
+  }
+  return "#0e1116";
 }
 
 function sortByOrder(scenes: Scene[]): Scene[] {
@@ -98,9 +110,9 @@ export function ScenesView() {
   const allScenes = useMemo(() => [...scenesSignal.value.values()], [scenesSignal.value]);
   const allFolders = useMemo(
     () =>
-      [...foldersSignal.value.values()].sort((a, b) =>
-        a.name.localeCompare(b.name),
-      ),
+      [...foldersSignal.value.values()]
+        .filter((f) => !f.system?.scope || f.system.scope === "Scene")
+        .sort((a, b) => a.name.localeCompare(b.name)),
     [foldersSignal.value],
   );
 
@@ -177,10 +189,32 @@ export function ScenesView() {
 
   if (!isGM) return null;
 
+  const duplicateScene = (scene: Scene) => {
+    const existingIds = new Set(scenesSignal.value.keys());
+    const copyName = `${scene.name} (copia)`;
+    const newId = slugifySceneId(`${scene.name} copia`, existingIds);
+    const clonedSystem = structuredClone(scene.system);
+    const folder = scene.system.folder ?? null;
+    const siblings = folder === null ? orphanScenes : (scenesByFolder.get(folder) ?? []);
+    clonedSystem.order = siblings.length;
+    createSceneRequest(
+      newId,
+      copyName,
+      clonedSystem,
+      scene.img ?? null,
+      folder,
+    );
+  };
+
   //  context-menu items for right-clicks. Builders so each handler is fresh.
   const sceneContextItems = (scene: Scene): ContextMenuItem[] => {
     const isActive = activeSceneId.value === scene.id;
     const isCamera = gmCameraSceneId.value === scene.id;
+    const folder = scene.system.folder ?? null;
+    const siblings = folder === null ? orphanScenes : (scenesByFolder.get(folder) ?? []);
+    const idx = siblings.findIndex((s) => s.id === scene.id);
+    const canMoveUp = idx > 0;
+    const canMoveDown = idx >= 0 && idx < siblings.length - 1;
     return [
       {
         label: "Cámara aquí",
@@ -193,12 +227,29 @@ export function ScenesView() {
         disabled: isActive,
         onClick: () => setActiveSceneAsGM(scene.id),
       },
+      { divider: true },
       { label: "Editar", onClick: () => (sceneFormModal.value = { mode: "edit", sceneId: scene.id }) },
+      { label: "Duplicar", onClick: () => duplicateScene(scene) },
+      {
+        label: "Mover arriba",
+        disabled: !canMoveUp,
+        onClick: () => {
+          if (canMoveUp) moveSceneRequest(scene.id, folder, idx - 1);
+        },
+      },
+      {
+        label: "Mover abajo",
+        disabled: !canMoveDown,
+        onClick: () => {
+          if (canMoveDown) moveSceneRequest(scene.id, folder, idx + 1);
+        },
+      },
+      { divider: true },
       {
         label: "Eliminar",
         danger: true,
         onClick: () => {
-          if (window.confirm(`Delete scene "${scene.name}"?`)) deleteSceneRequest(scene.id);
+          if (window.confirm(`¿Eliminar escena "${scene.name}"?`)) deleteSceneRequest(scene.id);
         },
       },
     ];
@@ -241,7 +292,7 @@ export function ScenesView() {
       >
         <div class="mb-3 flex items-center justify-between gap-1 pt-3 px-3">
           <span class="font-semibold uppercase tracking-wider text-muted text-[11px]">
-            Scenes ({allScenes.length})
+            Escenas ({allScenes.length})
           </span>
           {isGM && (
             <div class="flex items-center gap-1.5">
@@ -258,7 +309,7 @@ export function ScenesView() {
                 onClick={() => (sceneFormModal.value = { mode: "create" })}
                 class="inline-flex items-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
               >
-                <FaPlus className="h-3 w-3" aria-hidden="true" /> Scene
+                <FaPlus className="h-3 w-3" aria-hidden="true" /> Escena
               </button>
             </div>
           )}
@@ -267,8 +318,8 @@ export function ScenesView() {
         {empty ? (
           <div class="flex flex-1 flex-col items-center justify-center p-6 text-center text-muted">
             <FaMap className="mb-3 h-14 w-14 text-muted/50" aria-hidden="true" />
-            <p class="font-medium">No scenes available</p>
-            {isGM && <p class="mt-1 text-[11px]">Empezá creando una carpeta o escena.</p>}
+            <p class="font-medium">No hay escenas disponibles</p>
+            {isGM && <p class="mt-1 text-[11px]">Empieza creando una carpeta o escena.</p>}
           </div>
         ) : (
           <div class="space-y-2">
@@ -431,41 +482,88 @@ function SortableSceneIcon({
 function SceneIcon({ scene }: { scene: Scene }) {
   const isActive = activeSceneId.value === scene.id;
   const isCamera = gmCameraSceneId.value === scene.id;
+  const isHex = scene.system.grid.type === "hex";
+  const thumb = thumbnailSrc(scene);
+  const bgColor = previewBgColor(scene);
+  const cols = Math.round(scene.system.width / Math.max(1, scene.system.grid.size));
+  const rows = Math.round(scene.system.height / Math.max(1, scene.system.grid.size));
   return (
-    <div class="relative">
+    <div class="group relative">
       <button
         type="button"
         onClick={(e) => {
           e.stopPropagation();
           setGmCamera(scene.id);
         }}
-        title={`${scene.name}\n${scene.id} · ${scene.system.width}×${scene.system.height}`}
+        title={`${scene.name}\n${scene.id} · ${cols}×${rows} (${scene.system.width}×${scene.system.height}px)${isHex ? " · HEX" : ""}`}
         class={`relative block w-full cursor-grab overflow-hidden rounded-lg border transition-all active:cursor-grabbing ${
           isActive
             ? "border-accent ring-2 ring-accent/40"
             : "border-white/10 hover:border-white/30"
         }`}
       >
-        <div class="aspect-square w-full bg-[#0e1116]">
-          {thumbnailSrc(scene) ? (
-            <img src={thumbnailSrc(scene) ?? ""} alt="" class="h-full w-full object-cover" />
+        <div
+          class="relative aspect-square w-full"
+          style={{ backgroundColor: bgColor }}
+        >
+          {thumb ? (
+            <img src={thumb} alt="" class="h-full w-full object-cover" />
           ) : (
-            <div class="flex h-full w-full items-center justify-center text-muted/40">
+            <div class="flex h-full w-full items-center justify-center text-white/35">
               <FaMap className="h-6 w-6" aria-hidden="true" />
             </div>
+          )}
+          {isHex && (
+            <span class="absolute left-1 bottom-1 rounded bg-black/70 px-1 py-px text-[8px] font-semibold tracking-wider text-sky-300">
+              HEX
+            </span>
           )}
         </div>
         <span
           class={`block truncate px-1.5 py-1 text-[10px] text-center ${
-            isActive ? "bg-accent/20 text-white font-medium" : "bg-black/40 text-muted"
+            isActive ? "bg-accent/20 text-white font-medium" : "bg-black/50 text-muted"
           }`}
         >
           {scene.name}
         </span>
-        {isCamera && !isActive && (
-          <span class="absolute right-1 top-1 rounded bg-amber-500/30 px-1 text-[9px] font-semibold text-amber-200">VIEW</span>
+        {isActive ? (
+          <span class="absolute left-1 top-1 rounded bg-accent/90 px-1 text-[8px] font-semibold text-white">
+            ACTIVA
+          </span>
+        ) : (
+          isCamera && (
+            <span class="absolute left-1 top-1 rounded bg-amber-500/35 px-1 text-[8px] font-semibold text-amber-100">
+              VIEW
+            </span>
+          )
         )}
       </button>
+      <div class="pointer-events-none absolute right-1 top-1 flex gap-0.5 opacity-0 transition-opacity group-hover:pointer-events-auto group-hover:opacity-100">
+        {!isActive && (
+          <button
+            type="button"
+            title="Activar para jugadores"
+            onClick={(e) => {
+              e.stopPropagation();
+              setActiveSceneAsGM(scene.id);
+            }}
+            class="flex h-5 w-5 items-center justify-center rounded bg-black/75 text-white/85 hover:bg-accent hover:text-white"
+          >
+            <LuPlay className="h-2.5 w-2.5" aria-hidden="true" />
+          </button>
+        )}
+        <button
+          type="button"
+          title="Editar escena"
+          onClick={(e) => {
+            e.stopPropagation();
+            sceneFormModal.value = { mode: "edit", sceneId: scene.id };
+          }}
+          class="flex h-5 w-5 items-center justify-center rounded bg-black/75 text-white/85 hover:bg-accent hover:text-white"
+        >
+          <LuPen className="h-2.5 w-2.5" aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

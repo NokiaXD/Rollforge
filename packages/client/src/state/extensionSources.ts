@@ -11,6 +11,7 @@ export interface DocumentTypeEntry {
   extensionId: string;
   base: "Actor" | "Item" | "Scene";
   schemaVersion: number;
+  label?: string;
   // The server always reports it (documentTypesRoute.ts), defaulting omitted
   // manifest scopes to "campaign". Optional here only for test fixtures.
   scope?: "campaign" | "compendium";

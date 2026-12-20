@@ -90,7 +90,7 @@ function DocumentWindow({ id }: { id: string }) {
       backdrop="none"
       initialX={initialPos.current.x}
       initialY={initialPos.current.y}
-      initialWidth={440}
+      initialWidth={sheet?.initialWidth ?? 440}
       zIndex={zIndex}
       closeOnEscape={true}
       onFocus={bringToFront}

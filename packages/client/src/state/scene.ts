@@ -1,10 +1,12 @@
 import { computed, effect, signal } from "@preact/signals";
 import type { CanvasPingEvent, Scene, SceneEvent, SceneSystem, TokenBar, TokenVision } from "@rollforge/protocol";
 import { currentUser } from "./auth";
+import { emitClientHook } from "../extensions/clientHooks";
 import { removeFolder, upsertFolder } from "./folders";
 
 export type CanvasTool =
   | "select"
+  | "tiles"
   | "ping"
   | "draw-freehand"
   | "draw-rect"
@@ -33,6 +35,7 @@ export interface Token {
   hidden?: boolean;
   conditions?: string[];
   vision?: TokenVision;
+  flags?: Record<string, Record<string, unknown>>;
 }
 
 // activeSceneId: server-controlled. What players see.
@@ -52,13 +55,21 @@ export const locks = signal<Map<string, string>>(new Map());
 export const lastError = signal<string | null>(null);
 export const focusedTokenId = signal<string | null>(null);
 export const selectedTokenIds = signal<Set<string>>(new Set());
+export const selectedTileId = signal<string | null>(null);
 export const activeCanvasTool = signal<CanvasTool>("select");
 export const lastCanvasPing = signal<CanvasPingEvent | null>(null);
+
+effect(() => {
+  if (activeCanvasTool.value !== "tiles" && selectedTileId.value !== null) {
+    selectedTileId.value = null;
+  }
+});
 
 export function selectToken(id: string, additive = false): void {
   if (!additive) {
     selectedTokenIds.value = new Set([id]);
     focusedTokenId.value = id;
+    void emitClientHook("selectionChanged", { selectedTokenIds: [id] });
     return;
   }
   const next = new Set(selectedTokenIds.value);
@@ -66,11 +77,13 @@ export function selectToken(id: string, additive = false): void {
   else next.add(id);
   selectedTokenIds.value = next;
   focusedTokenId.value = next.size > 0 ? id : null;
+  void emitClientHook("selectionChanged", { selectedTokenIds: [...next] });
 }
 
 export function clearSelection(): void {
   if (selectedTokenIds.value.size > 0) {
     selectedTokenIds.value = new Set();
+    void emitClientHook("selectionChanged", { selectedTokenIds: [] });
   }
   focusedTokenId.value = null;
 }
@@ -159,6 +172,7 @@ export function applyEvent(ev: SceneEvent): void {
         ...(ev.patch.hidden !== undefined ? { hidden: ev.patch.hidden } : {}),
         ...(ev.patch.conditions !== undefined ? { conditions: ev.patch.conditions } : {}),
         ...(ev.patch.vision != null ? { vision: ev.patch.vision } : {}),
+        ...(ev.patch.flags !== undefined ? { flags: ev.patch.flags } : {}),
       };
       if (ev.patch.actorId === null || (ev.patch.actorId === undefined && "actorId" in ev.patch)) {
         delete nextToken.actorId;

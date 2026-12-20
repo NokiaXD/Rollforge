@@ -30,15 +30,43 @@ export function listDocumentsByType(type: string): Document[] {
   return [...documents.value.values()].filter((d) => d.type === type);
 }
 
+export function listDocumentChildren(parentId: string, type?: string): Document[] {
+  return [...documents.value.values()].filter(
+    (d) => d.parentId === parentId && (type === undefined || d.type === type),
+  );
+}
+
+//  generic type lookup by base ("Actor" | "Item" | "Scene") and scope.
+//  For campaign Actors, the built-in "Actor" type is always included.
+export function documentTypesFor(
+  base: "Actor" | "Item" | "Scene",
+  scope: "campaign" | "compendium",
+): string[] {
+  const contributed = documentTypes.value
+    .filter((t) => {
+      const entryScope = t.scope ?? "campaign";
+      return t.base === base && entryScope === scope;
+    })
+    .map((t) => t.id);
+  if (scope === "campaign" && base === "Actor") {
+    return [...new Set(["Actor", ...contributed])];
+  }
+  return [...new Set(contributed)];
+}
+
+export function compendiumTypes(): string[] {
+  const contributed = documentTypes.value
+    .filter((t) => t.scope === "compendium")
+    .map((t) => t.id);
+  return [...new Set(contributed)];
+}
+
 //  document types the Actores view should list: the built-in "Actor" plus
 // every extension-contributed type with base Actor and campaign scope.
 // scope:"compendium" types are pack wrappers (read-only pack entries), not
 // actors — an imported monster is a compendium-monster, a pack entry is not.
 export function actorTypes(): string[] {
-  const contributed = documentTypes.value
-    .filter((t) => t.base === "Actor" && t.scope !== "compendium")
-    .map((t) => t.id);
-  return [...new Set(["Actor", ...contributed])];
+  return documentTypesFor("Actor", "campaign");
 }
 
 //  tiny path getter/setter; client-side mirror of server's setInPath.

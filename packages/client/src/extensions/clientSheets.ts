@@ -5,6 +5,7 @@ export interface ClientSheetEntry {
   documentType: string;
   component: ComponentType<{ documentId: string }>;
   default?: boolean;
+  initialWidth?: number;
   //  tracks ownership so an extension can safely replace its own default
   // sheet (e.g. HMR, re-registration on activation) without colliding with a
   // peer that contributes a different sheet for the same type.
