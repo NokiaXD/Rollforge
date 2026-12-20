@@ -112,7 +112,7 @@ export class ThrowEngine {
     const baseVec = { x: (Math.random() * 2 - 1) || 0.5, y: (Math.random() * 2 - 1) || 0.5 };
     const workerSpecs: Array<Record<string, unknown>> = [];
     const newDice: ActiveDie[] = [];
-    const nbBetween = 8;
+    const fanSpacing = 0.024;
 
     for (let i = 0; i < requests.length; i++) {
       const req = requests[i]!;
@@ -137,10 +137,15 @@ export class ThrowEngine {
       const nx = vx / len;
       const ny = vy / len;
 
+      // Spread dice perpendicular to throw direction so they all launch together without overlapping
+      const lateralOffset = (i - (requests.length - 1) / 2) * fanSpacing;
+      const perpX = -ny * lateralOffset;
+      const perpZ = nx * lateralOffset;
+
       const pos = {
-        x: w * (nx > 0 ? -1 : 1) * 0.75 + (Math.random() * 2 - 1) * SPAWN_PLANAR_JITTER,
-        y: Math.random() * SPAWN_HEIGHT_RANGE + SPAWN_HEIGHT_MIN,
-        z: h * (ny > 0 ? -1 : 1) * 0.75 + (Math.random() * 2 - 1) * SPAWN_PLANAR_JITTER,
+        x: w * (nx > 0 ? -1 : 1) * 0.75 + perpX + (Math.random() * 2 - 1) * SPAWN_PLANAR_JITTER * 0.4,
+        y: Math.random() * SPAWN_HEIGHT_RANGE + SPAWN_HEIGHT_MIN + (i % 3) * 0.018,
+        z: h * (ny > 0 ? -1 : 1) * 0.75 + perpZ + (Math.random() * 2 - 1) * SPAWN_PLANAR_JITTER * 0.4,
       };
       const velocity = { x: nx * boost, y: SPAWN_DROP_VELOCITY, z: ny * boost };
       const angVel = {
@@ -150,7 +155,7 @@ export class ThrowEngine {
       };
 
       const id = this.nextDieId++;
-      const startAtIteration = i * nbBetween;
+      const startAtIteration = 0;
       let mass = preset.mass;
       if (appearance.material === "metal") mass *= 7;
       else if (appearance.material === "wood") mass *= 0.65;
@@ -189,8 +194,8 @@ export class ThrowEngine {
 
     await this.worker.exec("createDiceBatch", workerSpecs);
     const sim = await this.worker.exec<SimulateThrowResult>("simulateThrow", {
-      minIterations: Math.max(40, requests.length * nbBetween + 30),
-      nbIterationsBetweenRolls: nbBetween,
+      minIterations: 50,
+      nbIterationsBetweenRolls: 1,
       framerate: 1 / 60,
       canBeFlipped: false,
     });

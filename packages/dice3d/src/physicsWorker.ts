@@ -438,13 +438,12 @@ const sim = new PhysicsSimulation();
 self.onmessage = (event: MessageEvent<{ id: number; method: string; payload: unknown }>) => {
   const { id, method, payload } = event.data;
   try {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const fn = (sim as any)[method];
+    const fn = (sim as unknown as Record<string, unknown>)[method];
     if (typeof fn !== "function") {
       self.postMessage({ id, error: `Unknown physics method: ${method}` });
       return;
     }
-    const res = fn.call(sim, payload);
+    const res = (fn as (arg: unknown) => unknown).call(sim, payload);
     if (res && typeof res === "object" && "transfer" in res && "result" in res) {
       (self as unknown as { postMessage(msg: unknown, transfer: Transferable[]): void }).postMessage(
         { id, result: res.result },
