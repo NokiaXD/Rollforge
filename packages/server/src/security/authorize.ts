@@ -70,9 +70,9 @@ export function effectiveOwnershipLevel(
   visited = new Set<string>(),
 ): OwnershipLevel {
   if (isGM) return "OWNER";
-  const direct = doc.ownership[userId];
+  const direct = doc.ownership?.[userId];
   if (direct !== undefined) return direct;
-  if (doc.ownership.default !== undefined) return doc.ownership.default;
+  if (doc.ownership?.default !== undefined) return doc.ownership.default;
   if (doc.parentId && getParent && !visited.has(doc.id)) {
     visited.add(doc.id);
     const parent = getParent(doc.parentId);

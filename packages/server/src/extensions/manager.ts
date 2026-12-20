@@ -1,15 +1,32 @@
+import { randomUUID } from "node:crypto";
 import type { Database as DB } from "better-sqlite3";
 import type { Server as SocketIOServer } from "socket.io";
-import { type ExtensionManifest, type Document, SheetOwnerConflict } from "@rollforge/protocol";
+import {
+  type ExtensionManifest,
+  type Document,
+  type TokenRecord,
+  type TokenUpdatedEvent,
+  type TokenDeletedEvent,
+  SheetOwnerConflict,
+} from "@rollforge/protocol";
 import {
   type ServerExtensionAPI,
   type HooksEngine,
   type MigrationResult,
+  type DocumentCreator,
   type DocumentListResult,
   type ServerTokensAPI,
+  type RpcHandler,
+  type RpcHandlerCtx,
+  type ServerRpcAPI,
+  type ServerWorldSettingsAPI,
+  type ExtensionsRegistryAPI,
+  deepFreeze,
   freezeServerAPI,
   CommandRejection,
 } from "@rollforge/extension-api";
+import type { ExtensionSettingsStore } from "../db/extensionSettingsStore";
+import { RpcNotFoundError } from "./rpcRouter";
 import { validateManifest, CORE_VERSION } from "./manifest";
 import {
   ChatCommandRegistry,
@@ -83,6 +100,7 @@ export interface ExtensionManagerOptions {
   getChatSendHandler?: (() => ServerExtensionAPI["chat"]["send"]) | undefined;
   getSceneState?: (() => SceneState | null) | undefined;
   getSocketIO?: (() => SocketIOServer | null) | undefined;
+  getExtensionSettingsStore?: (() => ExtensionSettingsStore | null) | undefined;
 }
 
 export class ExtensionManager {
@@ -90,6 +108,9 @@ export class ExtensionManager {
   private contributedCommands = new Map<string, ContributedCommandMeta>();
   private activationPromises = new Map<string, Promise<void>>();
   private generations = new Map<string, number>();
+  private exposedApis = new Map<string, unknown>();
+  private rpcHandlers = new Map<string, Map<string, RpcHandler<any, any>>>();
+  private documentCreators = new Map<string, { extensionId: string; fn: DocumentCreator }>();
 
   public readonly coreVersion: string;
   public readonly timeoutMs: number;
@@ -109,6 +130,7 @@ export class ExtensionManager {
   private getChatSendHandler?: (() => ServerExtensionAPI["chat"]["send"]) | undefined;
   private getSceneState?: (() => SceneState | null) | undefined;
   private getSocketIO?: (() => SocketIOServer | null) | undefined;
+  private getExtensionSettingsStore?: (() => ExtensionSettingsStore | null) | undefined;
 
   constructor(options: ExtensionManagerOptions) {
     this.coreVersion = options.coreVersion ?? CORE_VERSION;
@@ -130,6 +152,7 @@ export class ExtensionManager {
     this.getChatSendHandler = options.getChatSendHandler;
     this.getSceneState = options.getSceneState;
     this.getSocketIO = options.getSocketIO;
+    this.getExtensionSettingsStore = options.getExtensionSettingsStore;
   }
 
   registerExtension(entry: ExtensionEntry): RegisterResult {
@@ -324,7 +347,7 @@ export class ExtensionManager {
     return true;
   }
 
-  async ensureActivated(id: string): Promise<void> {
+  async ensureActivated(id: string, visiting: Set<string> = new Set()): Promise<void> {
     const ext = this.extensions.get(id);
     if (!ext) {
       throw new Error(`Unknown extension "${id}"`);
@@ -334,6 +357,18 @@ export class ExtensionManager {
     }
     if (ext.state === "Errored") {
       throw new Error(`Extension "${id}" is in Errored state`);
+    }
+    if (visiting.has(id)) {
+      throw new Error(`Circular extension dependency involving "${id}"`);
+    }
+
+    const deps = ext.entry.manifest.dependencies ?? [];
+    if (deps.length > 0) {
+      const nextVisiting = new Set(visiting);
+      nextVisiting.add(id);
+      for (const depId of deps) {
+        await this.ensureActivated(depId, nextVisiting);
+      }
     }
 
     const existingPromise = this.activationPromises.get(id);
@@ -348,6 +383,19 @@ export class ExtensionManager {
     } finally {
       this.activationPromises.delete(id);
     }
+  }
+
+  async invokeRpc(
+    extensionId: string,
+    method: string,
+    input: unknown,
+    ctx: RpcHandlerCtx,
+  ): Promise<unknown> {
+    const handler = this.rpcHandlers.get(extensionId)?.get(method);
+    if (!handler) {
+      throw new RpcNotFoundError(extensionId, method);
+    }
+    return await handler(input, ctx);
   }
 
   private async doActivate(ext: ExtensionRecord): Promise<void> {
@@ -390,6 +438,8 @@ export class ExtensionManager {
       this.generations.set(ext.id, currentGen + 1); // invalidate generation
       this.hooks.clear(ext.id);
       this.commandRegistry.unregisterAll(ext.id);
+      this.exposedApis.delete(ext.id);
+      this.rpcHandlers.delete(ext.id);
       throw err;
     }
   }
@@ -430,6 +480,11 @@ export class ExtensionManager {
       ext.state = "Inactive";
       this.hooks.clear(id);
       this.commandRegistry.unregisterAll(id);
+      this.exposedApis.delete(id);
+      this.rpcHandlers.delete(id);
+      for (const [docType, entry] of this.documentCreators.entries()) {
+        if (entry.extensionId === id) this.documentCreators.delete(docType);
+      }
       this.clearContributions(id);
     }
   }
@@ -627,13 +682,140 @@ export class ExtensionManager {
         }
         return this.migrationRegistry.register(documentType, chain as any, target, extensionId);
       },
+      registerCreator: (documentType, creator) => {
+        if (!isGenerationValid()) {
+          return { ok: false, reason: "extension-not-active" };
+        }
+        const owner = this.documentTypeRegistry.get(documentType)?.extensionId;
+        if (owner !== extensionId) {
+          return {
+            ok: false,
+            reason:
+              owner === undefined
+                ? `documentType "${documentType}" is not contributed by this extension`
+                : `documentType "${documentType}" is owned by "${owner}", not "${extensionId}"`,
+          };
+        }
+        this.documentCreators.set(documentType, {
+          extensionId,
+          fn: creator as DocumentCreator,
+        });
+        return { ok: true };
+      },
     };
 
-    const tokens: ServerExtensionAPI["tokens"] = {
+    const tokens: ServerTokensAPI = {
       listInScene: async (sceneId: string) => {
         const sceneState = this.getSceneState ? this.getSceneState() : null;
         if (!sceneState) return [];
         return sceneState.getSceneTokens(sceneId);
+      },
+      create: async (sceneId, input) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) throw new Error("SceneState not available");
+        const id = input.id ?? randomUUID();
+        const created = sceneState.createToken(
+          id,
+          sceneId,
+          input.x,
+          input.y,
+          input.w,
+          input.h,
+          input.ownership,
+        );
+        const patch: Parameters<SceneState["updateToken"]>[1] = {};
+        if (input.actorId !== undefined) patch.actorId = input.actorId;
+        if (input.name !== undefined) patch.name = input.name;
+        if (input.img !== undefined) patch.img = input.img;
+        if (input.bars !== undefined) patch.bars = input.bars;
+        if (input.hidden !== undefined) patch.hidden = input.hidden;
+        if (input.conditions !== undefined) patch.conditions = input.conditions;
+        if (input.vision !== undefined) patch.vision = input.vision;
+        if (input.flags !== undefined) patch.flags = input.flags;
+        const finalToken =
+          Object.keys(patch).length > 0
+            ? (sceneState.updateToken(id, patch) ?? created)
+            : created;
+        const io = this.getSocketIO?.();
+        if (io) {
+          io.to(`scene:${sceneId}`).emit("tokenCreated", finalToken);
+        }
+        return finalToken;
+      },
+      update: async (sceneId, tokenId, patch) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) throw new Error("SceneState not available");
+        const updated = sceneState.updateToken(tokenId, patch as Parameters<SceneState["updateToken"]>[1]);
+        if (!updated) throw new Error(`Token "${tokenId}" not found`);
+        const io = this.getSocketIO?.();
+        if (io) {
+          const ev: TokenUpdatedEvent = {
+            type: "TokenUpdated",
+            sceneId: updated.sceneId || sceneId,
+            tokenId,
+            patch: patch as TokenUpdatedEvent["patch"],
+            _rev: updated._rev,
+          };
+          io.to(`scene:${updated.sceneId}`).emit("event", ev);
+        }
+        return updated;
+      },
+      delete: async (sceneId, tokenId) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) throw new Error("SceneState not available");
+        const existing = sceneState.getToken(tokenId);
+        if (!existing) throw new Error(`Token "${tokenId}" not found`);
+        sceneState.deleteToken(tokenId);
+        const io = this.getSocketIO?.();
+        if (io) {
+          const ev: TokenDeletedEvent = {
+            type: "TokenDeleted",
+            sceneId: existing.sceneId || sceneId,
+            tokenId,
+          };
+          io.to(`scene:${existing.sceneId}`).emit("event", ev);
+        }
+      },
+    };
+
+    const rpc: ServerRpcAPI = {
+      register: (method, handler) => {
+        if (!isGenerationValid()) return;
+        let map = this.rpcHandlers.get(extensionId);
+        if (!map) {
+          map = new Map();
+          this.rpcHandlers.set(extensionId, map);
+        }
+        map.set(method, handler as RpcHandler<any, any>);
+      },
+    };
+
+    const worldSettings: ServerWorldSettingsAPI = {
+      get: async <T = unknown>(key: string): Promise<T | undefined> => {
+        const store = this.getExtensionSettingsStore?.();
+        if (!store) return undefined;
+        return store.getWorld(extensionId, key) as T | undefined;
+      },
+      set: async <T = unknown>(key: string, value: T): Promise<void> => {
+        const store = this.getExtensionSettingsStore?.();
+        if (!store) throw new Error("ExtensionSettingsStore not available");
+        store.setWorld(extensionId, key, value);
+        this.getSocketIO?.()?.emit("worldSettingsUpdated", { extensionId, key, value });
+      },
+      getAll: async (): Promise<Record<string, unknown>> => {
+        const store = this.getExtensionSettingsStore?.();
+        if (!store) return {};
+        return store.getWorldAll(extensionId);
+      },
+    };
+
+    const extensions: ExtensionsRegistryAPI = {
+      expose: (publicApi) => {
+        if (!isGenerationValid()) return;
+        this.exposedApis.set(extensionId, deepFreeze(publicApi));
+      },
+      get: <T extends object = Record<string, unknown>>(targetId: string): T | null => {
+        return (this.exposedApis.get(targetId) as T | undefined) ?? null;
       },
     };
 
@@ -676,6 +858,9 @@ export class ExtensionManager {
       migrations,
       context: { extensionId },
       errors: { CommandRejection },
+      rpc,
+      worldSettings,
+      extensions,
     };
 
     return freezeServerAPI(api);
@@ -704,6 +889,10 @@ export class ExtensionManager {
   //  exactly the double migration the lock exists to prevent. The Paso 15
   //  code had this read outside the lock; it only became observable once a
   //  second concurrent path (lazy read) existed.
+  getDocumentCreator(documentType: string): DocumentCreator | undefined {
+    return this.documentCreators.get(documentType)?.fn;
+  }
+
   async migrateDocument(
     docId: string,
     opts: { skipSteps?: Set<number>; systemOverride?: unknown } = {},

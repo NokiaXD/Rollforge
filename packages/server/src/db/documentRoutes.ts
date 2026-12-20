@@ -229,13 +229,17 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     }
 
     // ---- normal create -------------------------------------------------
+    const hasSystem =
+      input !== undefined &&
+      input.system !== undefined &&
+      typeof input.system === "object" &&
+      input.system !== null;
     if (
       !input ||
       typeof input.id !== "string" ||
       typeof input.type !== "string" ||
       typeof input.name !== "string" ||
-      typeof input.system !== "object" ||
-      input.system === null
+      (input.system !== undefined && !hasSystem)
     ) {
       return res.status(400).json({ error: "bad-request" });
     }
@@ -254,13 +258,41 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       }
     }
     try {
+      const creator = !hasSystem
+        ? opts.extensionManager?.getDocumentCreator(input.type)
+        : undefined;
+      if (creator) {
+        const created = await creator({
+          id: input.id,
+          type: input.type,
+          name: input.name,
+          ...(typeof fields.img === "string" ? { img: fields.img } : {}),
+          ...(typeof fields.parentId === "string" ? { parentId: fields.parentId } : {}),
+          ...(fields.ownership !== undefined ? { ownership: fields.ownership } : {}),
+          userId,
+          isGM,
+        });
+        res.status(201).json(created);
+        return;
+      }
       const changedBy = { kind: "user" as const, userId: req.user?.sub ?? "unknown" };
-      const doc = await saveDocumentWithHooks(fields as Omit<Document, "_rev">, {
-        store: opts.store,
-        io: opts.io,
-        hooks: opts.hooks ?? opts.extensionManager?.hooks,
-        changedBy,
-      });
+      const doc = await saveDocumentWithHooks(
+        {
+          ...fields,
+          system: hasSystem ? fields.system : {},
+          flags: fields.flags && typeof fields.flags === "object" ? fields.flags : {},
+          ownership:
+            fields.ownership && typeof fields.ownership === "object"
+              ? fields.ownership
+              : { default: "OBSERVER", [userId]: "OWNER" },
+        } as Omit<Document, "_rev">,
+        {
+          store: opts.store,
+          io: opts.io,
+          hooks: opts.hooks ?? opts.extensionManager?.hooks,
+          changedBy,
+        },
+      );
       res.status(201).json(doc);
     } catch {
       res.status(409).json({ error: "id-exists" });

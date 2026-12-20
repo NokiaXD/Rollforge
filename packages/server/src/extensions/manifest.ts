@@ -47,6 +47,22 @@ export function validateManifest(
     };
   }
 
+  if (m.kind !== undefined && m.kind !== "system" && m.kind !== "module") {
+    return {
+      ok: false,
+      error: `Manifest "kind" must be "system" or "module" (received "${String(m.kind)}")`,
+    };
+  }
+
+  if (m.systems !== undefined) {
+    if (!Array.isArray(m.systems) || m.systems.some((s) => typeof s !== "string" || !s.trim())) {
+      return {
+        ok: false,
+        error: `Manifest "systems" must be an array of non-empty strings`,
+      };
+    }
+  }
+
   if (!m.engines || typeof m.engines !== "object" || typeof m.engines.core !== "string") {
     return { ok: false, error: `Manifest "engines.core" must be a semver range string` };
   }

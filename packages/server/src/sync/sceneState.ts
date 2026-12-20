@@ -118,6 +118,7 @@ export class SceneState {
         ...(doc.system.hidden !== undefined ? { hidden: doc.system.hidden } : {}),
         ...(doc.system.conditions !== undefined ? { conditions: doc.system.conditions } : {}),
         ...(doc.system.vision !== undefined ? { vision: doc.system.vision } : {}),
+        ...(doc.flags && Object.keys(doc.flags).length > 0 ? { flags: doc.flags } : {}),
       });
     }
     for (const doc of this.store.getByType<SceneSystem>("Scene")) {
@@ -415,6 +416,7 @@ export class SceneState {
       hidden?: boolean;
       conditions?: string[];
       vision?: TokenVision | null;
+      flags?: Record<string, Record<string, unknown>>;
     },
   ): TokenRecord | null {
     const token = this.tokens.get(tokenId);
@@ -449,6 +451,10 @@ export class SceneState {
     if ("vision" in patch) {
       if (patch.vision === null || patch.vision === undefined) delete token.vision;
       else token.vision = patch.vision;
+    }
+    if ("flags" in patch) {
+      if (!patch.flags || Object.keys(patch.flags).length === 0) delete token.flags;
+      else token.flags = patch.flags;
     }
     token._rev += 1;
     this.persistUpdate(token);
@@ -491,7 +497,7 @@ export class SceneState {
       type: "Token",
       name: token.name ?? token.id,
       system,
-      flags: {},
+      flags: token.flags ?? {},
       ownership: token.ownership,
       schemaVersion: 0,
       migrationStatus: "ok",

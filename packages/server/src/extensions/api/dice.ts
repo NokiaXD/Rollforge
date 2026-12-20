@@ -30,7 +30,7 @@ export function createDiceAPI(
       }
 
       const current = invocationStorage.getStore();
-      const userId = current?.userId ?? defaultUserId;
+      const userId = opts?.userId ?? current?.userId ?? defaultUserId;
       const isGM = current?.isGM ?? false;
       const requestedActor = opts?.actorId
         ? { type: "character" as const, characterId: opts.actorId }

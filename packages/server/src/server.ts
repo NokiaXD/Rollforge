@@ -20,12 +20,14 @@ import { createDocumentTypesRouter } from "./db/documentTypesRoute";
 import { createExtensionSourcesRouter } from "./db/extensionSourcesRouter";
 import { createExtensionAssetsRouter } from "./db/extensionAssetsRouter";
 import { ExtensionSettingsStore } from "./db/extensionSettingsStore";
-import { createExtensionSettingsRouter } from "./db/extensionSettingsRouter";
+import { createExtensionSettingsRouter, createWorldSettingsRouter } from "./db/extensionSettingsRouter";
+import { createExtensionRpcRouter } from "./extensions/rpcRouter";
 import { createExtensionLibsRouter, injectProductionImportMap } from "./db/extensionLibsRouter";
+import { createWorldsRouter } from "./db/worldsRouter";
 import { packWorldArchive, parseWorldArchive, writeUnpackedWorld } from "./db/worldArchive";
 import type { Database as DB } from "better-sqlite3";
 import { ExtensionManager, type ExtensionEntry } from "./extensions/manager";
-import { loadExtensions } from "./extensions/loader";
+import { loadExtensions, type WorldExtensionFilter } from "./extensions/loader";
 import { ChatCommandRegistry } from "./extensions/registry";
 import * as chatDice from "./extensions/builtins/chatDice";
 import * as migrationsBuiltin from "./extensions/builtins/migrations";
@@ -61,6 +63,9 @@ export interface RollforgeServerOpts {
   registerBuiltins?: boolean;
   extensionsDir?: string;
   activationTimeoutMs?: number;
+  worldId?: string;
+  worldFilter?: WorldExtensionFilter;
+  onLaunchWorld?: (worldId: string) => Promise<void> | void;
 }
 
 export interface RollforgeServer {
@@ -184,6 +189,7 @@ const staticUploads = express.static(uploadsDir, {
       },
     }),
     getDocumentStore: () => store,
+    getExtensionSettingsStore: () => extensionSettingsStore,
     getChatSendHandler: () => async (message: string, chatOpts?: ChatSendOptions) => {
       const current = invocationStorage.getStore();
       const senderUserId = current?.userId ?? "system";
@@ -270,7 +276,10 @@ const staticUploads = express.static(uploadsDir, {
             actor: rollActor,
             createdAt: now,
           });
-          io.to("world").emit("chatMessage", ev);
+          io.to("world").emit("chatMessage", {
+            ...ev,
+            ...(chatOpts.card ? { card: chatOpts.card } : {}),
+          });
         }
         return;
       }
@@ -284,7 +293,10 @@ const staticUploads = express.static(uploadsDir, {
           text: message,
           createdAt: now,
         });
-        io.to("world").emit("chatMessage", ev);
+        io.to("world").emit("chatMessage", {
+          ...ev,
+          ...(chatOpts?.card ? { card: chatOpts.card } : {}),
+        });
       }
     },
   });
@@ -319,7 +331,7 @@ const staticUploads = express.static(uploadsDir, {
   // otherwise an `onReady` extension is never seen.
   const extensionsDir =
     opts.extensionsDir ?? process.env.ROLLFORGE_EXTENSIONS ?? join(dataDir, "extensions");
-  void loadExtensions(extensions, extensionsDir)
+  void loadExtensions(extensions, extensionsDir, opts.worldFilter)
     .then((r) => {
       if (r.loaded.length || r.failed.length) {
         console.log(
@@ -351,7 +363,18 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
     app.use("/api/extension-assets", createExtensionAssetsRouter({ extensionManager: extensions }));
     app.use("/api/extension-settings", createExtensionSettingsRouter({ store: extensionSettingsStore }));
+    app.use("/api/world-settings", createWorldSettingsRouter({ store: extensionSettingsStore, io }));
+    app.use("/api/extensions", createExtensionRpcRouter({ extensionManager: extensions }));
     app.use("/api/extension-libs", createExtensionLibsRouter());
+    app.use(
+      "/api/worlds",
+      createWorldsRouter({
+        dataDir,
+        extensionsDir,
+        getActiveWorldId: () => opts.worldId ?? "default",
+        onLaunchWorld: opts.onLaunchWorld,
+      }),
+    );
 
     io.use((socket, next) => {
       const cookies = parseCookies(socket.handshake.headers.cookie);
@@ -385,7 +408,18 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
     app.use("/api/extension-assets", createExtensionAssetsRouter({ extensionManager: extensions }));
     app.use("/api/extension-settings", createExtensionSettingsRouter({ store: extensionSettingsStore }));
+    app.use("/api/world-settings", createWorldSettingsRouter({ store: extensionSettingsStore, io }));
+    app.use("/api/extensions", createExtensionRpcRouter({ extensionManager: extensions }));
     app.use("/api/extension-libs", createExtensionLibsRouter());
+    app.use(
+      "/api/worlds",
+      createWorldsRouter({
+        dataDir,
+        extensionsDir,
+        getActiveWorldId: () => opts.worldId ?? "default",
+        onLaunchWorld: opts.onLaunchWorld,
+      }),
+    );
     attachSync(io, {
       state,
       users,

@@ -27,6 +27,13 @@ export class ExtensionSettingsStore {
       );
       CREATE INDEX IF NOT EXISTS idx_ext_settings_user_ext
         ON user_extension_settings(user_id, extension_id);
+      CREATE TABLE IF NOT EXISTS world_extension_settings (
+        extension_id TEXT    NOT NULL,
+        key          TEXT    NOT NULL,
+        value_json   TEXT    NOT NULL,
+        updated_at   INTEGER NOT NULL,
+        PRIMARY KEY (extension_id, key)
+      );
     `);
   }
 
@@ -79,5 +86,56 @@ export class ExtensionSettingsStore {
          DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`,
       )
       .run(userId, extensionId, key, serialized, Date.now());
+  }
+
+  getWorldAll(extensionId: string): Record<string, unknown> {
+    if (!isValidSettingKey(extensionId)) return {};
+    const rows = this.db
+      .prepare<[string], SettingRow>(
+        `SELECT key, value_json FROM world_extension_settings WHERE extension_id = ?`,
+      )
+      .all(extensionId);
+    const out: Record<string, unknown> = {};
+    for (const row of rows) {
+      try {
+        out[row.key] = JSON.parse(row.value_json);
+      } catch {
+        // Ignore malformed JSON rows
+      }
+    }
+    return out;
+  }
+
+  getWorld(extensionId: string, key: string): unknown | undefined {
+    if (!isValidSettingKey(extensionId) || !isValidSettingKey(key)) return undefined;
+    const row = this.db
+      .prepare<[string, string], { value_json: string }>(
+        `SELECT value_json FROM world_extension_settings WHERE extension_id = ? AND key = ?`,
+      )
+      .get(extensionId, key);
+    if (!row) return undefined;
+    try {
+      return JSON.parse(row.value_json);
+    } catch {
+      return undefined;
+    }
+  }
+
+  setWorld(extensionId: string, key: string, value: unknown): void {
+    if (!isValidSettingKey(extensionId)) {
+      throw new Error(`Invalid extensionId: ${extensionId}`);
+    }
+    if (!isValidSettingKey(key)) {
+      throw new Error(`Invalid setting key: ${key}`);
+    }
+    const serialized = JSON.stringify(value === undefined ? null : value);
+    this.db
+      .prepare(
+        `INSERT INTO world_extension_settings (extension_id, key, value_json, updated_at)
+         VALUES (?, ?, ?, ?)
+         ON CONFLICT(extension_id, key)
+         DO UPDATE SET value_json = excluded.value_json, updated_at = excluded.updated_at`,
+      )
+      .run(extensionId, key, serialized, Date.now());
   }
 }

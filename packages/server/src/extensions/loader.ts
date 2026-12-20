@@ -69,7 +69,57 @@ export async function loadExtensionEntry(disc: DiscoveredExtension): Promise<Ext
     throw new Error(`main.server "${rel}" escapes the extension folder`);
   }
   const mod = (await import(pathToFileURL(entryPath).href)) as LoadedModule;
-  return { manifest, activate: mod.activate, deactivate: mod.deactivate, root: disc.root };
+  return {
+    manifest,
+    root: disc.root,
+    ...(mod.activate !== undefined ? { activate: mod.activate } : {}),
+    ...(mod.deactivate !== undefined ? { deactivate: mod.deactivate } : {}),
+  };
+}
+
+export interface AvailableExtensionSummary {
+  id: string;
+  name: string;
+  version: string;
+  kind: "system" | "module";
+  description?: string;
+  systems?: string[];
+}
+
+export interface AvailableExtensionsCatalog {
+  systems: AvailableExtensionSummary[];
+  modules: AvailableExtensionSummary[];
+}
+
+export interface WorldExtensionFilter {
+  system: string | null;
+  modules: string[];
+}
+
+export function listAvailableExtensions(dir: string): AvailableExtensionsCatalog {
+  const systems: AvailableExtensionSummary[] = [];
+  const modules: AvailableExtensionSummary[] = [];
+  for (const disc of discoverExtensions(dir)) {
+    const m = disc.manifest;
+    if (!m || disc.error) continue;
+    const kind = m.kind ?? "module";
+    const summary: AvailableExtensionSummary = {
+      id: m.id,
+      name: m.name,
+      version: m.version,
+      kind,
+      ...(m.description !== undefined ? { description: m.description } : {}),
+      ...(m.systems !== undefined ? { systems: m.systems } : {}),
+    };
+    if (kind === "system") {
+      systems.push(summary);
+    } else {
+      modules.push(summary);
+    }
+  }
+  systems.sort((a, b) => a.name.localeCompare(b.name));
+  modules.sort((a, b) => a.name.localeCompare(b.name));
+  return { systems, modules };
 }
 
 export interface LoadExtensionsResult {
@@ -81,7 +131,8 @@ export interface LoadExtensionsResult {
 // idempotent (an already-registered id is skipped), so this is safe to re-run.
 export async function loadExtensions(
   manager: ExtensionManager,
-  dir: string
+  dir: string,
+  filter?: WorldExtensionFilter,
 ): Promise<LoadExtensionsResult> {
   const result: LoadExtensionsResult = { loaded: [], failed: [] };
 
@@ -91,6 +142,14 @@ export async function loadExtensions(
       result.failed.push({ id, error: disc.error });
       console.error(`[extensions] ${id}: ${disc.error}`);
       continue;
+    }
+    if (filter && disc.manifest && !disc.manifest.builtin) {
+      const kind = disc.manifest.kind ?? "module";
+      if (kind === "system") {
+        if (filter.system !== id) continue;
+      } else if (!filter.modules.includes(id)) {
+        continue;
+      }
     }
     if (manager.getExtension(id)) {
       console.warn(`[extensions] ${id}: already registered, skipping`);

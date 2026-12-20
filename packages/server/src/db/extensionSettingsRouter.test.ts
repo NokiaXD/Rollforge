@@ -2,7 +2,7 @@ import express from "express";
 import Database from "better-sqlite3";
 import { describe, it, expect, afterEach } from "vitest";
 import { ExtensionSettingsStore } from "./extensionSettingsStore";
-import { createExtensionSettingsRouter } from "./extensionSettingsRouter";
+import { createExtensionSettingsRouter, createWorldSettingsRouter } from "./extensionSettingsRouter";
 
 describe("extensionSettingsStore & router", () => {
   const servers: Array<{ close: () => void }> = [];
@@ -21,12 +21,14 @@ describe("extensionSettingsStore & router", () => {
     app.use(express.json());
     app.use((req, _res, next) => {
       const user = req.headers["x-test-user"] as string | undefined;
+      const role = (req.headers["x-test-role"] as "GM" | "Player" | undefined) ?? "Player";
       if (user !== "none") {
-        req.user = { sub: user ?? "user-1", role: "Player" };
+        req.user = { sub: user ?? "user-1", role };
       }
       next();
     });
     app.use("/api/extension-settings", createExtensionSettingsRouter({ store }));
+    app.use("/api/world-settings", createWorldSettingsRouter({ store }));
     const server = app.listen(0);
     servers.push(server);
     const addr = server.address() as { port: number };
@@ -80,5 +82,29 @@ describe("extensionSettingsStore & router", () => {
       body: JSON.stringify({ value: 123 }),
     });
     expect(bad.status).toBe(400);
+  });
+
+  it("world-settings allows authenticated reads and restricts writes to GM", async () => {
+    const { baseUrl } = setup();
+
+    const playerPut = await fetch(`${baseUrl}/api/world-settings/cpr/homebrew`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-test-user": "alice", "x-test-role": "Player" },
+      body: JSON.stringify({ value: { critRule: "raw" } }),
+    });
+    expect(playerPut.status).toBe(403);
+
+    const gmPut = await fetch(`${baseUrl}/api/world-settings/cpr/homebrew`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", "x-test-user": "gm", "x-test-role": "GM" },
+      body: JSON.stringify({ value: { critRule: "raw" } }),
+    });
+    expect(gmPut.status).toBe(200);
+
+    const playerGet = await fetch(`${baseUrl}/api/world-settings/cpr`, {
+      headers: { "x-test-user": "alice", "x-test-role": "Player" },
+    });
+    expect(playerGet.status).toBe(200);
+    expect(await playerGet.json()).toEqual({ settings: { homebrew: { critRule: "raw" } } });
   });
 });
