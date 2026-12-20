@@ -11,6 +11,10 @@ function makeApi(): ClientExtensionAPI {
     list: <T extends { id: string } = never>(_type: string) => [] as readonly T[],
     create: async <T extends { id: string } = never>(_input: Omit<T, "_rev" | "schemaVersion">) =>
       ({}) as T,
+    listChildren: <T extends { id: string } = never>(_parentId: string) => [] as readonly T[],
+    fetchChildren: async <T extends { id: string } = never>(_parentId: string) =>
+      [] as readonly T[],
+    delete: async (_id: string) => {},
   };
   const ui: ClientUIAPI = {
     registerSheet: () => {},
@@ -134,16 +138,17 @@ describe("freezeClientAPI", () => {
     expect(Object.keys(frozen.scene).sort()).toEqual(["cellLength", "cellSize", "tokens", "units"]);
   });
 
-  it("documents surface exposes exactly { create, get, list, subscribe, update }", () => {
+  it("documents surface exposes exactly { create, delete, fetchChildren, get, list, listChildren, subscribe, update }", () => {
     const frozen = freezeClientAPI(makeApi());
-    // `list` added in Paso 18: an extension cannot show a browser over a
-    // collection of documents without a way to enumerate them, and a client
-    // extension has no HTTP client of its own. `create` in Paso 25: a panel
-    // cannot offer "make me a character" without it.
+    // `list` added in Paso 18; `create` in Paso 25; `delete`, `fetchChildren`,
+    // and `listChildren` for parent-child item hierarchies.
     expect(Object.keys(frozen.documents).sort()).toEqual([
       "create",
+      "delete",
+      "fetchChildren",
       "get",
       "list",
+      "listChildren",
       "subscribe",
       "update",
     ]);
@@ -183,6 +188,38 @@ describe("freezeClientAPI", () => {
     // documents.create is requireGm server-side; without this an extension
     // can only render the button and surface the 403 afterwards.
     expect(freezeClientAPI(makeApi()).context.role).toBe("GM");
+  });
+
+  it("freezes optional combat, tokenHud, keybinding, and selectedTokenIds surfaces", () => {
+    const base = makeApi();
+    const frozen = freezeClientAPI({
+      ...base,
+      ui: {
+        ...base.ui,
+        registerTokenHudButton: () => () => {},
+        registerKeybinding: () => () => {},
+      },
+      scene: {
+        ...base.scene,
+        selectedTokenIds: () => ["t1"],
+      },
+      combat: {
+        getActive: () => null,
+        startCombat: () => {},
+        endCombat: () => {},
+        addCombatant: () => {},
+        removeCombatant: () => {},
+        rollInitiative: () => {},
+        setInitiative: () => {},
+        nextTurn: () => {},
+        prevTurn: () => {},
+        nextRound: () => {},
+      },
+    });
+    expect(Object.isFrozen(frozen.combat)).toBe(true);
+    expect(frozen.scene.selectedTokenIds?.()).toEqual(["t1"]);
+    expect(typeof frozen.ui.registerTokenHudButton).toBe("function");
+    expect(typeof frozen.ui.registerKeybinding).toBe("function");
   });
 
   it("hooks surface is restricted to { filter, off, on } and does not leak HooksEngine", () => {

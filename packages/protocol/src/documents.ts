@@ -130,13 +130,28 @@ export interface CombatSystem {
 }
 export type CombatDoc = Document<CombatSystem>;
 
+export type BackgroundFit = "native" | "cover" | "contain" | "stretch";
+
 export interface SceneSystem {
   width: number;
   height: number;
   background: string | null;
+  // Optional background transform for aligning map images to the grid.
+  backgroundOffsetX?: number;
+  backgroundOffsetY?: number;
+  backgroundScale?: number;
+  backgroundFit?: BackgroundFit;
+  backgroundColor?: string | null;
   folder?: string | null;
   order?: number;
-  grid: { size: number; color: number; type: "square" | "hex" };
+  grid: {
+    size: number;
+    color: number;
+    type: "square" | "hex";
+    offsetX?: number;
+    offsetY?: number;
+    alpha?: number;
+  };
   //  ruler measurement scale. Optional on purpose: `Scene` is a base type, so it
   // has no entry in the DocumentTypeRegistry, `currentSchemaVersion("Scene")` is
   // undefined and migrateIfStale() returns early — no migration chain can ever
@@ -222,6 +237,7 @@ export interface TokenRecord {
   hidden?: boolean;
   conditions?: string[];
   vision?: TokenVision;
+  flags?: Record<string, Record<string, unknown>>;
 }
 
 export interface MoveTokenIntent {
@@ -308,10 +324,17 @@ export interface DeleteFolderIntent {
   folderId: string;
 }
 
+export interface ChatCardPayload {
+  extensionId: string;
+  kind: string;
+  data: Record<string, unknown>;
+}
+
 export interface SendChatMessageIntent {
   type: "SendChatMessage";
   text: string;
   actor?: RollActorRef;
+  card?: ChatCardPayload;
 }
 
 export type TokenBar =
@@ -339,6 +362,7 @@ export interface UpdateTokenIntent {
     hidden?: boolean;
     conditions?: string[];
     vision?: TokenVision | null;
+    flags?: Record<string, Record<string, unknown>>;
   };
 }
 
@@ -590,6 +614,7 @@ export interface ChatMessageEvent {
   result?: DiceResult;
   actor?: RollActor;
   whisperTo?: string;
+  card?: ChatCardPayload;
   createdAt: number;
 }
 
@@ -611,6 +636,7 @@ export interface TokenUpdatedEvent {
     hidden?: boolean;
     conditions?: string[];
     vision?: TokenVision | null;
+    flags?: Record<string, Record<string, unknown>>;
   };
   _rev: number;
 }

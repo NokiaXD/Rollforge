@@ -1,11 +1,17 @@
 import type { Document } from "./documents";
 
+export type ExtensionKind = "system" | "module";
+
 export interface ExtensionManifest {
   id: string;
   name: string;
   version: string;
+  kind?: ExtensionKind;
+  description?: string;
+  systems?: string[];
   engines: { core: string };
   activationEvents: string[];
+  dependencies?: string[];
   contributes?: {
     documentTypes?: DocumentTypeContribution[];
     sheets?: SheetContribution[];
@@ -27,6 +33,7 @@ export interface DocumentTypeContribution {
   id: string;
   base: "Actor" | "Item" | "Scene";
   schemaVersion: number;
+  label?: string;
   scope?: DocumentTypeScope;
   importAs?: string;
 }

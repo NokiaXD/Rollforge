@@ -236,7 +236,12 @@ describe("ServerExtensionAPI contract", () => {
         query: async () => ({ items: [], total: 0, hasMore: false }),
         registerMigrations: () => ({ ok: true }),
       },
-      tokens: { listInScene: async () => [] },
+      tokens: {
+        listInScene: async () => [],
+        create: async (_sceneId, input) => ({ id: input.id ?? "t1", sceneId: _sceneId, _rev: 0, ...input }),
+        update: async (_sceneId, tokenId) => ({ id: tokenId, sceneId: _sceneId, x: 0, y: 0, w: 1, h: 1, ownership: {}, _rev: 1 }),
+        delete: async () => {},
+      },
       hooks: { on: () => {}, filter: () => {}, off: () => {} },
       chat: { send: async () => {}, registerCommand: () => {} },
       dice: {

@@ -16,7 +16,12 @@ export type CoreHookName =
   | "tokenMoved"
   | "documentCreated"
   | "documentUpdated"
-  | "documentDeleted";
+  | "documentDeleted"
+  | "preTokenDoubleClick"
+  | "preOpenDocument"
+  | "preCanvasDrop"
+  | "tokenContextMenu"
+  | "selectionChanged";
 export type HookName = CoreHookName | (string & {});
 
 export type ChangeOrigin =
@@ -92,6 +97,57 @@ export interface TokenMovedPayload {
   x: number;
   y: number;
   _rev: number;
+}
+
+export interface PreTokenDoubleClickPayload {
+  tokenId: string;
+  sceneId: string;
+  actorId?: string;
+}
+
+export interface PreOpenDocumentPayload {
+  documentId: string;
+  tokenId?: string;
+  source?: "token-dblclick" | "sheet" | "api";
+}
+
+export interface PreCanvasDropPayload {
+  payload: {
+    documentId: string;
+    type: string;
+    scope: "campaign" | "compendium";
+    importAs?: string;
+  };
+  sceneId: string;
+  world: { x: number; y: number };
+}
+
+export interface TokenContextMenuItem {
+  label?: string;
+  hint?: string;
+  danger?: boolean;
+  divider?: boolean;
+  onClick?: () => void;
+}
+
+export interface TokenContextMenuPayload {
+  token: {
+    id: string;
+    sceneId: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    actorId?: string;
+    name?: string;
+    flags?: Record<string, Record<string, unknown>>;
+  };
+  world: { x: number; y: number };
+  items: TokenContextMenuItem[];
+}
+
+export interface SelectionChangedPayload {
+  selectedTokenIds: readonly string[];
 }
 
 export type NotifyHandler<T = unknown> = (payload: T) => void | Promise<void>;

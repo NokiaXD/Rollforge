@@ -8,6 +8,7 @@ import type {
   RollActorRef,
   RollActor,
   TokenRecord,
+  ChatCardPayload,
 } from "@rollforge/protocol";
 import { CommandRejection, errors } from "./errors";
 
@@ -16,6 +17,21 @@ export interface DocumentListResult<T extends Document = Document> {
   total: number;
   hasMore: boolean;
 }
+
+export interface DocumentCreatorInput {
+  id: string;
+  type: string;
+  name: string;
+  img?: string;
+  parentId?: string;
+  ownership?: Document["ownership"];
+  userId: string;
+  isGM: boolean;
+}
+
+export type DocumentCreator<T extends Document = Document> = (
+  input: DocumentCreatorInput,
+) => Promise<T>;
 
 export interface DocumentsAPI {
   get<T extends Document = Document>(id: string): Promise<T | null>;
@@ -43,6 +59,12 @@ export interface DocumentsAPI {
   registerMigrations<TSystem = Record<string, unknown>>(
     documentType: string,
     chain: MigrationChain<TSystem>,
+  ): { ok: true } | { ok: false; reason: string };
+  // Optional factory invoked by POST /api/documents when a client creates a
+  // document of a type owned by this extension without supplying `system`.
+  registerCreator?<T extends Document = Document>(
+    documentType: string,
+    creator: DocumentCreator<T>,
   ): { ok: true } | { ok: false; reason: string };
 }
 
@@ -79,6 +101,7 @@ export interface ChatSendOptions {
   rolls?: any[];
   result?: any;
   actor?: RollActor;
+  card?: ChatCardPayload;
 }
 
 export interface CommandHandlerCtx {
@@ -120,6 +143,45 @@ export interface UsersAPI {
 
 export interface ServerTokensAPI {
   listInScene(sceneId: string): Promise<TokenRecord[]>;
+  create(
+    sceneId: string,
+    input: Omit<TokenRecord, "id" | "_rev" | "sceneId"> & { id?: string },
+  ): Promise<TokenRecord>;
+  update(
+    sceneId: string,
+    tokenId: string,
+    patch: Partial<Omit<TokenRecord, "id" | "sceneId" | "_rev">>,
+  ): Promise<TokenRecord>;
+  delete(sceneId: string, tokenId: string): Promise<void>;
+}
+
+export interface RpcHandlerCtx {
+  userId: string;
+  role: "GM" | "Player" | null;
+  isGM: boolean;
+}
+
+export type RpcHandler<TInput = unknown, TResult = unknown> = (
+  input: TInput,
+  ctx: RpcHandlerCtx,
+) => Promise<TResult> | TResult;
+
+export interface ServerRpcAPI {
+  register<TInput = unknown, TResult = unknown>(
+    method: string,
+    handler: RpcHandler<TInput, TResult>,
+  ): void;
+}
+
+export interface ServerWorldSettingsAPI {
+  get<T = unknown>(key: string): Promise<T | undefined>;
+  set<T = unknown>(key: string, value: T): Promise<void>;
+  getAll(): Promise<Record<string, unknown>>;
+}
+
+export interface ExtensionsRegistryAPI {
+  expose<T extends object>(publicApi: T): void;
+  get<T extends object = Record<string, unknown>>(extensionId: string): T | null;
 }
 
 export interface ExtensionHooksAPI {
@@ -148,6 +210,9 @@ export interface ServerExtensionAPI {
   errors: {
     CommandRejection: typeof CommandRejection;
   };
+  rpc?: ServerRpcAPI;
+  worldSettings?: ServerWorldSettingsAPI;
+  extensions?: ExtensionsRegistryAPI;
 }
 
 export function deepFreeze<T>(obj: T, seen = new Set<unknown>()): T {

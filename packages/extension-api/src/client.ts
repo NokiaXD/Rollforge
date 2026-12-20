@@ -1,8 +1,8 @@
 import type { ComponentType, Fragment as PreactFragment, h as PreactH, createContext as PreactCreateContext } from "preact";
 import type { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Document, HooksAPI, TokenBar } from "@rollforge/protocol";
+import type { ChatMessageEvent, CombatDoc, Document, HooksAPI, TokenBar } from "@rollforge/protocol";
 import type { DocumentUpdateRejection } from "./errors";
-import { deepFreeze } from "./server";
+import { deepFreeze, type ExtensionsRegistryAPI } from "./server";
 
 export interface ClientDocumentsAPI {
   get<T extends Document = Document>(id: string): T | null;
@@ -27,6 +27,15 @@ export interface ClientDocumentsAPI {
   //  `schemaVersion` is dropped by the host on purpose: a client never names
   //  the version of a document it creates.
   create<T extends Document = Document>(input: Omit<T, "_rev" | "schemaVersion">): Promise<T>;
+  listChildren<T extends Document = Document>(
+    parentId: string,
+    opts?: { type?: string },
+  ): readonly T[];
+  fetchChildren<T extends Document = Document>(
+    parentId: string,
+    opts?: { type?: string },
+  ): Promise<readonly T[]>;
+  delete(id: string): Promise<void>;
 }
 
 //  A sidebar panel. `entries` is resolved by the HOST from the
@@ -39,6 +48,16 @@ export interface ClientChatAccessoryProps {
 export interface ClientChatAccessoryRegistration {
   id: string;
   component: ComponentType<ClientChatAccessoryProps>;
+}
+
+export interface ClientChatCardProps {
+  api: ClientExtensionAPI;
+  message: ChatMessageEvent;
+}
+
+export interface ClientChatCardRegistration {
+  kind: string;
+  component: ComponentType<ClientChatCardProps>;
 }
 
 export interface ClientPanelProps {
@@ -125,6 +144,7 @@ export interface ClientUIAPI {
     documentType: string;
     component: ComponentType<{ documentId: string }>;
     default?: boolean;
+    initialWidth?: number;
   }): void;
   //  Paso 18 — the first extension-owned surface that is not a modal sheet.
   //  Before this, an extension could only contribute something the user had
@@ -134,6 +154,9 @@ export interface ClientUIAPI {
   //  panel. Semver: additive, and it opens the door for the later steps.
   registerPanel(opts: ClientPanelRegistration): void;
   registerChatAccessory?(opts: ClientChatAccessoryRegistration): void;
+  registerChatCardRenderer?(opts: ClientChatCardRegistration): void;
+  registerTokenHudButton?(opts: ClientTokenHudRegistration): () => void;
+  registerKeybinding?(opts: ClientKeybindingRegistration): () => void;
   notify(message: string): void;
   //  Paso 25 — open a document in the host's sheet modal, the same signal the
   //  core Actores view writes. Without it a panel could list a collection but
@@ -263,6 +286,7 @@ export interface ClientSceneToken {
   actorId?: string;
   name?: string;
   bars?: TokenBar[];
+  flags?: Record<string, Record<string, unknown>>;
 }
 
 //  Plain getters, not signals: the raw-served extension file cannot import
@@ -276,6 +300,7 @@ export interface ClientSceneAPI {
   //  Token centers in world px, so a tool can anchor to the token's middle
   //  rather than to the pixel that was grabbed.
   tokens(): readonly ClientSceneToken[];
+  selectedTokenIds?(): readonly string[];
 }
 
 export interface ClientChatAPI {
@@ -298,6 +323,49 @@ export interface ClientStorageAPI {
   getAll(): Promise<Record<string, unknown>>;
 }
 
+export interface ClientRpcAPI {
+  call<TResult = unknown, TInput = unknown>(method: string, input?: TInput): Promise<TResult>;
+}
+
+export interface ClientTokenHudRegistration {
+  id: string;
+  label: string;
+  icon?: string;
+  when?: (token: ClientSceneToken) => boolean;
+  onClick?: (token: ClientSceneToken) => void;
+  component?: ComponentType<{ token: ClientSceneToken }>;
+}
+
+export interface ClientKeybindingRegistration {
+  key: string;
+  ctrl?: boolean;
+  shift?: boolean;
+  alt?: boolean;
+  meta?: boolean;
+  /** Defaults to true: ignore when focus is in INPUT/TEXTAREA/SELECT/contentEditable. */
+  ignoreInputs?: boolean;
+  handler: (e: KeyboardEvent) => void;
+}
+
+export interface ClientCombatAPI {
+  getActive(): CombatDoc | null;
+  startCombat(sceneId?: string): void;
+  endCombat(combatId: string): void;
+  addCombatant(combatId: string, tokenId: string): void;
+  removeCombatant(combatId: string, combatantId: string): void;
+  rollInitiative(combatId: string, combatantIds: string[], formula?: string): void;
+  setInitiative(combatId: string, combatantId: string, initiative: number | null): void;
+  nextTurn(combatId: string): void;
+  prevTurn(combatId: string): void;
+  nextRound(combatId: string): void;
+}
+
+export interface ClientWorldSettingsAPI {
+  get<T = unknown>(key: string): Promise<T | undefined>;
+  set<T = unknown>(key: string, value: T): Promise<void>;
+  getAll(): Promise<Record<string, unknown>>;
+}
+
 export interface ClientExtensionAPI {
   documents: ClientDocumentsAPI;
   hooks: HooksAPI;
@@ -306,12 +374,16 @@ export interface ClientExtensionAPI {
   canvas: ClientCanvasAPI;
   scene: ClientSceneAPI;
   chat: ClientChatAPI;
+  combat?: ClientCombatAPI;
   assets?: ClientAssetsAPI;
   storage?: ClientStorageAPI;
+  rpc?: ClientRpcAPI;
+  worldSettings?: ClientWorldSettingsAPI;
+  extensions?: ExtensionsRegistryAPI;
 }
 
 //  re-exported so clients don't need a second import line.
-export { deepFreeze } from "./server";
+export { deepFreeze, type ExtensionsRegistryAPI } from "./server";
 
 export function freezeClientAPI(api: ClientExtensionAPI): ClientExtensionAPI {
   return deepFreeze(api);
