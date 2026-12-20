@@ -1,0 +1,1027 @@
+/*
+ * Rollforge scope bridge for Cyberpunk RED CSS.
+ * Maps Rollforge container classes (.cpr-root, .cpr-sheet, .cpr-chat-card, .cpr-dialog)
+ * to CPR variables and provides fallback values for Foundry core CSS variables.
+ */
+
+.cpr-root,
+.cpr-sheet,
+.cpr-chat-card,
+.cpr-dialog {
+  --color-scheme: var(--cpr-color-scheme);
+  --font-body: var(--cpr-font-primary);
+  --font-primary: var(--cpr-font-primary);
+  --color-border-light-1: #9e9f9f;
+  --color-border-light-2: #666;
+  --color-border-light-primary: #9e9f9f;
+  --color-border-light-tertiary: #ccc;
+  --color-border-dark-1: #111;
+  --color-border-dark-5: #666;
+  --color-shadow-primary: var(--cpr-color-red);
+  --color-shadow-highlight: var(--cpr-color-red);
+  --color-text-dark-primary: var(--cpr-text-normal);
+  --color-text-dark-secondary: var(--cpr-text-hint);
+  --color-text-light-highlight: var(--cpr-text-header);
+  --color-text-light-primary: var(--cpr-text-header);
+
+  font-family: var(--cpr-font-primary), sans-serif;
+  color: var(--cpr-text-normal);
+}
+
+.cpr-root,
+.cpr-sheet,
+.cpr-dialog {
+  background: var(--cpr-background-window);
+}
+
+.cpr-root :is(div, section),
+.cpr-sheet :is(div, section),
+.cpr-dialog :is(div, section) {
+  scrollbar-width: thin;
+}
+
+/* Phase 5: Roll dialog & CPR chat cards */
+.cpr-roll-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+}
+
+.cpr-roll-dialog-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.5rem;
+  background: var(--cpr-background-header);
+  color: var(--cpr-text-header);
+  border-bottom: 2px solid var(--cpr-background-border);
+}
+
+.cpr-roll-dialog-actor {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.cpr-roll-dialog-title {
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.cpr-roll-dialog-formula {
+  font-size: 0.8125rem;
+  opacity: 0.9;
+}
+
+.cpr-roll-dialog-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.cpr-roll-dialog-label {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.cpr-roll-dialog-hint {
+  font-size: 0.75rem;
+  color: var(--cpr-text-hint);
+  font-style: italic;
+}
+
+.cpr-roll-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.cpr-roll-submit-btn {
+  background: var(--cpr-color-red);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cpr-chat-card {
+  padding: 0.5rem;
+  border: 1px solid var(--cpr-background-chat-border);
+  background: var(--cpr-background-chat-card);
+  color: var(--cpr-text-chat-normal);
+  border-left: 3px solid var(--cpr-color-red);
+}
+
+.cpr-die-svg {
+  width: 2.25rem;
+  height: 2.25rem;
+  object-fit: contain;
+  margin: 0.125rem;
+}
+
+.cpr-die-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--cpr-background-chat-border);
+  background: rgba(0, 0, 0, 0.2);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  margin: 0.125rem;
+}
+
+.cpr-roll-formula {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.cpr-roll-mods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-top: 0.125rem;
+}
+
+.cpr-roll-mod-pill {
+  font-size: 0.6875rem;
+  padding: 0.0625rem 0.25rem;
+  border: 1px solid var(--cpr-background-chat-border);
+}
+
+.cpr-damage-apply-bar {
+  border-top: 1px solid var(--cpr-background-chat-border);
+  padding-top: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.cpr-damage-select {
+  font-size: 0.75rem;
+  padding: 0.125rem 0.25rem;
+}
+
+.cpr-damage-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.cpr-apply-dmg-btn {
+  background: var(--cpr-color-red);
+  color: #fff;
+  font-weight: 600;
+  padding: 0.1875rem 0.5rem;
+}
+
+.cpr-damage-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cpr-damage-result-title {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+}
+
+.cpr-damage-result-body,
+.cpr-damage-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  font-size: 0.75rem;
+}
+
+/* Initial CPR Actors sidebar panel styling */
+
+.cpr-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 0.625rem;
+  gap: 0.625rem;
+  font-size: 0.8125rem;
+  border-top: 0.1875rem solid var(--cpr-background-border);
+}
+
+.cpr-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.375rem 0.5rem;
+  background: var(--cpr-background-header);
+  color: var(--cpr-text-header);
+  border-bottom: 0.125rem solid var(--cpr-background-border);
+  font-family: var(--cpr-font-hero), var(--cpr-font-primary), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+}
+
+.cpr-panel-create {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  padding: 0.5rem;
+  background: var(--cpr-background-box);
+  border: 1px solid var(--cpr-background-chat-border);
+}
+
+.cpr-panel-create-row {
+  display: flex;
+  gap: 0.375rem;
+}
+
+.cpr-panel-input,
+.cpr-panel-select {
+  flex: 1;
+  min-width: 0;
+  padding: 0.25rem 0.4rem;
+  font-family: var(--cpr-font-primary), sans-serif;
+  font-size: 0.75rem;
+  color: var(--cpr-text-foundry-input);
+  background: var(--cpr-background-foundry-input);
+  border: 1px solid var(--cpr-background-chat-border);
+}
+
+.cpr-panel-btn {
+  padding: 0.25rem 0.625rem;
+  font-family: var(--cpr-font-primary), sans-serif;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cpr-text-header);
+  background: var(--cpr-background-tab-active);
+  border: 1px solid var(--cpr-background-border);
+  cursor: pointer;
+}
+
+.cpr-panel-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.cpr-panel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.cpr-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cpr-panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.375rem 0.5rem;
+  background: var(--cpr-background-row-even);
+  border-left: 0.1875rem solid var(--cpr-background-border);
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  border-top: none;
+  border-right: none;
+  border-bottom: 1px solid var(--cpr-background-chat-border);
+  color: var(--cpr-text-normal);
+  font-family: var(--cpr-font-primary), sans-serif;
+}
+
+.cpr-panel-row:nth-child(odd) {
+  background: var(--cpr-background-row-odd);
+}
+
+.cpr-panel-row:hover {
+  border-left-color: var(--cpr-color-near-black);
+  filter: brightness(0.97);
+}
+
+.cpr-panel-row-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cpr-panel-badge {
+  flex-shrink: 0;
+  padding: 0.0625rem 0.375rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  background: var(--cpr-background-pill);
+  color: var(--cpr-text-pill);
+}
+
+.cpr-panel-empty {
+  padding: 1rem 0.5rem;
+  text-align: center;
+  color: var(--cpr-text-hint);
+  font-size: 0.75rem;
+}
+
+.cpr-panel-status {
+  font-size: 0.7rem;
+  color: var(--cpr-color-red);
+  padding: 0 0.25rem;
+}
+
+/* Character Sheet Rollforge Integration */
+.cpr-sheet {
+  width: 100%;
+  min-width: 780px;
+  min-height: 620px;
+  height: 100%;
+  overflow: auto;
+  padding: 0.313rem;
+  box-sizing: border-box;
+}
+
+.cpr-sheet .actor-sheet.character {
+  width: 100%;
+  min-width: 760px;
+  grid-template-columns: 17.3rem minmax(0, 1fr);
+}
+
+.cpr-sheet .actor-sheet.character > .left-pane {
+  grid-area: pane-left;
+}
+
+.cpr-sheet .actor-sheet.character > .left-pane > .actor-details {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.cpr-sheet .actor-sheet.character > .left-pane > .actor-stats {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cpr-sheet .actor-stats .actor-stats-of {
+  flex-wrap: nowrap;
+  align-items: center;
+  min-width: 0;
+}
+
+.cpr-sheet .actor-stats .actor-stats-of > .actor-stats-of-min,
+.cpr-sheet .actor-stats .actor-stats-of > .actor-stats-of-max {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.cpr-sheet .actor-stats .actor-stats-of > .actor-stats-of-sep {
+  flex: 0 0 auto;
+}
+
+/* Neutralize `.actor-details * { display: grid; background-color: ... }` on controls and ImagePicker */
+.cpr-sheet .actor-details input[type="text"],
+.cpr-sheet .actor-details input[type="number"],
+.cpr-sheet .actor-stats input[type="text"],
+.cpr-sheet .actor-stats input[type="number"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--cpr-text-foundry-input);
+  text-align: center;
+  padding: 0 0.25rem;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.cpr-sheet .actor-details a,
+.cpr-sheet .actor-details svg,
+.cpr-sheet .actor-details span,
+.cpr-sheet .actor-stats a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+}
+
+.cpr-sheet .actor-details .actor-details-image {
+  display: block;
+  overflow: hidden;
+  padding: 0;
+  background-color: var(--cpr-background-border);
+}
+
+.cpr-sheet .actor-details .actor-details-image > div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+  background-color: #18181b;
+}
+
+.cpr-sheet .actor-details .actor-details-image input[type="file"],
+.cpr-sheet .actor-details .actor-details-image .hidden {
+  display: none !important;
+}
+
+.cpr-sheet .actor-details .actor-details-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: transparent;
+}
+
+.cpr-sheet .actor-details .actor-details-image button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.8);
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  cursor: pointer;
+}
+
+.cpr-sheet .actor-details .actor-details-image .group > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.75);
+  padding: 0.35rem;
+}
+
+.cpr-sheet .actor-details .actor-details-image .group > div button {
+  height: auto;
+  border: none;
+  padding: 0.2rem 0.35rem;
+  font-size: 0.65rem;
+  border-radius: 0.25rem;
+}
+
+.cpr-sheet .actor-details .actor-details-image svg,
+.cpr-sheet .actor-details .actor-details-image span {
+  display: inline-flex;
+  background: transparent;
+}
+
+.cpr-sheet .actor-details .actor-details-image .overlay {
+  display: inline-flex;
+  position: absolute;
+  bottom: 0.5rem;
+  left: 0.5rem;
+  background: transparent;
+  pointer-events: none;
+}
+
+.cpr-sheet .items-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cpr-sheet .right-content-section,
+.cpr-sheet .bottom-content-section {
+  padding: 0.25rem;
+}
+
+.cpr-sheet-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  color: var(--cpr-text-hint);
+}
+
+.cpr-sheet .cpr-svg-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+.cpr-sheet .cpr-wound-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cpr-sheet .cpr-tab-underlay-active .tab-label,
+.cpr-sheet .tab-label.active {
+  background-color: var(--cpr-background-tab-active);
+  color: var(--cpr-text-header);
+}
+
+.cpr-sheet .cpr-inline-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-left: 0.35rem;
+}
+
+.cpr-sheet .cpr-action-active {
+  color: var(--cpr-color-red);
+}
+
+.cpr-sheet .cpr-add-skill-row {
+  justify-content: center;
+  padding: 0.2rem 0.4rem;
+}
+
+.cpr-sheet .cpr-add-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--cpr-text-hint);
+  cursor: pointer;
+}
+
+.cpr-sheet .cpr-add-link:hover {
+  color: var(--cpr-color-red);
+}
+
+.cpr-sheet .cpr-notes-textarea,
+.cpr-sheet .cpr-lifepath-textarea {
+  width: 100%;
+  min-height: 2.5rem;
+  resize: vertical;
+  padding: 0.35rem;
+  font-family: var(--cpr-font-primary), sans-serif;
+  font-size: 0.78rem;
+  color: var(--cpr-text-foundry-input);
+  background: var(--cpr-background-foundry-input);
+  border: 1px solid var(--cpr-background-chat-border);
+}
+
+.cpr-sheet .cpr-notes-textarea {
+  min-height: 11rem;
+}
+
+.cpr-sheet .cpr-lifepath-entry {
+  margin-bottom: 0.5rem;
+}
+
+.cpr-sheet .cpr-role-empty,
+.cpr-sheet .cpr-net-row,
+.cpr-sheet .cpr-net-actions {
+  padding: 0.4rem 0.5rem;
+}
+
+.cpr-ledger-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.cpr-ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--cpr-background-border);
+}
+
+.cpr-ledger-form {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.cpr-ledger-history {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--cpr-background-chat-border);
+  background: var(--cpr-background-box);
+  padding: 0.375rem;
+}
+
+.cpr-ledger-history-title {
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.cpr-ledger-row {
+  justify-content: space-between;
+  padding: 0.2rem 0.35rem;
+  border-bottom: 1px solid var(--cpr-background-chat-border);
+}
+
+.cpr-ledger-footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* ── Fase 4: Mook, Container, Black ICE, Demon & Unified Item Sheet ─────────── */
+.cpr-sheet .mook-image-block,
+.cpr-sheet .container-sheet .left-pane .image-block,
+.cpr-sheet .blackice-image,
+.cpr-sheet .demon-image,
+.cpr-sheet .item-image-block {
+  position: relative;
+  overflow: hidden;
+}
+
+.cpr-sheet .mook-image-block > *,
+.cpr-sheet .container-sheet .left-pane .image-block > *,
+.cpr-sheet .blackice-image > *,
+.cpr-sheet .demon-image > *,
+.cpr-sheet .item-image-block > * {
+  width: 100%;
+  height: 100%;
+}
+
+.cpr-sheet .demon-sheet {
+  background-color: var(--cpr-background-border);
+  color: var(--cpr-text-mook-header);
+  display: grid;
+  gap: 0.313rem;
+  grid-auto-flow: row;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  grid-template-rows: auto auto auto 1fr;
+  grid-template-areas:
+    "demon-image demon-name"
+    "demon-image demon-stats-title"
+    "demon-image demon-stats"
+    "demon-notes demon-notes";
+  height: 100%;
+  padding: 0.313rem;
+  width: 100%;
+  font-family: var(--cpr-font-primary);
+}
+
+.cpr-sheet .demon-sheet input {
+  border: none;
+  border-radius: unset;
+  height: 80%;
+  color: var(--cpr-text-normal);
+  background-color: var(--cpr-background-box) !important;
+}
+
+.cpr-sheet .demon-sheet .demon-image {
+  grid-area: demon-image;
+  width: 6rem;
+  height: 6rem;
+}
+
+.cpr-sheet .demon-sheet .demon-name {
+  grid-area: demon-name;
+  min-width: 0;
+}
+
+.cpr-sheet .demon-sheet .demon-stats-title {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 0.313rem;
+  grid-template-areas: "demon-stats-title-rez demon-stats-title-interface demon-stats-title-actions demon-stats-title-combatnumber";
+  grid-area: demon-stats-title;
+  align-items: center;
+  justify-items: center;
+}
+
+.cpr-sheet .demon-sheet .demon-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  gap: 0.313rem;
+  grid-template-areas: "demon-stats-rez demon-stats-interface demon-stats-actions demon-stats-combatNumber";
+  grid-area: demon-stats;
+  align-items: center;
+  justify-items: center;
+}
+
+.cpr-sheet .demon-sheet .demon-stats input {
+  text-align: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.cpr-sheet .demon-sheet .demon-notes {
+  grid-area: demon-notes;
+  background-color: var(--cpr-background-box);
+  min-height: 4rem;
+  padding: 0.25rem;
+}
+
+.cpr-sheet .item-sheet {
+  min-height: 28rem;
+}
+
+.cpr-sheet .item-sheet .tab {
+  display: none;
+}
+
+.cpr-sheet .item-sheet .tab.active {
+  display: block;
+}
+
+.cpr-sheet .item-sheet .item-settings-grid .item.flexrow {
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.2rem 0.4rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  gap: 0.5rem;
+}
+
+.cpr-sheet .item-sheet .setting-name {
+  flex: 1 1 45%;
+  font-weight: 600;
+}
+
+.cpr-sheet .item-sheet .setting-value {
+  flex: 1 1 55%;
+  justify-content: flex-end;
+}
+
+.cpr-sheet .item-sheet .setting-value input[type="text"],
+.cpr-sheet .item-sheet .setting-value input[type="number"],
+.cpr-sheet .item-sheet .setting-value select {
+  width: 100%;
+  min-width: 0;
+}
+
+/* Token HUD — DV Table Widget (Fase 6) */
+.cpr-dv-hud {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+.cpr-dv-hud-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.45rem;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(15, 23, 42, 0.92);
+  color: #f8fafc;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+}
+
+.cpr-dv-hud-btn:hover,
+.cpr-dv-hud-btn.is-active {
+  border-color: var(--cpr-color-red, #e63946);
+  background: rgba(127, 29, 29, 0.55);
+}
+
+.cpr-dv-hud-icon {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.cpr-dv-hud-fallback {
+  font-weight: 800;
+  color: var(--cpr-color-red, #e63946);
+}
+
+.cpr-dv-hud-label {
+  white-space: nowrap;
+  max-width: 10rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cpr-dv-hud-popover {
+  position: absolute;
+  left: calc(100% + 8px);
+  top: 0;
+  z-index: 40;
+  width: 260px;
+  padding: 0.5rem;
+  background: var(--cpr-background-box, #1e1e1e);
+  color: var(--cpr-text-normal, #f1f5f9);
+  border: 1px solid var(--cpr-background-border, #b91c1c);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+  border-radius: 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cpr-dv-hud-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--cpr-color-red, #b91c1c);
+  padding-bottom: 0.2rem;
+}
+
+.cpr-dv-hud-title {
+  font-weight: 700;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.cpr-dv-hud-close {
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 0.2rem;
+}
+
+.cpr-dv-hud-controls {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.35rem;
+  align-items: end;
+}
+
+.cpr-dv-hud-select {
+  width: 100%;
+  min-width: 0;
+  font-size: 0.72rem;
+  padding: 0.2rem 0.3rem;
+}
+
+.cpr-dv-hud-dist {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+}
+
+.cpr-dv-hud-dist input {
+  width: 56px;
+  text-align: center;
+  font-size: 0.75rem;
+  padding: 0.15rem 0.2rem;
+}
+
+.cpr-dv-hud-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+
+.cpr-dv-hud-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.2rem 0.15rem;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.22);
+  border-radius: 2px;
+}
+
+.cpr-dv-hud-cell.is-hit {
+  border-color: var(--cpr-color-red, #e63946);
+  background: rgba(230, 57, 70, 0.28);
+}
+
+.cpr-dv-hud-cell.is-na {
+  opacity: 0.45;
+}
+
+.cpr-dv-hud-range {
+  font-size: 0.6rem;
+  opacity: 0.85;
+}
+
+.cpr-dv-hud-val {
+  font-size: 0.85rem;
+}
+
+.cpr-dv-hud-empty {
+  font-size: 0.72rem;
+  opacity: 0.75;
+  text-align: center;
+  padding: 0.4rem 0;
+}
+
+.cpr-dv-hud-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 0.25rem;
+}
+
+/* Phase 7: World Settings panel */
+.cpr-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.cpr-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.375rem;
+  border-bottom: 2px solid var(--cpr-color-red, #e63946);
+}
+
+.cpr-settings-role {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  padding: 0.125rem 0.375rem;
+  border-radius: 2px;
+  background: rgba(230, 57, 70, 0.2);
+  border: 1px solid var(--cpr-color-red, #e63946);
+}
+
+.cpr-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.cpr-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.cpr-settings-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-weight: 600;
+}
+
+.cpr-settings-hint {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--cpr-text-hint);
+}
+
+.cpr-settings-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cpr-settings-panel input[type="text"],
+.cpr-settings-panel input[type="number"] {
+  width: 4.5rem;
+  padding: 0.2rem 0.35rem;
+}
+
+.cpr-settings-notice {
+  font-size: 0.75rem;
+  color: var(--cpr-text-hint);
+  font-style: italic;
+}
+
+.cpr-settings-error {
+  font-size: 0.75rem;
+  color: #fff;
+  background: #7f1d1d;
+  padding: 0.35rem 0.5rem;
+  border-radius: 2px;
+}
+
+.cpr-settings-status {
+  font-size: 0.75rem;
+  color: #86efac;
+}
+
+.cpr-settings-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.cpr-settings-reset-btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+}

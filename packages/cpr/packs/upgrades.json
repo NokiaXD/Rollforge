@@ -1,0 +1,6877 @@
+{
+  "packId": "upgrades",
+  "count": 51,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-upgrades-l2lIF8c1HknhG8CN",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Armored Chassis",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Armors the vehicle to SP13. Doesn't affect the glass.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/armored_chassis.svg"
+    },
+    {
+      "id": "cpr-upgrades-7KjoeHsFOue8Dl42",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "AV-4 Engine Upgrade",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Adds Aerodyne thrusters to the vehicle, allowing flight. While flying the\n  vehicle has a narrative speed of 200MPH / 322KPH, and a combat speed of 40.\n  The vehicle must be piloted using the <strong>Pilot Air Vehicle</strong> skill\n  while mid-air.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 7</p>\n  <p><strong>Availability:</strong> All Land Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/av_4_engine_upgrade.svg"
+    },
+    {
+      "id": "cpr-upgrades-DWfusJuwJXXt59bA",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Backup Drive",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Saves non-Black ICE <strong>Programs</strong> when destroyed. These programs\n  can be re-installed by a <strong>Netrunner</strong> as a meat action.\n</p>\n<blockquote>\n  <p>No automation provided — Does not prevent item deletion!</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": true,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": 0
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 368
+          }
+        ],
+        "type": "cyberdeck",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/backup_drive.svg"
+    },
+    {
+      "id": "cpr-upgrades-xRA275R527XLwaBJ",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Bayonet",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  An old idea that still works just as good; lets you use your gun as a\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.hvxl5hrwWBPZmSwF]{Light Melee}\n  weapon. While attached, the weapon can't be concealed under clothing.\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": true
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 2,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Melee Weapon",
+        "weaponType": "lightMelee"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/bayonet.svg"
+    },
+    {
+      "id": "cpr-upgrades-Pj3nZU2coYUGIjR3",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Bulletproof Glass",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  All glass on the vehicle is now considered cover with 15 HP. Can be taken a\n  second time to upgrade to 30HP. All windows take damage individually. Refer to\n  the cover rules in CP:R, pg. 182.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/bulletproof_glass.svg"
+    },
+    {
+      "id": "cpr-upgrades-qkASZxwH3nxb1AUx",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Combat Plow",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  When you ram something with the front of your vehicle, your vehicle doesn't\n  take damage and nobody inside suffers from the\n  @UUID[Compendium.cyberpunk-red-core.core_critical-injuries-head.Item.e5wyX6r4Tem6bNwQ]{Whiplash}\n  critical injury. You deal [[/r 2d6dmg #Bonus Ramming Damage]]{2d6} additional\n  ramming damage if your vehicle was boosted by\n  @UUID[Compendium.cyberpunk-red-core.core_upgrades.Item.LlcUvcVoCD6SeKOk]{NOS}\n  on the turn you ram the object.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p>\n    <strong>Availability:</strong> All Land and Sea Vehicles, except Bikes and\n    Jetskis.\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/combat_plow.svg"
+    },
+    {
+      "id": "cpr-upgrades-oEK3gfarTQznYvv8",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Communications Center",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Touchscreen console that functions as an\n  @UUID[Compendium.cyberpunk-red-core.core_gear.Item.GqYz689ddSKQHMen]{Agent},\n  along with a storage unit containing the following items:\n</p>\n<ul>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_gear.Item.Lo7rXsc5ToQf2KlN]{Audio Recorder}\n    </p>\n  </li>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_gear.Item.sMAZKb9ErPoQJ1vV]{Radio Scanner/Music Player}\n    </p>\n  </li>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_gear.Item.DO2Nzq3dw0R72dpm]{Radio Communicators}\n      x6\n    </p>\n  </li>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_gear.Item.CLaUNQ7cqa05XfFg]{Scrambler/Descramblers}\n      x6\n    </p>\n  </li>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_gear.Item.QIHx5oQOirtTlAaD]{Homing tracer}\n      &amp;\n      @UUID[Compendium.cyberpunk-red-core.core_gear.Item.IqXTqNGBmSuigIWv]{Tracer Button}\n      x6\n    </p>\n  </li>\n</ul>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/communications_center.svg"
+    },
+    {
+      "id": "cpr-upgrades-6osSIyyHePqZSyrg",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Deployable Spike Strip",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  As an Action, the driver can deploy a spike strip. While deployed, any closely\n  trailing vehicles with tires must make a\n  [[/r 1d10red+@stats.ref+@skills.driveLandVehicle #DV17 Drive Land Vehicle]]{DV17 Drive Land Vehicle}\n  check. On a failure, their vehicle takes\n  [[/r 4d6dmg #Weak Point Damage]]{4d6} damage as if hitting a weak point.\n  Replacement spike strips cost 10eb.\n</p>\n<p>\n  You may install this upgrade multiple times, each upgrade increases the amount\n  of spike strips that can be deployed before the system requires reloading, and\n  it cannot be reloaded while the vehicle is moving.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Groundcars</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 165
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/deployable_spike_strip.svg"
+    },
+    {
+      "id": "cpr-upgrades-jz7lnKQ3dKd5GCbY",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "DNA Lock",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Uses biometrics to lock the cyberdeck. Requires a\n  [[/r 1d10red+@stats.tech+@skills.electronicsAndSecurityTech #DV17 Electronics/Security Tech]]{DV17 Electronics/Security Tech}\n  check to crack.\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": true,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 368
+          }
+        ],
+        "type": "cyberdeck",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/dna_lock.svg"
+    },
+    {
+      "id": "cpr-upgrades-mtYBtYyjuFKOMngN",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Assault Rifle)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 45 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 45
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-J51qZjmuEheNiamo",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Grenade Launcher)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 6 grenades.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 6
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-WNk0YpCbxFa6iLTH",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Heavy Pistol)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 28 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 28
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-RMNHcBUByOmZ8uEo",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Heavy SMG)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 60 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 60
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-CqiwXRHzi0gzuVod",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Medium Pistol)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 36 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 36
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-y9HobxZQBhVEN5Ne",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Rocket Launcher)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 3 rockets. That's a lot of boom.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 3
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-I7Uv0EmzaDAmdFeV",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Shotgun)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 16 rounds.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 16
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-3z654ef9UlgH8o1o",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (SMG)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 50 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 50
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-mUUjgdfV04q6T2VS",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Sniper Rifle)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 12 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 12
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-v2DXDjMY1NlGWdFZ",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Drum Magazine (Very Heavy Pistol)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a massive 28 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 28
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_drum_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-usbN2xyBN2b5jcTX",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Enhanced Interface Plug Integration",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  While using\n  @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.KofoAolDFb3rvpbL]{Interface Plugs}\n  to drive this vehicle, if you have a REF 8 or higher and you, a passenger, or\n  your bike are the target of an attack, you can attempt to dodge as you would\n  on foot.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n  <p><strong>Availability:</strong> All Bikes</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 165
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/enhanced_interface_plug_integration.svg"
+    },
+    {
+      "id": "cpr-upgrades-s3oETYXA2wnTnrk1",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Assault Rifle)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 35 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 35
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-P4XioOHNf343JNm9",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Grenade Launcher)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 4 grenades.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 4
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-eGEFGoNkBzbqv8jh",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Heavy Pistol)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 14 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 14
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-tB66LtMSiBlZhB2W",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Heavy SMG)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 50 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 50
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-nV0EYctCZSP41Cp0",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Medium Pistol)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 18 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 18
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-aKLcUoQt8I4Adxwg",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Rocket Launcher)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 2 rockets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 2
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-hGIBWetPmu8kxHwr",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Shotgun)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 8 rounds.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 8
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-M3I9ySdmNIxcuT7T",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (SMG)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 40 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 40
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-seI3exdDPXajjFFz",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Sniper Rifle)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 8 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 8
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-utFnYSEQcCxYgwAE",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Extended Magazine (Very Heavy Pistol)",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Increases magazine size to a hefty 14 bullets.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "override",
+            "value": 14
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Archery",
+        "weaponType": "assaultRifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/generic_extended_magazine.svg"
+    },
+    {
+      "id": "cpr-upgrades-x6mYA3IJZaNK00nv",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Grenade Launcher Underbarrel",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [
+          "grenade"
+        ],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": false,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "6d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Functions like a single shot\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.KgqUdz9Fs55747gv]{Grenade Launcher}.\n</p>\n<blockquote>\n  <p>While attached, the weapon can't be concealed under clothing.</p>\n</blockquote>"
+        },
+        "dvTable": "DV Grenade Launcher",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 0,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": true,
+        "magazine": {
+          "max": 1,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": true
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Heavy Weapons",
+        "weaponType": "grenadeLauncher"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/grenade_launcher_underbarrel.svg"
+    },
+    {
+      "id": "cpr-upgrades-uFrp6fXRYfuorIwk",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Hardened Circuitry",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Cyberdeck cannot be disabled or destroyed by EMP effects.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": true,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 368
+          }
+        ],
+        "type": "cyberdeck",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/hardened_circuitry.svg"
+    },
+    {
+      "id": "cpr-upgrades-YRDJbfFA4knBhApR",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Heavy Chassis",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Adds 20 SDP to the vehicle. This doesn't affect the glass, and vehicle can now\n  tow up to 10 tons.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p>\n    <strong>Availability:</strong> All Vehicles except Bikes Jetskis and\n    Gyrocopters\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": 20
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/heavy_chasis.svg"
+    },
+    {
+      "id": "cpr-upgrades-qFItKouR0zGYlnta",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Housing Capacity",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  When installed onto a Groundcar or AV-4, it adds a sleeping area with 1 bed, a\n  toilet, a shower, and a small kitchen to the vehicle. When installed into a\n  Cabin Cruiser, Yacht, or Aerozep, it adds one room to the vehicle.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p>\n    <strong>Availability:</strong> Aerozep, AV-4, Cabin Cruiser, Groundcars,\n    Yachts\n  </p>\n  <p>\n    Requires a\n    @UUID[Compendium.cyberpunk-red-core.core_upgrades.Item.YRDJbfFA4knBhApR]{Heavy Chassis}\n    on a Compact Groundcar and High Performance Groundcar.\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 165
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/housing_capacity.svg"
+    },
+    {
+      "id": "cpr-upgrades-mwyBsBDjTnEorM3x",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Hover Upgrade",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Adds fans onto the vehicle that allow it to traverse water at a narrative\n  speed of 15 MPH/ 24KPH while hovering, and a combat speed of 10.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n  <p><strong>Availability:</strong> All Land Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/hover_upgrade.svg"
+    },
+    {
+      "id": "cpr-upgrades-pEXcsIk1FYMNdbUc",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Infrared Nightvision Scope",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Reduces penalties against targets in darkness, smoke/fog to 0.</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": true,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/infrared_nightvision_scope.svg"
+    },
+    {
+      "id": "cpr-upgrades-AgwuTwzg7UeI1xch",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Insulated Wiring",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Cyberdeck and user clothing cannot catch fire from\n  <strong>Program</strong> effects.\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 368
+          }
+        ],
+        "type": "cyberdeck",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/insulated_wiring.svg"
+    },
+    {
+      "id": "cpr-upgrades-kDGBW4aA2wJ9KjUF",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "KRASH Barrier",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Cyberdeck is immune to effects that force the <strong>Netrunner</strong> to\n  <strong>Jack Out</strong> (safely or unsafely).\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": true,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 368
+          }
+        ],
+        "type": "cyberdeck",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/krash_barrier.svg"
+    },
+    {
+      "id": "cpr-upgrades-LlcUvcVoCD6SeKOk",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "NOS",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Adds a tank of nitrous oxide to the vehicle. Allows you to use your Action to\n  use an additional <strong>Move Action</strong> while driving. You may install\n  this upgrade multiple times, each upgrade adds an additional tank and each\n  tank may be used once per day.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/nos.svg"
+    },
+    {
+      "id": "cpr-upgrades-t6qh0xOlFcak96nC",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Onboard Flamethrower",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  A\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.qAqYtbD1yFgQNelR]{Flamethrower}\n  that can be mounted facing the front, side or back of the vehicle. The driver\n  may fire it using an Action. It cannot be reloaded while driving, and cannot\n  accept weapon attachments.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n  <p>You may install this upgrade multiple times.</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/weapons/flamethrower.svg"
+    },
+    {
+      "id": "cpr-upgrades-Ige6zeGaInYghHM1",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Onboard Machine Gun",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  An\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.QrQNdHTuEDxrfIxS]{Assault Rifle}\n  with a 30 round capacity and only capable of <strong>Autofire</strong>, that\n  can be mounted facing the front of the vehicle. The driver may fire it using\n  an Action, cannot be reloaded while driving and cannot accept weapon\n  attachments.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n  <p>You may install this upgrade multiple times.</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/onboard_machine_gun.svg"
+    },
+    {
+      "id": "cpr-upgrades-wcG4hqmZAlqYZlm3",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Onboard Melee Weapon",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  A\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.PxOjhUUs7cRULv75]{Very Heavy Melee Weapon}\n  that can be mounted facing the front, side or back of the vehicle. The driver\n  may attack with it using an Action. The weapon cannot be removed.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n  <p>You may install this upgrade multiple times.</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/onboard_melee_weapon.svg"
+    },
+    {
+      "id": "cpr-upgrades-EUKwyodr06YR101B",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Onboard Rocket Pod",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  A\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.Fl6F6x2PstAthge7]{Rocket Launcher}\n  with a drum of three rockets, that can be mounted facing the front of the\n  vehicle. The driver may fire it using an Action. It cannot be reloaded while\n  driving, and cannot accept weapon attachments.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n  <p>\n    <strong>Availability:</strong> All Vehicles except Bikes, Jetskis and\n    Gyrocopters\n  </p>\n  <p>\n    You may install this upgrade multiple times — Requires\n    @UUID[Compendium.cyberpunk-red-core.core_upgrades.Item.YRDJbfFA4knBhApR]{Heavy Chassis}.\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/onboard_rocket_pod.svg"
+    },
+    {
+      "id": "cpr-upgrades-Ut1OZZP1KFC8o6IB",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Range Upgrade",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Cyberdeck can connect to access points from up to 8m/yds away (instead of\n  6m/yds).\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": true,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 368
+          }
+        ],
+        "type": "cyberdeck",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/range_upgrade.svg"
+    },
+    {
+      "id": "cpr-upgrades-lw6N5svBE702A6VE",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Seating Upgrade",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Can be installed as an external sidecar, they may also be installed as ejector\n  seats with removable parachutes.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n  <p>\n    Can be taken multiple times with the exception of Bikes, Jetskis and\n    Gyrocopters.\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": 2
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/seating_upgrade.svg"
+    },
+    {
+      "id": "cpr-upgrades-CeCRMtA7XTyEm3HM",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Security Upgrade",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Adds DNA Locks to the vehicle requiring the correct biometrics or a\n  [[/r 1d10red+@stats.tech+@skills.electronicsAndSecurityTech #DV17 Electronics/Security Tech]]{DV17 Electronics/Security Tech}\n  check to unlock. An individual who fails to unlock the vehicle takes damage as\n  if hit with a\n  @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.O1brHdazB6mqbVp1]{Stun Baton}.\n</p>\n<p>\n  After remaining stationary for 1 minute, the vehicle is cloaked and requires a\n  [[/r 1d10red+@stats.int+@skills.perception #DV17 Perception]]{DV17 Perception}\n  check to spot.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/security_upgrade.svg"
+    },
+    {
+      "id": "cpr-upgrades-aFg1nXhz37e1C2YP",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Shotgun Underbarrel",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [
+          "shotgunShell",
+          "shotgunSlug"
+        ],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": false,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "5d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>Requires 2 hands to use, and takes up 2 attachment slots.</p>\n<blockquote>\n  <p>While attached, the weapon can't be concealed under clothing.</p>\n</blockquote>"
+        },
+        "dvTable": "DV Shotgun (Slug)",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 0,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade",
+            "ammo"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": true,
+        "magazine": {
+          "max": 2,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": true
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 343
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "Shoulder Arms",
+        "weaponType": "shotgun"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/shotgun_underbarrel.svg"
+    },
+    {
+      "id": "cpr-upgrades-BC8S1sdK0QGdyHNC",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Smartgun Link",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Turns weapon into a \"Smartgun\" that provides +1 bonus to attack if you have\n  @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.2vSTximwCOxNPGJX]{Subdermal Grip}\n  or\n  @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.KofoAolDFb3rvpbL]{Interface Plugs}\n  installed.\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": true,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": 1
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 344
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/smartgun_link.svg"
+    },
+    {
+      "id": "cpr-upgrades-7RZSjo4XKb5TFmkd",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Smuggling Upgrade",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Adds two\n  @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.WDAHvqIooCSGWnCz]{Hidden Holsters}\n  to the vehicle, and a large hidden compartment for smuggling purposes. These\n  can be discovered with a\n  [[/r 1d10red+@stats.int+@skills.concealOrRevealObject #DV17 Conceal/Reveal Object]]{DV17 Conceal/Reveal Object}\n  check.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n  <p><strong>Availability:</strong> All Vehicles</p>\n  <p>\n    Can be taken multiple times with the exception of Bikes, Jetskis and\n    Gyrocopters.\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 163
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/smuggling_upgrade.svg"
+    },
+    {
+      "id": "cpr-upgrades-Ryex0KHeeDzPQwmN",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Sniping Scope",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  Allows you to see detail up to 800m/yds. +1 to Single Shot/Aimed Shots for\n  targets greater than 50m/yds.\n</p>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": true,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": 1
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 1,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 344
+          }
+        ],
+        "type": "weapon",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/sniping_scope.svg"
+    },
+    {
+      "id": "cpr-upgrades-FiZDgbVLFADR6QTT",
+      "type": "cpr-compendium-item-upgrade",
+      "name": "Vehicle Heavy Weapon Mount",
+      "schemaVersion": 1,
+      "system": {
+        "ammoVariety": [],
+        "attackmod": 0,
+        "brand": "",
+        "canIgnoreArmor": true,
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "critFailEffect": "jammed",
+        "damage": "1d6",
+        "damageCrit": {
+          "bonus": 5,
+          "count": 2,
+          "threshold": 0
+        },
+        "description": {
+          "value": "<p>\n  One of the vehicles seats becomes a swivel mount for any two-handed ranged\n  weapon. If the vehicle has the\n  @UUID[Compendium.cyberpunk-red-core.core_upgrades.Item.Pj3nZU2coYUGIjR3]{Bulletproof Glass}\n  upgrade, the gunner is protected by the same glass. A passenger may fire the\n  weapon using an Action. The passenger can reload the weapon. The weapon can be\n  removed or reinstalled using an Action. The first time this upgrade is taken,\n  choose one of the following:\n</p>\n<ul>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.Rju0qV9mEaZ8oJhG]{Tsunami Arms Helix}\n    </p>\n  </li>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.DXVvTnvnQKLp9Uky]{Rhinemetall EMG-86 Railgun}\n    </p>\n  </li>\n  <li>\n    <p>\n      @UUID[Compendium.cyberpunk-red-core.core_weapons.Item.IctYbE3ZOOR2yw5H]{Militech \"Cowboy\" U-56 Grenade Launcher}\n    </p>\n  </li>\n</ul>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n  <p>\n    <strong>Availability:</strong> All Vehicles except Bikes, Jetskis and\n    Gyrocopters\n  </p>\n  <p>\n    You may install this upgrade multiple times if the vehicle has the\n    @UUID[Compendium.cyberpunk-red-core.core_upgrades.Item.qFItKouR0zGYlnta]{Housing Capacity}\n    upgrade. Requires\n    @UUID[Compendium.cyberpunk-red-core.core_upgrades.Item.YRDJbfFA4knBhApR]{Heavy Chassis}.\n  </p>\n</blockquote>"
+        },
+        "dvTable": "",
+        "favorite": false,
+        "fireModes": {
+          "autoFire": 0,
+          "suppressiveFire": false
+        },
+        "handsReq": 0,
+        "ignoreArmorPercent": 50,
+        "ignoreBelowSP": 0,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "isRanged": false,
+        "magazine": {
+          "max": 0,
+          "value": 0
+        },
+        "modifiers": {
+          "attackmod": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "bodySp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "damage": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "headSp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "magazine": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "rof": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "sdp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "seats": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          },
+          "secondaryWeapon": {
+            "configured": false
+          },
+          "shieldHp": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "slots": {
+            "isSituational": false,
+            "onByDefault": false,
+            "value": null
+          },
+          "speedCombat": {
+            "isSituational": false,
+            "onByDefault": false,
+            "type": "modifier",
+            "value": null
+          }
+        },
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "rof": 1,
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 164
+          }
+        ],
+        "type": "vehicle",
+        "unarmedAutomaticCalculation": true,
+        "usage": "toggled",
+        "usesType": "magazine",
+        "weaponSkill": "",
+        "weaponType": ""
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/upgrades/vehicle_heavy_weapon_mount.svg"
+    }
+  ]
+}

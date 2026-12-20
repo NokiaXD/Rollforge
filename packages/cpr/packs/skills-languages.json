@@ -1,0 +1,1438 @@
+{
+  "packId": "skills-languages",
+  "count": 53,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-skills-languages-Z8oZSJWzdiOJGo3z",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Arabic)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-xB7q1HFPYuhJtPdx",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Bengali)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-Xt8laQNoUdCQKY9Q",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Berber)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-ZPAq4r2HXIwfzSYv",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Burmese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-BodYMNKsnpMvrSFk",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Cantonese Chinese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-JT4z1IYOrph4cIlo",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Cree)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-YG7eH0L93rQLaebg",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Creole)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-YRHphYoSxb1xYvl2",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Dari)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-Liz6btcVD1SsvcLW",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Dutch)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-289bqxwubk4cUHuu",
+      "type": "cpr-compendium-skill",
+      "name": "Language (English)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-OO5rEhSpA1P6ffzi",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Farsi)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-fsr4uHqUYWE9nllQ",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Filipino)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-P1ouIRKjxtPKxe96",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Finnish)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-xO3rpoob20BiBPXf",
+      "type": "cpr-compendium-skill",
+      "name": "Language (French)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-h0crzyJnuseWFZ06",
+      "type": "cpr-compendium-skill",
+      "name": "Language (German)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-ZzEdTWFlAgH4JYHB",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Guarani)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-QTXvmObozIWpu2lY",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Hausa)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-h5b3SVecTDWgqmMP",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Hawaiian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-oXR3iHeYRual6zYi",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Hebrew)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-yoKZZb0Hw9aZUSFg",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Hindi)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-L4iRIPFrIvBNKh74",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Indonesian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-DMfVyd7iL2QWBc5N",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Italian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-OkMMsUfzRIQ7k3LG",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Japanese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-wcfTptRZnAasXjvY",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Khmer)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-vDKfk6AZ7FAyqJBs",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Korean)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-exEJpFxH0ABHCF9k",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Lingala)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-ede8OpjZvQOjrOoB",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Malayan)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-XBqp42VSxMQ41s3q",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Mandarin Chinese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-Z4FvRymuMaPeCFH9",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Maori)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-FES4geOlUK2XTY8L",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Mayan)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-mW78dV6SfvSikUCy",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Mongolian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-i4UQo4E8lzReQfIK",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Navajo)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-ZHRsJQ6F8lWe4uUg",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Nepali)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-m98d2vIVu26FnD6T",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Norwegian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-yZC8fu0il11KZHMp",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Oromo)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-VrIIaiZU77JRFJkL",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Pama-Nyungan)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-Kf94GIcJc401NSYH",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Polish)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-1MfdA9oTKtUnwuUl",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Portuguese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-rxWYZV8lbxGcXO7W",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Quechua)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-C5r8QPPfAmETOItL",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Romanian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-XNQkoLcApcEcT0L2",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Russian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-pVSCUd1QfSNV3Bsr",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Sinhalese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-zHltVBiUHg5Qmi8y",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Spanish)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-tPe95hiszybH9XQz",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Swahili)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-WJAYrDLczI97L49L",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Swedish)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-WRIPA1LrjgoOjpOt",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Tahitian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-5iupPmq4TXvvLbgt",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Tamil)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-UYGnwl4SLadGB772",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Turkish)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-uRjktGreT20HsMH8",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Twi)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-eTU7sOdG4SKNggrw",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Ukrainian)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-sR1Z6daOHAHIm7wE",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Urdu)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-Ck1R0Gj0NmXXDJA0",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Vietnamese)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-languages-NP3N6piGaQTyZJo3",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Yoruba)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 4,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 45
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    }
+  ]
+}

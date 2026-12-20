@@ -1,0 +1,1645 @@
+{
+  "packId": "internal-skills",
+  "count": 63,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-internal-skills-NafrVs2glkn6Ud82",
+      "type": "cpr-compendium-skill",
+      "name": "Accounting",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 133
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-rWMTfz2YfmPPetNd",
+      "type": "cpr-compendium-skill",
+      "name": "Acting",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "performanceSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 137
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-sAQCgDP3EyJMIKP3",
+      "type": "cpr-compendium-skill",
+      "name": "Air Vehicle Tech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 140
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-4mmnxQPl7tWbMweF",
+      "type": "cpr-compendium-skill",
+      "name": "Animal Handling",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 133
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-dZ6CPPQLCGfFULo5",
+      "type": "cpr-compendium-skill",
+      "name": "Archery",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "rangedweaponSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 137
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-2cEhxWWDwDYepIuJ",
+      "type": "cpr-compendium-skill",
+      "name": "Athletics",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "bodySkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-Xbk6aAKKUQtXRunw",
+      "type": "cpr-compendium-skill",
+      "name": "Autofire",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "rangedweaponSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "difficult",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 138
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-13raQA8s0uaE9Pmq",
+      "type": "cpr-compendium-skill",
+      "name": "Basic Tech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 140
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-fPnx3mKaMiRgGavI",
+      "type": "cpr-compendium-skill",
+      "name": "Brawling",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "fightingSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 136
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-pd1WswOLTjK2yjEc",
+      "type": "cpr-compendium-skill",
+      "name": "Bribery",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 138
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-9Cn1HeCuzQZ27iJ7",
+      "type": "cpr-compendium-skill",
+      "name": "Bureaucracy",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 133
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-iiYgc3iNOIzMG0fO",
+      "type": "cpr-compendium-skill",
+      "name": "Business",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 134
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-L4tVCWCpkCW7OYhE",
+      "type": "cpr-compendium-skill",
+      "name": "Composition",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 134
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-rIU0OZRG7RavocVV",
+      "type": "cpr-compendium-skill",
+      "name": "Conceal/Reveal Object",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "awarenessSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-f319Qi6jITQMATyG",
+      "type": "cpr-compendium-skill",
+      "name": "Concentration",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "awarenessSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "will"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-F4QWNMT1koSiw4HL",
+      "type": "cpr-compendium-skill",
+      "name": "Contortionist",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "bodySkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-DlYHwCapjvfyYgKh",
+      "type": "cpr-compendium-skill",
+      "name": "Conversation",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 138
+          }
+        ],
+        "stat": "emp"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-HbUTj5xqErBhyiN4",
+      "type": "cpr-compendium-skill",
+      "name": "Criminology",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 134
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-RI5M0MhWRVNFwUKm",
+      "type": "cpr-compendium-skill",
+      "name": "Cryptography",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 134
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-LWy8XHIR3JKL1R0i",
+      "type": "cpr-compendium-skill",
+      "name": "Cybertech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 140
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-zSBy9rWNSEVySygE",
+      "type": "cpr-compendium-skill",
+      "name": "Dance",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "bodySkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-RkNmXeJttYnBdgTK",
+      "type": "cpr-compendium-skill",
+      "name": "Deduction",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 134
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-hCZpo57MoOlMYfrL",
+      "type": "cpr-compendium-skill",
+      "name": "Demolitions",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "difficult",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 140
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-UZspAWJSJ2Gdb7NI",
+      "type": "cpr-compendium-skill",
+      "name": "Drive Land Vehicle",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "controlSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-m6zHqBrjzEGAs3c0",
+      "type": "cpr-compendium-skill",
+      "name": "Education",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-4TnbLnA1TqSFnXtq",
+      "type": "cpr-compendium-skill",
+      "name": "Electronics/Security Tech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "difficult",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-dai7lskmxzohcpZS",
+      "type": "cpr-compendium-skill",
+      "name": "Endurance",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "bodySkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "will"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-CzaAkwAjPDplz4nn",
+      "type": "cpr-compendium-skill",
+      "name": "Evasion",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "fightingSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 137
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-8yxaK6GbNu59yxKH",
+      "type": "cpr-compendium-skill",
+      "name": "First Aid",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-wpHLZDqfC7wE00Vw",
+      "type": "cpr-compendium-skill",
+      "name": "Forgery",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-AZiaiaTsX7p69VeW",
+      "type": "cpr-compendium-skill",
+      "name": "Gamble",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-l7gW0F5MaWg9I7tC",
+      "type": "cpr-compendium-skill",
+      "name": "Handgun",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "rangedweaponSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 137
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-TNA0LGN1MAYoA60l",
+      "type": "cpr-compendium-skill",
+      "name": "Heavy Weapons",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "rangedweaponSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "difficult",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 137
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-FxviNlk84J78vEhV",
+      "type": "cpr-compendium-skill",
+      "name": "Human Perception",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "emp"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-bBSVyMIWcWtEt4nC",
+      "type": "cpr-compendium-skill",
+      "name": "Interrogation",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-ENrWOKuCjjpJjCtl",
+      "type": "cpr-compendium-skill",
+      "name": "Land Vehicle Tech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-LsFm00AIool6DVwl",
+      "type": "cpr-compendium-skill",
+      "name": "Language (Streetslang)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "language",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-cUIOleVPNLHP9y3i",
+      "type": "cpr-compendium-skill",
+      "name": "Library Search",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-oNkNlAveEaFmztRb",
+      "type": "cpr-compendium-skill",
+      "name": "Lip Reading",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "awarenessSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-E6ZW9X4H8tjX294j",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Your Home)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-2YDWLi0oPsH3c7B6",
+      "type": "cpr-compendium-skill",
+      "name": "Melee Weapon",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "fightingSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 137
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-9CW2f27aYBUsNDXS",
+      "type": "cpr-compendium-skill",
+      "name": "Paint/Draw/Sculpt",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-zJA3lYQ47dmm55fd",
+      "type": "cpr-compendium-skill",
+      "name": "Paramedic",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "difficult",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-nPVwsGDzkjaGu6mZ",
+      "type": "cpr-compendium-skill",
+      "name": "Perception",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "awarenessSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-fIq8FZsb8QgBN0sG",
+      "type": "cpr-compendium-skill",
+      "name": "Personal Grooming",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-cwwOn3YucT9CqJBN",
+      "type": "cpr-compendium-skill",
+      "name": "Persuasion",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-MRodaB3wlDzSQJl8",
+      "type": "cpr-compendium-skill",
+      "name": "Photography/Film",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 141
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-puWDSgyEiCY5qwVp",
+      "type": "cpr-compendium-skill",
+      "name": "Pick Lock",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 142
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-cjOJUX2Wlc5jpuYU",
+      "type": "cpr-compendium-skill",
+      "name": "Pick Pocket",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 142
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-wQZ4N3RJXfcAY5hR",
+      "type": "cpr-compendium-skill",
+      "name": "Pilot Air Vehicle",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "controlSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "difficult",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-TM1yunkgm8iUAsFZ",
+      "type": "cpr-compendium-skill",
+      "name": "Pilot Sea Vehicle",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "controlSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-4nZAn6M44PYI8CU2",
+      "type": "cpr-compendium-skill",
+      "name": "Resist Torture/Drugs",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "bodySkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "will"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-AAQhR9XKhEFDhne7",
+      "type": "cpr-compendium-skill",
+      "name": "Riding",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "controlSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 133
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-ON66k91XPD6e3uby",
+      "type": "cpr-compendium-skill",
+      "name": "Sea Vehicle Tech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 142
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-VdvSW102ytvqRgfx",
+      "type": "cpr-compendium-skill",
+      "name": "Shoulder Arms",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "rangedweaponSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 138
+          }
+        ],
+        "stat": "ref"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-y2oyHHPllOLVxiNJ",
+      "type": "cpr-compendium-skill",
+      "name": "Stealth",
+      "schemaVersion": 1,
+      "system": {
+        "basic": true,
+        "category": "bodySkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 2,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 132
+          }
+        ],
+        "stat": "dex"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-EkO3gpmabPfeGZeU",
+      "type": "cpr-compendium-skill",
+      "name": "Streetwise",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-xT6Lp6hhlWRaTs0n",
+      "type": "cpr-compendium-skill",
+      "name": "Tactics",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 136
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-bkDDCt1Gb3xWXEEw",
+      "type": "cpr-compendium-skill",
+      "name": "Tracking",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "awarenessSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 131
+          }
+        ],
+        "stat": "int"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-3QXtTqLRdD1lZYsI",
+      "type": "cpr-compendium-skill",
+      "name": "Trading",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-P9WIrQR7Nrxxq682",
+      "type": "cpr-compendium-skill",
+      "name": "Wardrobe & Style",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "socialSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 139
+          }
+        ],
+        "stat": "cool"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-Z41spNxYQPCAPXoC",
+      "type": "cpr-compendium-skill",
+      "name": "Weaponstech",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "techniqueSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 142
+          }
+        ],
+        "stat": "tech"
+      }
+    },
+    {
+      "id": "cpr-internal-skills-jFdPv4BuD0tLj7su",
+      "type": "cpr-compendium-skill",
+      "name": "Wilderness Survival",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": true,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 136
+          }
+        ],
+        "stat": "int"
+      }
+    }
+  ]
+}

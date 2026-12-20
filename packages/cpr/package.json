@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vite build",
-    "dev": "vite build --watch",
+    "build": "vite build && vite build --config vite.server.config.ts",
+    "dev": "vite build --config vite.server.config.ts && vite build --watch",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {

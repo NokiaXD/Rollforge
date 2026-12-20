@@ -1,0 +1,337 @@
+{
+  "packId": "drugs",
+  "count": 10,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-drugs-ags0aoY9ViaGvTIb",
+      "type": "cpr-compendium-drug",
+      "name": "Antibiotic",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "None",
+        "description": {
+          "value": "<p>\n  If a target has started the natural healing process, injecting them with an\n  antibiotic will cause them to heal an additional\n  <strong>2 Hit Points</strong> per day for a week.\n</p>\n<blockquote>\n  <p>\n    Pharmaceuticals must be administered by a trained <strong>Medtech</strong>\n  </p>\n  <p>Effect does not stack</p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 0
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 150
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/antibiotics.svg"
+    },
+    {
+      "id": "cpr-drugs-6BM5WFyCyIM8lZib",
+      "type": "cpr-compendium-drug",
+      "name": "Black Lace",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "Black Lace Primary",
+        "description": {
+          "value": "<p><strong>Primary Effect</strong> Dose lasts 24 hours</p>\n<ul>\n  <li>\n    <p>\n      The user rolls 2d6 Humanity Loss which is returned if they pass the\n      Secondary Effect save\n    </p>\n  </li>\n  <li>\n    <p>\n      The user ignores <strong>Seriously Wounded</strong> wound states for the\n      duration\n    </p>\n  </li>\n</ul>\n<p>\n  <strong\n    >Secondary Effect\n    [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV17 Resist Torture/Drugs]]{DV17 Resist Torture/Drugs}</strong\n  >\n</p>\n<ul>\n  <li><p>On Fail Humanity loss is not returned</p></li>\n  <li><p>Unless experiencing the primary effect, REF -2</p></li>\n</ul>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 50
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 357
+          }
+        ],
+        "usage": "snorted"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/black_lace.svg"
+    },
+    {
+      "id": "cpr-drugs-UrKzMiFp4xFOLNIC",
+      "type": "cpr-compendium-drug",
+      "name": "Blue Glass",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "None",
+        "description": {
+          "value": "<p><strong>Primary Effect</strong> Dose lasts 4 hours</p>\n<ul>\n  <li>\n    <p>\n      The GM may occasionally tell the user that they are seeing swirls of\n      colours. When this happens the user loses their action on a single turn\n    </p>\n  </li>\n</ul>\n<p>\n  <strong\n    >Secondary Effect\n    [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV15 Resist Torture/Drugs]]{DV15 Resist Torture/Drugs}</strong\n  >\n</p>\n<ul>\n  <li>\n    <p>\n      The GM may occasionally tell the user that they are seeing swirls of\n      colours. When this happens the user loses their action on a single turn\n    </p>\n  </li>\n</ul>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 20
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 357
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/blue_glass.svg"
+    },
+    {
+      "id": "cpr-drugs-ut8jpew6V3q58ivX",
+      "type": "cpr-compendium-drug",
+      "name": "Boost",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "Boost Primary",
+        "description": {
+          "value": "<p><strong>Primary Effect</strong> Dose lasts 24 hours.</p>\n<ul>\n  <li>\n    <p>The user has <strong>INT</strong> +2 for the duration</p>\n  </li>\n</ul>\n<p>\n  <strong\n    >Secondary Effect\n    [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV17 Resist Torture/Drugs]]{DV17 Resist Torture/Drugs}</strong\n  >\n</p>\n<ul>\n  <li><p>INT -2</p></li>\n</ul>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 50
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 357
+          }
+        ],
+        "usage": "snorted"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/boost.svg"
+    },
+    {
+      "id": "cpr-drugs-fRtXPlBcWvtgtNTf",
+      "type": "cpr-compendium-drug",
+      "name": "Rapidetox",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "None",
+        "description": {
+          "value": "<p>\n  Injecting a target with this pharmaceutical will eliminate the effects of any\n  drugs, poisons, or intoxicants that are affecting the subject.\n</p>\n<blockquote>\n  <p>\n    Pharmaceuticals must be administered by a trained <strong>Medtech</strong>\n  </p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 0
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 150
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/rapidetox.svg"
+    },
+    {
+      "id": "cpr-drugs-PRLDaeBVeMuBBIeO",
+      "type": "cpr-compendium-drug",
+      "name": "Smash",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "Smash Primary",
+        "description": {
+          "value": "<p><strong>Primary Effect</strong> Dose lasts 4 hours.</p>\n<ul>\n  <li>\n    <p>\n      The user feels happy and satisfied, receiving a temporary modifier of +2\n      to <strong>Acting</strong>, <strong>Contortionist</strong>,\n      <strong>Conversation</strong>, <strong>Dance</strong>,\n      <strong>Human Perception</strong>, and <strong>Persuasion</strong>\n    </p>\n  </li>\n</ul>\n<hr />\n<p>\n  <strong\n    >Secondary Effect\n    [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV15 Resist Torture/Drugs]]{DV15 Resist Torture/Drugs}</strong\n  >\n</p>\n<ul>\n  <li>\n    <p>\n      While addicted, user suffers a -2 modifier to <strong>Acting</strong>,\n      <strong>Contortionist</strong>, <strong>Conversation</strong>,\n      <strong>Dance</strong>, <strong>Human Perception</strong>, and\n      <strong>Persuasion</strong>\n    </p>\n  </li>\n</ul>\n<blockquote>\n  <p>GM will tell you when you crave more Smash. Roleplay accordingly.</p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 10
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 357
+          }
+        ],
+        "usage": "snorted"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/smash.svg"
+    },
+    {
+      "id": "cpr-drugs-3xF0I3J9RnSxf4Ux",
+      "type": "cpr-compendium-drug",
+      "name": "Speedheal",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "None",
+        "description": {
+          "value": "<p>\n  Injecting a target with this pharmaceutical immediately causes them to heal HP\n  equal to [[/r @stats.body+@stats.will#Speedheal]]{BODY plus their WILL}.\n</p>\n<blockquote>\n  <p>\n    Pharmaceuticals must be administered by a trained <strong>Medtech</strong>\n  </p>\n  <p>\n    This effect does not work on <strong>Mortally Wounded</strong> targets, and\n    can only be used on a target once per day.\n  </p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 0
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 150
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/speedheal.svg"
+    },
+    {
+      "id": "cpr-drugs-r21n9rFplUOtnjHM",
+      "type": "cpr-compendium-drug",
+      "name": "Stim",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "Stim",
+        "description": {
+          "value": "<p>\n  Injecting a target with this pharmaceutical causes them to ignore all\n  penalties from being <strong>Seriously Wounded</strong> for one hour.\n</p>\n<blockquote>\n  <p>\n    Pharmaceuticals must be administered by a trained <strong>Medtech</strong>\n  </p>\n  <p>It can only be used on a target once per day.</p>\n  <p>Add this item to the target's inventory to apply the supplied AE</p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 0
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 150
+          }
+        ],
+        "usage": "snorted"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/stim.svg"
+    },
+    {
+      "id": "cpr-drugs-82sXoExwFlRIWesU",
+      "type": "cpr-compendium-drug",
+      "name": "Surge",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "None",
+        "description": {
+          "value": "<p>\n  Injecting a target with this pharmaceutical causes them to be immune to\n  <strong>sleep deprivation</strong> (see pg 377). Effect lasts for 24 hours.\n</p>\n<blockquote>\n  <p>\n    Pharmaceuticals must be administered by a trained <strong>Medtech</strong>\n  </p>\n  <p>Can only be used on a target once per week.</p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 0
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 150
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/surge.svg"
+    },
+    {
+      "id": "cpr-drugs-CyYpPh89G7IYyryM",
+      "type": "cpr-compendium-drug",
+      "name": "Synthcoke",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "consumed": "Synthcoke Primary",
+        "description": {
+          "value": "<p><strong>Primary Effect</strong> Dose lasts 4 hours.</p>\n<ul>\n  <li><p>The user feels paranoid occasionally</p></li>\n  <li>\n    <p>+1 <strong>REF</strong> for the duration</p>\n  </li>\n</ul>\n<hr />\n<p>\n  <strong\n    >Secondary Effect\n    [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV15 Resist Torture/Drugs]]{DV15 Resist Torture/Drugs}</strong\n  >\n</p>\n<ul>\n  <li>\n    <p>-2 <strong>REF</strong> unless under the Primary Effect</p>\n  </li>\n</ul>\n<blockquote>\n  <p>GM will tell you when you crave more Synthcoke. Roleplay accordingly.</p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "price": {
+          "market": 20
+        },
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 357
+          }
+        ],
+        "usage": "snorted"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/synthcoke.svg"
+    }
+  ]
+}

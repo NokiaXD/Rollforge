@@ -1,0 +1,1051 @@
+{
+  "packId": "armor",
+  "count": 18,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-armor-hgYX1T8OCsSUL5zC",
+      "type": "cpr-compendium-armor",
+      "name": "Bodyweight Suit",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 11
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>An armored skinsuit popular with Netrunners.</p>\n<blockquote>\n  <p>Can store Cyberdeck and support Interface Plugs.</p>\n  <p>Adds one Hardware only Option Slot for the stored Cyberdeck.</p>\n</blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 11
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/bodyweight_suit.svg"
+    },
+    {
+      "id": "cpr-armor-Bg1YEeF25HhfrzOG",
+      "type": "cpr-compendium-armor",
+      "name": "Bullet Proof Shield",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<blockquote><p>Requires a free arm to be effective.</p></blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": true,
+        "penalty": 0,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 10,
+          "value": 10
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 351
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/bullet_proof_shield.svg"
+    },
+    {
+      "id": "cpr-armor-wQXJTKA8KeEe2V2H",
+      "type": "cpr-compendium-armor",
+      "name": "Flak (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 15
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Metal plated armor to resist the most powerful hits.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 4,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/flak_body.svg"
+    },
+    {
+      "id": "cpr-armor-mSF1y5Kfye57SmWf",
+      "type": "cpr-compendium-armor",
+      "name": "Flak (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Metal plated armor to resist the most powerful hits to your head.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 15
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 4,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/flak_head.svg"
+    },
+    {
+      "id": "cpr-armor-vYzDZIbfJ1RfCvi9",
+      "type": "cpr-compendium-armor",
+      "name": "Heavy Armorjack (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 13
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Heavier version of an Armorjack.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 2,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/heavy-armorjack_body.svg"
+    },
+    {
+      "id": "cpr-armor-qLQYAFps9PrqMzUk",
+      "type": "cpr-compendium-armor",
+      "name": "Heavy Armorjack (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Heavier version of an Armorjack for your head.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 13
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 2,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Armor_Head.svg"
+    },
+    {
+      "id": "cpr-armor-DbASrTymPy4wHNpX",
+      "type": "cpr-compendium-armor",
+      "name": "Kevlar® (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 7
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Standard Kevlar clothing.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/kevlar_body.svg"
+    },
+    {
+      "id": "cpr-armor-n4nBTZca1I6bg9rs",
+      "type": "cpr-compendium-armor",
+      "name": "Kevlar® (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Standard Kevlar for your head.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 7
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/kevlar_head.svg"
+    },
+    {
+      "id": "cpr-armor-2hwEBP93U98aRz4p",
+      "type": "cpr-compendium-armor",
+      "name": "Leathers (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 4
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Simple Leather armor.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/leathers_body.svg"
+    },
+    {
+      "id": "cpr-armor-gCSiPGLnb78IGA1K",
+      "type": "cpr-compendium-armor",
+      "name": "Leathers (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Simple Leather armor for your head. No armor penalty.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 4
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/leathers_head.svg"
+    },
+    {
+      "id": "cpr-armor-uaN9WukkezPfcutU",
+      "type": "cpr-compendium-armor",
+      "name": "Light Armorjack (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 11
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Light version of an Armorjack.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/light-armorjack_body.svg"
+    },
+    {
+      "id": "cpr-armor-Bsalv6m63PhmHkMm",
+      "type": "cpr-compendium-armor",
+      "name": "Light Armorjack (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Light version of an Armorjack for your head.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 11
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/light-armorjack_head.svg"
+    },
+    {
+      "id": "cpr-armor-sV2rvaWBOntsxYvC",
+      "type": "cpr-compendium-armor",
+      "name": "Medium Armorjack (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 12
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Medium version of an Armorjack.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 2,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/medium-armorjack_body.svg"
+    },
+    {
+      "id": "cpr-armor-ReNlsir0b9jmxnPi",
+      "type": "cpr-compendium-armor",
+      "name": "Medium Armorjack (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Medium version of an Armorjack for your head.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 12
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 2,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/medium-armorjack_head.svg"
+    },
+    {
+      "id": "cpr-armor-ANkaTbBKgBXwJy1Q",
+      "type": "cpr-compendium-armor",
+      "name": "Metalgear® (Body)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 18
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Protect your body with the heaviest and most durable armor in circulation.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": false,
+        "isShield": false,
+        "penalty": 4,
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/metalgear_body.svg"
+    },
+    {
+      "id": "cpr-armor-zSjQKDoHe1cfcTkp",
+      "type": "cpr-compendium-armor",
+      "name": "Metalgear® (Head)",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 0
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Protect your head with the heaviest and most durable armor in circulation.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 18
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": false,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 4,
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 350
+          }
+        ],
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/armor/metalgear_head.svg"
+    },
+    {
+      "id": "cpr-armor-DXavZyl7CTtgoZ6i",
+      "type": "cpr-compendium-armor",
+      "name": "Skin Weave",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 7
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Armor Item for tracking the SP of\n  @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.micrAI9oicghVbcG]{Skin Weave}\n  Cyberware.\n</p>\n<blockquote><p>Recovers 1SP per day</p></blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 7
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 0
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 364
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/skin_weave.svg"
+    },
+    {
+      "id": "cpr-armor-M96Dfx18YqvhlIgb",
+      "type": "cpr-compendium-armor",
+      "name": "Subdermal Armor",
+      "schemaVersion": 1,
+      "system": {
+        "bodyLocation": {
+          "ablation": 0,
+          "sp": 11
+        },
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Armor Item for tracking the SP of\n  @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.O5GmxTYCrrs8uWAd]{Subdermal Armor}\n  Cyberware.\n</p>\n<blockquote><p>Recovers 1SP per day</p></blockquote>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "headLocation": {
+          "ablation": 0,
+          "sp": 11
+        },
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isBodyLocation": true,
+        "isElectronic": false,
+        "isHeadLocation": true,
+        "isShield": false,
+        "penalty": 0,
+        "price": {
+          "market": 0
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "shieldHitPoints": {
+          "max": 0,
+          "value": 0
+        },
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 364
+          }
+        ],
+        "usage": "toggled"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/subdermal_armor.svg"
+    }
+  ]
+}

@@ -1,0 +1,581 @@
+{
+  "packId": "vehicles",
+  "count": 14,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-vehicles-pnc2jyjtjTNDZKCT",
+      "type": "cpr-compendium-vehicle",
+      "name": "Aerozep",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A modern-day cargo blimp. Requires a minimum of two rooms. The price is for\n  each room below deck.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 9</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 30000
+        },
+        "sdp": 100,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 191
+          }
+        ],
+        "speedCombat": 20,
+        "speedNarrative": "100 MPH / 161 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/blimp.svg"
+    },
+    {
+      "id": "cpr-vehicles-WNqG41VJWwDzQaIY",
+      "type": "cpr-compendium-vehicle",
+      "name": "AV-4 Multipurpose Aerodyne",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A multipurpose aircraft capable of quick insertion thanks to vertical\n  thrusters. Used commonly by Trauma Teams.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 7</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 50000
+        },
+        "sdp": 100,
+        "seats": 6,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 191
+          }
+        ],
+        "speedCombat": 40,
+        "speedNarrative": "200 MPH / 322 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/airplane.svg"
+    },
+    {
+      "id": "cpr-vehicles-W6SZVj8BHHXbpPOz",
+      "type": "cpr-compendium-vehicle",
+      "name": "AV-9 Super Aerodyne",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A highly advanced AV with limited seats. Can travel up to 300 miles per hour.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 9</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 100000
+        },
+        "sdp": 60,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 191
+          }
+        ],
+        "speedCombat": 60,
+        "speedNarrative": "300 MPH / 483 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/airplane.svg"
+    },
+    {
+      "id": "cpr-vehicles-6cciJXompBeXxMma",
+      "type": "cpr-compendium-vehicle",
+      "name": "Cabin Cruiser",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A large boat with at least two enclosed rooms. The price is for each room\n  below deck.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 7</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 30000
+        },
+        "sdp": 60,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 10,
+        "speedNarrative": "15 MPH / 24 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/cabincruiser.svg"
+    },
+    {
+      "id": "cpr-vehicles-jR1AReHKQFieIdWD",
+      "type": "cpr-compendium-vehicle",
+      "name": "Compact Groundcar",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A CHOOH<sup>2</sup>-powered ground car. Very common with a few dozen\n  manufacturers producing similar models.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 30000
+        },
+        "sdp": 50,
+        "seats": 4,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 20,
+        "speedNarrative": "100 MPH / 161 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/groundcar_compact.svg"
+    },
+    {
+      "id": "cpr-vehicles-TsyueQcA4aeBN6xU",
+      "type": "cpr-compendium-vehicle",
+      "name": "Gyrocopter",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>A small two-seater rotorcraft.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 20000
+        },
+        "sdp": 35,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 191
+          }
+        ],
+        "speedCombat": 20,
+        "speedNarrative": "100 MPH / 161 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/helicopter.svg"
+    },
+    {
+      "id": "cpr-vehicles-r5x9bz7XA12gIiRY",
+      "type": "cpr-compendium-vehicle",
+      "name": "Helicopter",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>A four-seater helicopter capable of high speeds and long flights.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 40000
+        },
+        "sdp": 60,
+        "seats": 4,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 191
+          }
+        ],
+        "speedCombat": 40,
+        "speedNarrative": "200 MPH / 322 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/helicopter.svg"
+    },
+    {
+      "id": "cpr-vehicles-DreAdvzXmJsiSWyy",
+      "type": "cpr-compendium-vehicle",
+      "name": "High Performance Groundcar",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>A specialised groundcar designed for sports performance.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 50000
+        },
+        "sdp": 50,
+        "seats": 4,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 40,
+        "speedNarrative": "200 MPH / 322 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/groundcar_performance.svg"
+    },
+    {
+      "id": "cpr-vehicles-x0E0hYFqfP3qJGPT",
+      "type": "cpr-compendium-vehicle",
+      "name": "Jetski",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>A common CHOOH<sup>2</sup>-powered jetski that can seat two people.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 20000
+        },
+        "sdp": 35,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 20,
+        "speedNarrative": "60 MPH / 97 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/jetski.svg"
+    },
+    {
+      "id": "cpr-vehicles-jQAAGVWOKKhzEIMK",
+      "type": "cpr-compendium-vehicle",
+      "name": "Roadbike",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A common CHOOH<sup>2</sup>-powered roadbike seen during the time of the Red.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 1</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 20000
+        },
+        "sdp": 35,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 20,
+        "speedNarrative": "100 MPH / 161 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/bike_road.svg"
+    },
+    {
+      "id": "cpr-vehicles-eKqDVQo3mzD16pCc",
+      "type": "cpr-compendium-vehicle",
+      "name": "Speedboat",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>A fast CHOOH<sup>2</sup>-powered speedboat.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 5</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 30000
+        },
+        "sdp": 50,
+        "seats": 4,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 20,
+        "speedNarrative": "60 MPH / 97 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/speed_boat.svg"
+    },
+    {
+      "id": "cpr-vehicles-p4jR9nv6Ob90axwL",
+      "type": "cpr-compendium-vehicle",
+      "name": "Superbike",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>A beefed-up version of a roadbike, capable of very high speeds.</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 7</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 100000
+        },
+        "sdp": 35,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 60,
+        "speedNarrative": "300 MPH / 483 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/bike_super.svg"
+    },
+    {
+      "id": "cpr-vehicles-sFmW1uCXb2hsP7Dy",
+      "type": "cpr-compendium-vehicle",
+      "name": "Super Groundcar",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  An expensive, exotic CHOOH<sup>2</sup>-powered sportscar. It is capable of\n  very high speeds.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 9</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 100000
+        },
+        "sdp": 50,
+        "seats": 2,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 60,
+        "speedNarrative": "300 MPH / 483 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/groundcar_super.svg"
+    },
+    {
+      "id": "cpr-vehicles-Wo98wgEQA6B7FnMF",
+      "type": "cpr-compendium-vehicle",
+      "name": "Yacht",
+      "schemaVersion": 1,
+      "system": {
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A large luxury boat with at least four enclosed rooms. The price is for each\n  room below deck.\n</p>\n<blockquote>\n  <p><strong>Moto Rank Required:</strong> 9</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": true,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "price": {
+          "market": 50000
+        },
+        "sdp": 100,
+        "seats": 4,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 190
+          }
+        ],
+        "speedCombat": 10,
+        "speedNarrative": "15 MPH / 24 KPH"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/vehicles/yacht.svg"
+    }
+  ]
+}

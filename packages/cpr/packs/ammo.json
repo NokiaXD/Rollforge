@@ -1,0 +1,2867 @@
+{
+  "packId": "ammo",
+  "count": 55,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-ammo-QHpJ8EeoAnIWsFvZ",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-CTfIn76uMH5nGGqB",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, nothing special.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-CNMadbNFM6dk2F6H",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Biotoxin)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  No immediate damage. Does not ablate armor. On a hit, the target rolls a\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV15 Resist Torture/Drugs]]{DV15 Resist Torture/Drugs}.\n  On a failure, the target takes [[/r 3d6dmg#Biotoxin Damage]]{3d6 Damage}\n  directly.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 0,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "biotoxin",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_biotoxin.svg"
+    },
+    {
+      "id": "cpr-ammo-048cmb4eS7HiAosc",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Expansive)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If the victim rolls the Foreign object Critical Injury (see pg. 187), they\n  also roll for a second (different) Critical Injury.\n</p>\n<blockquote>\n  <p>The second Critical Injury does not deal bonus damage.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "expansive",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_expansive.svg"
+    },
+    {
+      "id": "cpr-ammo-eRpD2JusdqIHCN7f",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-1DmAuk2SsgDh0YqG",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Poison)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  No immediate damage. Does not ablate armor. On a hit, the target rolls a\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV13 Resist Torture/Drugs]]{DV13 Resist Torture/Drugs}.\n  On a failure, the target takes [[/r 2d6dmg#Poison Damage]]{2d6 Damage}\n  directly.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 0,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "2d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "poison",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_poison.svg"
+    },
+    {
+      "id": "cpr-ammo-tXkeWEPGKEJEgCPW",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Rubber)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Does not cause Critical Injury. Does not ablate armor. Leaves target at\n  minimum 1hp. Counts as Basic ammo for exotic weapons.\n</p>\n<blockquote>\n  <p>Non-lethal damage not currently supported by system.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 0,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "rubber",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_rubber.svg"
+    },
+    {
+      "id": "cpr-ammo-Yzo60c2pXKZ88QzM",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Sleep)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Deals no damage. Target rolls a\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV13 Resist Torture/Drugs]]{DV13 Resist Torture/Drugs}.\n  On a failure, the target falls <strong>Prone</strong> (see pg. 169) and\n  unconscious for 1 minute. Can be woken by damage or another person using an\n  action to touch/shake them.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "sleep",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_sleep.svg"
+    },
+    {
+      "id": "cpr-ammo-LUn1NLURJhyUcta3",
+      "type": "cpr-compendium-ammo",
+      "name": "Arrow (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "arrow"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/bow_smart.svg"
+    },
+    {
+      "id": "cpr-ammo-MfuoJ69NL1FiP7B8",
+      "type": "cpr-compendium-ammo",
+      "name": "Battery Pack",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 8,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  A rechargeable (1 hour) battery pack, commonly used with Exotic weapons.\n  Contains 8 shots and can be recharged.\n</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 50
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 349
+          }
+        ],
+        "type": "basic",
+        "variety": "battery"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/battery.svg"
+    },
+    {
+      "id": "cpr-ammo-tivSfxqoNYnBlNah",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-TOftCgogDvWvXV1z",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Biotoxin)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  No immediate damage. Does not ablate armor. On a hit, the target rolls a\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV15 Resist Torture/Drugs]]{DV15 Resist Torture/Drugs}.\n  On a failure, the target takes [[/r 3d6dmg#Biotoxin Damage]]{3d6 Damage}\n  directly.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 0,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "biotoxin",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_biotoxin.svg"
+    },
+    {
+      "id": "cpr-ammo-iAEhmFnY7U26bKvN",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (EMP)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  On a hit, roll\n  [[/r 1d10red+@stats.tech+@skills.Cybertech #DV15 Cybertech]]{DV15 Cybertech}.\n  On a failure, 2 pieces of Cyberware or carried electronics (GM's choice) stop\n  working for 1 minute. Cyberlimbs hang loosely like a dismembered meat arm see\n  pg. 187.\n</p>\n<blockquote>\n  <p>\n    @UUID[Compendium.cyberpunk-red-core.other_macros.Macro.z8NN97JkdZUUFYud]{Get Random EMP'd Items}\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "emp",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_emp.svg"
+    },
+    {
+      "id": "cpr-ammo-e8gDMbdK1oPKwhqW",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Flashbang)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Deals no damage. Does not ablate armor. On a hit, targets roll\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV15 Resist Torture/Drugs]]{DV15 Resist Torture/Drugs}\n  On a failure, targets suffer the\n  @UUID[Compendium.cyberpunk-red-core.core_critical-injuries-head.Item.qoegLCfpEOQifeZq]{Damaged Eye}\n  and\n  @UUID[Compendium.cyberpunk-red-core.core_critical-injuries-head.Item.qRkCxq0KTuBnw2wj]{Damaged Ear}\n  Critical injuries (see pg. 188) for 1 minute.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "flashbang",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_flashbang.svg"
+    },
+    {
+      "id": "cpr-ammo-IJhN5QHmu4hAJxLo",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-OufLzsBG6w0CUp81",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Poison)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  No immediate damage. Does not ablate armor. On a hit, the target rolls a\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV13 Resist Torture/Drugs]]{DV13 Resist Torture/Drugs}.\n  On a failure, the target takes [[/r 2d6dmg#Poison Damage]]{2d6 Damage}\n  directly.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 0,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "2d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "poison",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_poison.svg"
+    },
+    {
+      "id": "cpr-ammo-rjTyO2vXdd4T19Me",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Sleep)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Deals no damage. Target rolls a\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV13 Resist Torture/Drugs]]{DV13 Resist Torture/Drugs}.\n  On a failure, the target falls <strong>Prone</strong> (see pg. 169) and\n  unconscious for 1 minute. Can be woken by damage or another person using an\n  action to touch/shake them.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "sleep",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_sleep.svg"
+    },
+    {
+      "id": "cpr-ammo-7xhKxgwOELzaPyYr",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Smoke)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Deals no Damage. Fills a 10m/yd x 10m/yd with smoke for 1 minute.</p>\n<blockquote>\n  <p>Tasks obscured by smoke have a <strong>-4 penalty</strong>.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 50
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 347
+          }
+        ],
+        "type": "smoke",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_smoke.svg"
+    },
+    {
+      "id": "cpr-ammo-3rtsVDMaB16lc5tY",
+      "type": "cpr-compendium-ammo",
+      "name": "Grenade (Teargas)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Deals no Damage. Does not deal bonus critical damage. Targets roll\n  [[/r 1d10red+@stats.will+@skills.resistTortureOrDrugs #DV13 Resist Torture/Drugs]]{DV13 Resist Torture/Drugs}.\n  On failure, the target suffers\n  @UUID[Compendium.cyberpunk-red-core.core_critical-injuries-head.Item.qoegLCfpEOQifeZq]{Damaged Eye}\n  Critical Injury for 1 minute.\n</p>\n<blockquote><p>Does not affect inorganic targets.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 50
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 347
+          }
+        ],
+        "type": "teargas",
+        "variety": "grenade"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/grenade_teargas.svg"
+    },
+    {
+      "id": "cpr-ammo-67GcScXFPCzIGi4s",
+      "type": "cpr-compendium-ammo",
+      "name": "Heavy Pistol (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "heavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolheavy_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-jmia1vHSv6bdQEVP",
+      "type": "cpr-compendium-ammo",
+      "name": "Heavy Pistol (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, nothing special.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "heavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolheavy_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-Iz3NKqODGVjxJqTY",
+      "type": "cpr-compendium-ammo",
+      "name": "Heavy Pistol (Expansive)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If the victim rolls the Foreign object Critical Injury (see pg. 187), they\n  also roll for a second (different) Critical Injury.\n</p>\n<blockquote>\n  <p>The second Critical Injury does not deal bonus damage.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "expansive",
+        "variety": "heavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolheavy_expansive.svg"
+    },
+    {
+      "id": "cpr-ammo-TcVJvGcbgK30TNUJ",
+      "type": "cpr-compendium-ammo",
+      "name": "Heavy Pistol (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "heavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolheavy_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-WOJD6hQVUVEK8AsJ",
+      "type": "cpr-compendium-ammo",
+      "name": "Heavy Pistol (Rubber)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Does not cause Critical Injury. Does not ablate armor. Leaves target at\n  minimum 1hp. Counts as Basic ammo for exotic weapons.\n</p>\n<blockquote>\n  <p>Non-lethal damage not currently supported by system.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "rubber",
+        "variety": "heavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolheavy_rubber.svg"
+    },
+    {
+      "id": "cpr-ammo-314PiB9i0ahRqfZv",
+      "type": "cpr-compendium-ammo",
+      "name": "Heavy Pistol (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "heavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolheavy_smart.svg"
+    },
+    {
+      "id": "cpr-ammo-PBA9BUs49TQeLoDi",
+      "type": "cpr-compendium-ammo",
+      "name": "Medium Pistol (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "medPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolmedium_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-6OdC9uNTwgQLFdto",
+      "type": "cpr-compendium-ammo",
+      "name": "Medium Pistol (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, nothing special.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "medPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolmedium_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-yEZOd9wbzrw30wKz",
+      "type": "cpr-compendium-ammo",
+      "name": "Medium Pistol (Expansive)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If the victim rolls the Foreign object Critical Injury (see pg. 187), they\n  also roll for a second (different) Critical Injury.\n</p>\n<blockquote>\n  <p>The second Critical Injury does not deal bonus damage.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "expansive",
+        "variety": "medPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolmedium_expansive.svg"
+    },
+    {
+      "id": "cpr-ammo-wTLwxLUvBBoM3yhM",
+      "type": "cpr-compendium-ammo",
+      "name": "Medium Pistol (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "medPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolmedium_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-n1vIKB6Mln9XgUXL",
+      "type": "cpr-compendium-ammo",
+      "name": "Medium Pistol (Rubber)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Does not cause Critical Injury. Does not ablate armor. Leaves target at\n  minimum 1hp. Counts as Basic ammo for exotic weapons.\n</p>\n<blockquote>\n  <p>Non-lethal damage not currently supported by system.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "rubber",
+        "variety": "medPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolmedium_rubber.svg"
+    },
+    {
+      "id": "cpr-ammo-6dwSiAhYho02ZtgL",
+      "type": "cpr-compendium-ammo",
+      "name": "Medium Pistol (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "medPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolmedium_smart.svg"
+    },
+    {
+      "id": "cpr-ammo-CiskMOqNs2y5axDS",
+      "type": "cpr-compendium-ammo",
+      "name": "Paintball (Acid)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Paintballs filled with acid. Deals no damage but ablates armour by 1 SP on\n  hit.\n</p>\n<blockquote>\n  <p><em>Not currently supported, manually reduce armour on hit</em></p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 347
+          }
+        ],
+        "type": "acid",
+        "variety": "paintball"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/paintball_acid.svg"
+    },
+    {
+      "id": "cpr-ammo-XrmjWt5BvX6meuUs",
+      "type": "cpr-compendium-ammo",
+      "name": "Paintball (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Regular paintballs that don't do any damage. Can obstruct vision.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "0"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 347
+          }
+        ],
+        "type": "basic",
+        "variety": "paintball"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/paintball_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-BEj2oUj2UOKgBFDz",
+      "type": "cpr-compendium-ammo",
+      "name": "Rifle (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "rifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rifle_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-J3NfMgRdqoUwFDDs",
+      "type": "cpr-compendium-ammo",
+      "name": "Rifle (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, nothing special.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "rifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rifle_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-mDk8gPTM1ENRcB0K",
+      "type": "cpr-compendium-ammo",
+      "name": "Rifle (Expansive)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If the victim rolls the Foreign object Critical Injury (see pg. 187), they\n  also roll for a second (different) Critical Injury.\n</p>\n<blockquote>\n  <p>The second Critical Injury does not deal bonus damage.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "expansive",
+        "variety": "rifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rifle_expansive.svg"
+    },
+    {
+      "id": "cpr-ammo-U6VMjZRYgJMlMSsg",
+      "type": "cpr-compendium-ammo",
+      "name": "Rifle (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set alight. Target takes 2 damage to HP at\n  end of their turn unless they use action to extinguish flames. Does not stack.\n</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "rifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rifle_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-qA9wmNHuGLsxBtRB",
+      "type": "cpr-compendium-ammo",
+      "name": "Rifle (Rubber)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Does not cause Critical Injury. Does not ablate armor. Leaves target at\n  minimum 1hp. Counts as Basic ammo for exotic weapons.\n</p>\n<blockquote>\n  <p>Non-lethal damage not currently supported by system.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "rubber",
+        "variety": "rifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rifle_rubber.svg"
+    },
+    {
+      "id": "cpr-ammo-n3AunwSvl6L44MRF",
+      "type": "cpr-compendium-ammo",
+      "name": "Rifle (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "rifle"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rifle_smart.svg"
+    },
+    {
+      "id": "cpr-ammo-dHHTQLHUkd0IX8GI",
+      "type": "cpr-compendium-ammo",
+      "name": "Rocket (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "rocket"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rocket_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-e2w1oKiv8t68chiI",
+      "type": "cpr-compendium-ammo",
+      "name": "Rocket (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "rocket"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/rocket_smart.svg"
+    },
+    {
+      "id": "cpr-ammo-mkI1KpjAOUz9PxRM",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Shell (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, deals damage to all targets in a 6x6 m/yds area.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "shotgunShell"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_shell_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-MdA5gBfCKbBuHGof",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Shell (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "set",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "shotgunShell"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_shell_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-YFtrIcr5qsT2zO9V",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Slug (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "shotgunSlug"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_slug_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-YFnV9OetCCRru5Ky",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Slug (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, single target only.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "shotgunSlug"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_slug_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-WjWIkjjjMW4j5Bzp",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Slug (Expansive)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If the victim rolls the Foreign object Critical Injury (see pg. 187), they\n  also roll for a second (different) Critical Injury.\n</p>\n<blockquote>\n  <p>The second Critical Injury does not deal bonus damage.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "expansive",
+        "variety": "shotgunSlug"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_slug_expansive.svg"
+    },
+    {
+      "id": "cpr-ammo-yxGinCJXUJjdsK0g",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Slug (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "shotgunSlug"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_slug_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-qRKLIX7yU2n83JKJ",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Slug (Rubber)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Does not cause Critical Injury. Does not ablate armor. Leaves target at\n  minimum 1hp. Counts as Basic ammo for exotic weapons.\n</p>\n<blockquote>\n  <p>Non-lethal damage not currently supported by system.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "rubber",
+        "variety": "shotgunSlug"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_slug_rubber.svg"
+    },
+    {
+      "id": "cpr-ammo-imYSBydexTxoHynu",
+      "type": "cpr-compendium-ammo",
+      "name": "Shotgun Slug (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "shotgunSlug"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/shotgun_slug_smart.svg"
+    },
+    {
+      "id": "cpr-ammo-oFcsVOL1UHu7MTnu",
+      "type": "cpr-compendium-ammo",
+      "name": "Very Heavy Pistol (Armor-Piercing)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 2,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Double ablation to armor.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "armorPiercing",
+        "variety": "vHeavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolveryheavy_armorpiercing.svg"
+    },
+    {
+      "id": "cpr-ammo-NQP4I9heyv9fXj46",
+      "type": "cpr-compendium-ammo",
+      "name": "Very Heavy Pistol (Basic)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Basic ammo, nothing special.</p>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "basic",
+        "variety": "vHeavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolveryheavy_basic.svg"
+    },
+    {
+      "id": "cpr-ammo-6FCKkulioIa0IQOr",
+      "type": "cpr-compendium-ammo",
+      "name": "Very Heavy Pistol (Expansive)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If the victim rolls the Foreign object Critical Injury (see pg. 187), they\n  also roll for a second (different) Critical Injury.\n</p>\n<blockquote>\n  <p>The second Critical Injury does not deal bonus damage.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 345
+          }
+        ],
+        "type": "expansive",
+        "variety": "vHeavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolveryheavy_expansive.svg"
+    },
+    {
+      "id": "cpr-ammo-TIDzfziwhCxuIrnT",
+      "type": "cpr-compendium-ammo",
+      "name": "Very Heavy Pistol (Incendiary)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If damage dealt to target they are set <strong>On Fire (Mild)</strong>. Target\n  takes 2 damage to HP at end of their turn unless they use action to extinguish\n  flames.\n</p>\n<blockquote><p>Fire effects do not stack.</p></blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 100
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "incendiary",
+        "variety": "vHeavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolveryheavy_incendiary.svg"
+    },
+    {
+      "id": "cpr-ammo-6ta0PBU9FFrkg97B",
+      "type": "cpr-compendium-ammo",
+      "name": "Very Heavy Pistol (Rubber)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 0,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Does not cause Critical Injury. Does not ablate armor. Leaves target at\n  minimum 1hp. Counts as Basic ammo for exotic weapons.\n</p>\n<blockquote>\n  <p>Non-lethal damage not currently supported by system.</p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 0,
+            "override": true,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 10
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "rubber",
+        "variety": "vHeavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolveryheavy_rubber.svg"
+    },
+    {
+      "id": "cpr-ammo-FXatnNvunRDgqfbQ",
+      "type": "cpr-compendium-ammo",
+      "name": "Very Heavy Pistol (Smart)",
+      "schemaVersion": 1,
+      "system": {
+        "ablationValue": 1,
+        "amount": 10,
+        "brand": "",
+        "concealable": {
+          "concealable": true,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  If you miss a single shot attack by 4 or less, make a\n  [[/r 1d10red+10 #Smart Ammo Attack]]{Smart Ammo} attack roll. Your target can\n  still attempt to dodge the second roll as normal.\n</p>\n<blockquote>\n  <p>\n    Requires\n    @UUID[Compendium.cyberpunk-red-core.core_cyberware.Item.wFp72x2FXhipZXPj]{Targeting Scope Cyberware}\n    - Not enforced by system.\n  </p>\n</blockquote>"
+        },
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installLocation": "mall",
+        "overrides": {
+          "autofire": {
+            "minimum": 3,
+            "mode": "none",
+            "value": -1
+          },
+          "crit": {
+            "bonus": 5,
+            "count": 2,
+            "override": false,
+            "threshold": 0
+          },
+          "damage": {
+            "minimum": "1d6",
+            "mode": "none",
+            "value": "3d6"
+          }
+        },
+        "price": {
+          "market": 500
+        },
+        "size": 0,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 346
+          }
+        ],
+        "type": "smart",
+        "variety": "vHeavyPistol"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/ammo/pistolveryheavy_smart.svg"
+    }
+  ]
+}

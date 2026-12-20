@@ -2,15 +2,55 @@
   "id": "cpr",
   "name": "Cyberpunk RED",
   "version": "0.1.0",
+  "kind": "system",
+  "description": "Cyberpunk RED core game system",
   "engines": {
     "core": ">=0.1.0"
   },
   "activationEvents": [
     "onReady"
   ],
-  "contributes": {},
+  "contributes": {
+    "documentTypes": [
+      { "id": "cpr-character", "base": "Actor", "label": "Edgerunner", "schemaVersion": 1 },
+      { "id": "cpr-mook", "base": "Actor", "label": "Mook", "schemaVersion": 1 },
+      { "id": "cpr-container", "base": "Actor", "label": "Container", "schemaVersion": 1 },
+      { "id": "cpr-black-ice", "base": "Actor", "label": "Black ICE", "schemaVersion": 1 },
+      { "id": "cpr-demon", "base": "Actor", "label": "Demon", "schemaVersion": 1 },
+      { "id": "cpr-weapon", "base": "Item", "label": "Arma", "schemaVersion": 1 },
+      { "id": "cpr-armor", "base": "Item", "label": "Armadura", "schemaVersion": 1 },
+      { "id": "cpr-ammo", "base": "Item", "label": "Munición", "schemaVersion": 1 },
+      { "id": "cpr-cyberware", "base": "Item", "label": "Cyberware", "schemaVersion": 1 },
+      { "id": "cpr-cyberdeck", "base": "Item", "label": "Cyberdeck", "schemaVersion": 1 },
+      { "id": "cpr-program", "base": "Item", "label": "Programa", "schemaVersion": 1 },
+      { "id": "cpr-skill", "base": "Item", "label": "Habilidad", "schemaVersion": 1 },
+      { "id": "cpr-role", "base": "Item", "label": "Rol", "schemaVersion": 1 },
+      { "id": "cpr-critical-injury", "base": "Item", "label": "Lesión crítica", "schemaVersion": 1 },
+      { "id": "cpr-drug", "base": "Item", "label": "Droga", "schemaVersion": 1 },
+      { "id": "cpr-gear", "base": "Item", "label": "Equipo", "schemaVersion": 1 },
+      { "id": "cpr-clothing", "base": "Item", "label": "Ropa", "schemaVersion": 1 },
+      { "id": "cpr-item-upgrade", "base": "Item", "label": "Mejora de ítem", "schemaVersion": 1 },
+      { "id": "cpr-vehicle", "base": "Item", "label": "Vehículo", "schemaVersion": 1 },
+      { "id": "cpr-netarch", "base": "Item", "label": "Arquitectura NET", "schemaVersion": 1 },
+      { "id": "cpr-compendium-weapon", "base": "Item", "label": "Arma", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-weapon" },
+      { "id": "cpr-compendium-armor", "base": "Item", "label": "Armadura", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-armor" },
+      { "id": "cpr-compendium-ammo", "base": "Item", "label": "Munición", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-ammo" },
+      { "id": "cpr-compendium-cyberware", "base": "Item", "label": "Cyberware", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-cyberware" },
+      { "id": "cpr-compendium-cyberdeck", "base": "Item", "label": "Cyberdeck", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-cyberdeck" },
+      { "id": "cpr-compendium-program", "base": "Item", "label": "Programa", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-program" },
+      { "id": "cpr-compendium-skill", "base": "Item", "label": "Habilidad", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-skill" },
+      { "id": "cpr-compendium-role", "base": "Item", "label": "Rol", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-role" },
+      { "id": "cpr-compendium-critical-injury", "base": "Item", "label": "Lesión crítica", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-critical-injury" },
+      { "id": "cpr-compendium-drug", "base": "Item", "label": "Droga", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-drug" },
+      { "id": "cpr-compendium-gear", "base": "Item", "label": "Equipo", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-gear" },
+      { "id": "cpr-compendium-clothing", "base": "Item", "label": "Ropa", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-clothing" },
+      { "id": "cpr-compendium-item-upgrade", "base": "Item", "label": "Mejora de ítem", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-item-upgrade" },
+      { "id": "cpr-compendium-vehicle", "base": "Item", "label": "Vehículo", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-vehicle" },
+      { "id": "cpr-compendium-netarch", "base": "Item", "label": "Arquitectura NET", "schemaVersion": 1, "scope": "compendium", "importAs": "cpr-netarch" }
+    ]
+  },
   "main": {
-    "server": "src/main.server.js",
-    "client": "src/main.client.js"
+    "server": "dist/main.server.js",
+    "client": "dist/main.client.js"
   }
 }

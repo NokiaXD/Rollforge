@@ -1,0 +1,385 @@
+{
+  "packId": "skills-local-expert",
+  "count": 14,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-skills-local-expert-Jv4rcUkFn1f1gLsf",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Badlands)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-Md3vNx6bXshNaoUC",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Little China)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-EC8foLlProiK1fQN",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Little Europe)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-lcxnIZPZGIpjRByj",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Morro Rock)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-M3e3FRdQh8ulyrsE",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (New Westbrook)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-P8qyjQaTp6x93VNI",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Norcal Military Base)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-A6EB0kOrqg2QwCXg",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Old Combat Zone)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-6lSHkwZLuHFoxMhG",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Old Corp Center)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-azEjLCdsDiJjmn3W",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Old Japan Town)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-kSQEWcco4OkBcQFs",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (South Night City)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-KKyfUk2HAyCXWhnf",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (The Glen)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-XDKI4NTzLn4b0Lkf",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (University District)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-quVSfKivkZCrH1J7",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Upper Marina)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    },
+    {
+      "id": "cpr-skills-local-expert-Ulg2AKf361iGD0TQ",
+      "type": "cpr-compendium-skill",
+      "name": "Local Expert (Watson)",
+      "schemaVersion": 1,
+      "system": {
+        "basic": false,
+        "category": "educationSkills",
+        "core": false,
+        "description": {
+          "value": ""
+        },
+        "difficulty": "typical",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "level": 0,
+        "skillType": "generic",
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 135
+          }
+        ],
+        "stat": "int"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/default/Default_Skill.svg"
+    }
+  ]
+}

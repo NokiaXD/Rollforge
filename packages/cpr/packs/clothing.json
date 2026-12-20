@@ -1,0 +1,4057 @@
+{
+  "packId": "clothing",
+  "count": 90,
+  "skipped": 0,
+  "items": [
+    {
+      "id": "cpr-clothing-yU8v6k5o1hbnsQnX",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-DCKlDDJE2cSxhTzr",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-zbGmb4qw3DWOX9c5",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-JP2GQY2TWRuIWOmw",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-b5wJC5AY37YLCGds",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-GeRARcHHEFINHOzz",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-97AeokKQvAdkafXo",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-eUitNUdtpaMrvxgl",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-50Al0zACJwqGIfP9",
+      "type": "cpr-compendium-clothing",
+      "name": "Asia Pop Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Following the latest Asian fashion trends, Asia Pop is sure to catch the eye\n  with it's bright colors and extravagant style.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "asiaPop",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-RaaoLjnQAWDI1ovs",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-OdeOEmoocJix2BbC",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-Zvx0Pnn2kyammdnL",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-j7uqIHY7bGmEL0Ma",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-jkQRu6sUEHd2d5Hp",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-3g3tb3EuuakVaYgt",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-JDA2y7WMXXmAiB4f",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-L9M6cOzuRRjr5nzK",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-lC8eVVZeNha8IVW3",
+      "type": "cpr-compendium-clothing",
+      "name": "Bag Lady Chic Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Follow the latest dumpster diver fashion trends! Torn and worn out clothes,\n  perfect if you want that homeless look.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bagLadyChic",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-vzfQwOODnGR0FmF0",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-i519Cys4b0yd1Cr0",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-gyknELQ6i5opCrix",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-NLERUj14kVq8X2Ni",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-eWcG5hrHa4ZbExyd",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-N2mtHxxCi3GZOKlA",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-e8XHcBePafMJsvEa",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-Xi3LUVQem3nBHgB1",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-1H2rlvYXvDwoHpu2",
+      "type": "cpr-compendium-clothing",
+      "name": "Bohemian Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Channel your inner 70s hippy! Show everyone how much of a free spirit you are\n  with these clothes.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "bohemian",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-7R9YRIcp19dPV3eV",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-CUIEsrA1cRWCwIcT",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-snWlKhOmEC7nbAE6",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-XHzLjyq4D1XSeX0f",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-QO0mHo3XjlRs8iyS",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-2mb53u4D65ddOlNx",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-J0OQweZ1zPP9Izdc",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-OaYG5oUfDQ8VAT71",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-0NrP4N71Kcvywx31",
+      "type": "cpr-compendium-clothing",
+      "name": "Businesswear Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your typical corporative clothing. Show everyone that you're here and you mean\n  business.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "businesswear",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-cSpS0OVoCyH7Fy35",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-wkB34RhKmRQdjsxi",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-vTV6oSFUewadZRrZ",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-PGK96hSYe39toOam",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-WtKsSJYtOlqhoLAp",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-BGTQ3MinP72azZ8C",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-Ya6Zu2KQ1u5SC6Xj",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-Q3Cd7mARIdnaDH6o",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-sWcT0Dw2kpW172Al",
+      "type": "cpr-compendium-clothing",
+      "name": "Gang Colors Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>Show your allegiance with Gang colors!</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "gangColors",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-pBeQLCw69Zbb11gc",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-uElnJYV2LregEulH",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-U0wWSqKmvGPtipyp",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-M8voGXTG2a8S1CzV",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-HVP2iZPeOjhXbPrE",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 10
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-YVSKLAkTxhNRnap2",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-dpOkYM9UIo4oQ0iy",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-Ubp6Vdc9NjCpW1as",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-ZfvZg3yRrs9mHEqT",
+      "type": "cpr-compendium-clothing",
+      "name": "Generic Chic Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The kind of clothing you find in the Mega-Plexes of the Dark Future. Perfect\n  if you don't want to stand out from a crowd.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "genericChic",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-jw1y8Cznu8PPD8Vk",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-ZJJEcMX3RdfsRFMK",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-KrtzKNCfYvzuV4Vm",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-H8pEV5gEnaBWoDE4",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-GVQ1Q3Zi4d8IOLSB",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-z2Gfkljp1A65Onoo",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-v6QgCemk6DInkpZJ",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 5000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-TYQQDKiVA8NWE4Rp",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 1000
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-DFAw9OL3K2Msi4lv",
+      "type": "cpr-compendium-clothing",
+      "name": "High Fashion Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Made from the most expensive quality materials and by the most exclusive\n  producers, this is what you wear when you've made it. The kind of fashion you\n  see supermodels wearing in videos on the Citinet.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 500
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "highFashion",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-7vOAIJh1UcjUjnek",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-CWjTYdVe0wQmVcaT",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-4XMXfUzsDo3y14nw",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-5su6o5CwmT0dNdZ7",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-8wOCTUwRwIWMdbEH",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-Yxw3WxrFc8yIz2Vh",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-Q7LFdojJFEIRaLlN",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-f9Wfqq0Pda55uhxv",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-2FdvqlQU1RTvefq6",
+      "type": "cpr-compendium-clothing",
+      "name": "Leisurewear Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  Your run-of-the-mill athletic clothing. Perfect to go for a jog or to relax at\n  home.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "leisurewear",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-dPKmuX8WliDFZxT0",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-cmgqzHg3KxyJx7LP",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-CcIZ23rub5QtcOHJ",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-qz3mGN6hZXCzdl6d",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-AEwopHOgEL32MM1h",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-5ieeaIfU392bw34p",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-bT9GZSkMTG1Flubj",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-VxOL6dzFySRECegA",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 50
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-7JZ0haq31YU8GUOr",
+      "type": "cpr-compendium-clothing",
+      "name": "Nomad Leathers Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>If you want to look like a chromed-up cowboy, this is perfect for you.</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "nomadLeathers",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    },
+    {
+      "id": "cpr-clothing-6VsqiX9SBrnhmObd",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Bottoms",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "bottoms",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_bottoms.svg"
+    },
+    {
+      "id": "cpr-clothing-tbSiwiQcgojrOWdn",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Contact Lenses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "contactLenses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_contact_lenses.svg"
+    },
+    {
+      "id": "cpr-clothing-qwQVhWkGL2hJ2H1q",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Footwear",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "footwear",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_footwear.svg"
+    },
+    {
+      "id": "cpr-clothing-lNAutq2C1if6vjlT",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Glasses",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "glasses",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_glasses.svg"
+    },
+    {
+      "id": "cpr-clothing-ltqjJsZ9XSRxUvHs",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Hat",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "hats",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_hat.svg"
+    },
+    {
+      "id": "cpr-clothing-y3Ij43Eg3b0tq16F",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Jacket",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "jacket",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jacket.svg"
+    },
+    {
+      "id": "cpr-clothing-iwf7yiZyvmhW3rPj",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Jewelry",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "jewelry",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_jewelry.svg"
+    },
+    {
+      "id": "cpr-clothing-jhwXtXIbJFgwirQO",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Mirrorshades",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 100
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "mirrorshades",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_mirrorshades.svg"
+    },
+    {
+      "id": "cpr-clothing-7RWqk1fmaZdfddaT",
+      "type": "cpr-compendium-clothing",
+      "name": "Urban Flash Top",
+      "schemaVersion": 1,
+      "system": {
+        "amount": 1,
+        "brand": "",
+        "concealable": {
+          "concealable": false,
+          "isConcealed": false
+        },
+        "description": {
+          "value": "<p>\n  The most technological and flashy clothing you can find in the Time of the\n  Red.\n</p>"
+        },
+        "equipped": "owned",
+        "favorite": false,
+        "ignoredByBrowser": false,
+        "installedItems": {
+          "allowed": false,
+          "allowedTypes": [
+            "itemUpgrade"
+          ],
+          "list": [],
+          "slots": 0,
+          "usedSlots": 0
+        },
+        "isElectronic": false,
+        "price": {
+          "market": 20
+        },
+        "providesHardening": false,
+        "revealed": true,
+        "sources": [
+          {
+            "book": "Cyberpunk RED",
+            "page": 356
+          }
+        ],
+        "style": "urbanFlash",
+        "type": "top",
+        "usage": "equipped"
+      },
+      "img": "/api/extension-assets/cpr/icons/compendium/clothing/generic_top.svg"
+    }
+  ]
+}
