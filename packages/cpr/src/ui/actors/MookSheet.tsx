@@ -6,6 +6,7 @@ import {
   createDefaultItemSystem,
 } from "../../shared/datamodels";
 import { applyDerivedToActorSystem, computeDerivedActorData } from "../../shared/derived";
+import { createActorDropZone } from "../common/actorDrop";
 
 const STAT_KEYS = [
   "int",
@@ -146,8 +147,23 @@ export function MookSheet({ documentId }: { documentId: string }) {
       c.type !== "cpr-role",
   );
 
+  const dropZone = useMemo(
+    () =>
+      createActorDropZone(
+        api,
+        documentId,
+        async () => {
+          await refreshChildren();
+          const fresh = api.documents.get<Document<CprActorCommonSystem>>(documentId);
+          if (fresh) setActor(fresh);
+        },
+        (msg) => setError(msg),
+      ),
+    [api, documentId, refreshChildren],
+  );
+
   return (
-    <div class="cpr-root cpr-sheet">
+    <div class="cpr-root cpr-sheet" {...dropZone}>
       {error ? (
         <div style={{ background: "#7f1d1d", color: "#fff", padding: "4px 8px", fontSize: "12px" }}>
           {error}

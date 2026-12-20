@@ -1,7 +1,7 @@
 import { Router, type Request, type Response } from "express";
 import { randomUUID } from "node:crypto";
 import type { Server as SocketIOServer } from "socket.io";
-import type { Document } from "@rollforge/protocol";
+import { isGmRole, type Document } from "@rollforge/protocol";
 import type { DocumentStore } from "./documentStore";
 import { requireAuth, requireGm } from "../auth/middleware";
 import type { ExtensionManager } from "../extensions/manager";
@@ -56,7 +56,7 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
         ? opts.store.getByType(type)
         : [];
     const userId = req.user?.sub ?? "";
-    const isGM = req.user?.role === "GM";
+    const isGM = isGmRole(req.user?.role);
     const getParent = (pid: string) => opts.store?.getById(pid) ?? null;
     const visible = rawList
       .map((doc) => {
@@ -81,7 +81,7 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       : opts.store.getById(id);
     if (!doc) return res.status(404).json({ error: "not-found" });
     const userId = req.user?.sub ?? "";
-    const isGM = req.user?.role === "GM";
+    const isGM = isGmRole(req.user?.role);
     const level = effectiveOwnershipLevel(userId, doc, isGM, (pid) => opts.store?.getById(pid) ?? null);
     const visible = redactDocumentForLevel(doc, level);
     if (!visible) return res.status(403).json({ error: "forbidden" });
@@ -92,7 +92,7 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     if (!opts.store) return res.status(503).json({ error: "store-unavailable" });
     const input = req.body as Partial<Document> | undefined;
     const userId = req.user?.sub ?? "";
-    const isGM = req.user?.role === "GM";
+    const isGM = isGmRole(req.user?.role);
 
     //  A client must never be able to name the schemaVersion of a document
     //  it creates. save() resolves `input.schemaVersion ?? resolver(type)`,
@@ -305,7 +305,7 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     const existing = opts.store.getById(id);
     if (!existing) return res.status(404).json({ error: "not-found" });
     const username = req.user?.sub ?? "";
-    const isGM = req.user?.role === "GM";
+    const isGM = isGmRole(req.user?.role);
     const level = effectiveOwnershipLevel(
       username,
       existing,
@@ -313,9 +313,12 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       (pid) => opts.store?.getById(pid) ?? null,
     );
     if (level !== "OWNER") return res.status(403).json({ error: "forbidden" });
+    const compendiumUnlocked =
+      isGM && req.headers["x-rollforge-compendium-unlock"] === "true";
     if (
       opts.extensionManager &&
-      isReadOnlyType(opts.extensionManager, existing.type)
+      isReadOnlyType(opts.extensionManager, existing.type) &&
+      !compendiumUnlocked
     ) {
       return res.status(403).json({ error: "read-only", type: existing.type });
     }
@@ -360,7 +363,12 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     const id = req.params.id ?? "";
     const existing = opts.store.getById(id);
     if (!existing) return res.status(404).json({ error: "not-found" });
-    if (opts.extensionManager && isReadOnlyType(opts.extensionManager, existing.type)) {
+    const compendiumUnlocked = req.headers["x-rollforge-compendium-unlock"] === "true";
+    if (
+      opts.extensionManager &&
+      isReadOnlyType(opts.extensionManager, existing.type) &&
+      !compendiumUnlocked
+    ) {
       return res.status(403).json({ error: "read-only", type: existing.type });
     }
     const changedBy = { kind: "user" as const, userId: req.user?.sub ?? "unknown" };

@@ -7,6 +7,7 @@ export interface CanvasLayers {
   readonly drawings: Container;
   readonly tokens: Container;
   readonly templates: Container;
+  readonly notes: Container;
   readonly fog: Container;
   readonly pings: Container;
   destroy(): void;
@@ -18,6 +19,7 @@ export function createCanvasLayers(viewport: Viewport): CanvasLayers {
   const drawings = new Container();
   const tokens = new Container();
   const templates = new Container();
+  const notes = new Container();
   const fog = new Container();
   const pings = new Container();
 
@@ -26,6 +28,7 @@ export function createCanvasLayers(viewport: Viewport): CanvasLayers {
   drawings.label = "drawingsLayer";
   tokens.label = "tokensLayer";
   templates.label = "templatesLayer";
+  notes.label = "notesLayer";
   fog.label = "fogLayer";
   pings.label = "pingsLayer";
 
@@ -34,6 +37,7 @@ export function createCanvasLayers(viewport: Viewport): CanvasLayers {
   viewport.addChild(drawings);
   viewport.addChild(tokens);
   viewport.addChild(templates);
+  viewport.addChild(notes);
   viewport.addChild(fog);
   viewport.addChild(pings);
 
@@ -43,10 +47,11 @@ export function createCanvasLayers(viewport: Viewport): CanvasLayers {
     drawings,
     tokens,
     templates,
+    notes,
     fog,
     pings,
     destroy() {
-      for (const layer of [background, tiles, drawings, tokens, templates, fog, pings]) {
+      for (const layer of [background, tiles, drawings, tokens, templates, notes, fog, pings]) {
         viewport.removeChild(layer);
         layer.destroy({ children: true });
       }

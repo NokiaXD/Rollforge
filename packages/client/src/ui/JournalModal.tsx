@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Folder, Journal } from "@rollforge/protocol";
+import type { Folder, Journal, JournalPage } from "@rollforge/protocol";
 import {
   LuBold,
   LuCode,
@@ -71,12 +71,91 @@ function JournalModalInner({
   initialFolderId: string;
   isGM: boolean;
 }) {
+  const initialPages: JournalPage[] =
+    mode === "create"
+      ? [{ id: "page-1", name: "Página 1", type: "text", content: "", order: 0 }]
+      : journal?.system?.pages && journal.system.pages.length > 0
+        ? journal.system.pages.map((p, idx) => ({ ...p, order: p.order ?? idx }))
+        : [
+            {
+              id: "page-1",
+              name: "Página 1",
+              type: "text",
+              content: journal?.system?.content ?? "",
+              ...(journal?.img || journal?.system?.img ? { img: journal?.img || journal?.system?.img } : {}),
+              order: 0,
+            },
+          ];
+
+  const [pages, setPages] = useState<JournalPage[]>(initialPages);
+  const [activePageId, setActivePageId] = useState<string>(initialPages[0]?.id ?? "page-1");
+  const activePage = pages.find((p) => p.id === activePageId) ?? pages[0]!;
+
   const [name, setName] = useState(mode === "create" ? "Nuevo diario" : (journal?.name ?? ""));
-  const [content, setContent] = useState(mode === "create" ? "" : (journal?.system?.content ?? ""));
-  const [img, setImg] = useState(
-    mode === "create" ? "" : (journal?.img || journal?.system?.img || ""),
-  );
+  const [content, setContent] = useState(activePage.content);
+  const [img, setImg] = useState(activePage.img ?? (mode === "create" ? "" : (journal?.img || journal?.system?.img || "")));
   const [folderId, setFolderId] = useState(initialFolderId);
+
+  const syncCurrentPage = (nextContent: string, nextImg: string) => {
+    setPages((prev) =>
+      prev.map((p) =>
+        p.id === activePage.id
+          ? {
+              ...p,
+              content: nextContent,
+              ...(nextImg.trim() ? { img: nextImg.trim() } : { img: "" }),
+            }
+          : p,
+      ),
+    );
+  };
+
+  const selectPage = (pageId: string) => {
+    if (pageId === activePage.id) return;
+    const saved = pages.map((p) =>
+      p.id === activePage.id ? { ...p, content, ...(img.trim() ? { img: img.trim() } : {}) } : p,
+    );
+    const target = saved.find((p) => p.id === pageId) ?? saved[0];
+    if (!target) return;
+    setPages(saved);
+    setActivePageId(target.id);
+    setContent(target.content);
+    setImg(target.img ?? "");
+  };
+
+  const addPage = () => {
+    const newId = `page-${crypto.randomUUID().slice(0, 8)}`;
+    const nextPage: JournalPage = {
+      id: newId,
+      name: `Página ${pages.length + 1}`,
+      type: "text",
+      content: "",
+      order: pages.length,
+    };
+    const saved = pages.map((p) =>
+      p.id === activePage.id ? { ...p, content, ...(img.trim() ? { img: img.trim() } : {}) } : p,
+    );
+    setPages([...saved, nextPage]);
+    setActivePageId(newId);
+    setContent("");
+    setImg("");
+  };
+
+  const removePage = (pageId: string) => {
+    if (pages.length <= 1) return;
+    const remaining = pages.filter((p) => p.id !== pageId);
+    setPages(remaining);
+    if (activePageId === pageId) {
+      const next = remaining[0]!;
+      setActivePageId(next.id);
+      setContent(next.content);
+      setImg(next.img ?? "");
+    }
+  };
+
+  const renameActivePage = (nextName: string) => {
+    setPages((prev) => prev.map((p) => (p.id === activePage.id ? { ...p, name: nextName } : p)));
+  };
   const [editorTab, setEditorTab] = useState<"write" | "preview">("write");
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -134,12 +213,26 @@ function JournalModalInner({
     setBusy(true);
     try {
       const cleanImg = img.trim();
+      const finalPages: JournalPage[] = pages.map((p, idx) =>
+        p.id === activePage.id
+          ? {
+              ...p,
+              content,
+              order: idx,
+              ...(cleanImg ? { img: cleanImg } : {}),
+            }
+          : { ...p, order: idx },
+      );
+      const firstPage = finalPages[0];
+      const coverImg = (firstPage?.img ?? cleanImg).trim();
       const system: Journal["system"] = {
-        content,
+        content: firstPage?.content ?? content,
         folder: folderId || null,
-        ...(cleanImg ? { img: cleanImg } : {}),
+        pages: finalPages,
+        ...(coverImg ? { img: coverImg } : {}),
         ...(journal?.system?.order !== undefined ? { order: journal.system.order } : {}),
       };
+      void syncCurrentPage;
 
       if (mode === "create" || !journal) {
         const newId = `journal-${crypto.randomUUID().slice(0, 8)}`;
@@ -239,11 +332,11 @@ function JournalModalInner({
   };
 
   const previewHtml = useMemo(
-    () => renderJournalContent(mode === "view" ? (journal?.system?.content ?? "") : content),
-    [mode, journal?.system?.content, content],
+    () => renderJournalContent(mode === "view" ? activePage.content : content),
+    [mode, activePage.content, content],
   );
 
-  const viewImg = (journal?.img || journal?.system?.img || "").trim();
+  const viewImg = (activePage.img || journal?.img || journal?.system?.img || "").trim();
 
   if (mode === "view") {
     if (!journal) {
@@ -329,24 +422,44 @@ function JournalModalInner({
             </button>
           </div>
         </header>
-        <div class="custom-scroll flex-1 overflow-y-auto p-6 space-y-4">
-          {viewImg && isImageUrl(viewImg) && (
-            <div class="overflow-hidden rounded-lg border border-white/10 bg-black/40">
-              <img
-                src={viewImg}
-                alt={journal.name}
-                class="max-h-96 w-full object-contain"
+        <div class="flex flex-1 min-h-0 overflow-hidden">
+          {pages.length > 1 && (
+            <aside class="w-44 shrink-0 border-r border-white/10 bg-[#14171c]/60 p-2 overflow-y-auto space-y-1">
+              {pages.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => selectPage(p.id)}
+                  class={`w-full truncate rounded px-2 py-1.5 text-left text-[11px] transition-colors ${
+                    p.id === activePage.id
+                      ? "bg-accent/20 text-accent font-medium"
+                      : "text-muted hover:bg-white/5 hover:text-white"
+                  }`}
+                >
+                  {p.name || "Sin título"}
+                </button>
+              ))}
+            </aside>
+          )}
+          <div class="custom-scroll flex-1 overflow-y-auto p-6 space-y-4">
+            {viewImg && isImageUrl(viewImg) && (
+              <div class="overflow-hidden rounded-lg border border-white/10 bg-black/40">
+                <img
+                  src={viewImg}
+                  alt={activePage.name || journal.name}
+                  class="max-h-96 w-full object-contain"
+                />
+              </div>
+            )}
+            {previewHtml ? (
+              <div
+                class="journal-prose text-sm leading-relaxed text-[#dfe4ee]"
+                dangerouslySetInnerHTML={{ __html: previewHtml }}
               />
-            </div>
-          )}
-          {previewHtml ? (
-            <div
-              class="journal-prose text-sm leading-relaxed text-[#dfe4ee]"
-              dangerouslySetInnerHTML={{ __html: previewHtml }}
-            />
-          ) : (
-            <p class="py-8 text-center text-muted italic">Este diario aún no tiene contenido.</p>
-          )}
+            ) : (
+              <p class="py-8 text-center text-muted italic">Esta página aún no tiene contenido.</p>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -518,6 +631,48 @@ function JournalModalInner({
               )}
             </div>
           )}
+
+          {/* Barra de páginas */}
+          <div class="flex flex-wrap items-center gap-1.5 rounded-lg border border-white/10 bg-black/25 p-2">
+            {pages.map((p) => (
+              <div
+                key={p.id}
+                class={`inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] ${
+                  p.id === activePage.id
+                    ? "border-accent/50 bg-accent/20 text-white"
+                    : "border-white/10 bg-white/5 text-muted hover:text-white"
+                }`}
+              >
+                <button type="button" onClick={() => selectPage(p.id)} class="max-w-28 truncate">
+                  {p.name || "Página"}
+                </button>
+                {pages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removePage(p.id)}
+                    class="text-red-400 hover:text-red-300"
+                    title="Eliminar página"
+                  >
+                    ×
+                  </button>
+                )}
+              </div>
+            ))}
+            <button
+              type="button"
+              onClick={addPage}
+              class="rounded border border-dashed border-white/25 px-2 py-0.5 text-[11px] text-accent hover:bg-accent/10"
+            >
+              + Página
+            </button>
+            <input
+              type="text"
+              value={activePage.name}
+              onInput={(e) => renameActivePage((e.currentTarget as HTMLInputElement).value)}
+              placeholder="Título de página"
+              class="ml-auto w-36 rounded border border-white/10 bg-black/30 px-2 py-0.5 text-[11px] text-white"
+            />
+          </div>
         </div>
 
         {/* Content editor with Markdown toolbar & preview tab */}

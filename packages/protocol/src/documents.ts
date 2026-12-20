@@ -1,4 +1,35 @@
 import type { DiceResult, DiceRoll, RollActor, RollActorRef } from "./dice";
+import type { DiagonalRule, GridType } from "./gridMath";
+import type { UserRole } from "./permissions";
+
+export type RollMode = "public" | "gm" | "blind" | "self";
+export type TokenDisposition = "friendly" | "neutral" | "hostile" | "secret";
+
+export interface TokenAura {
+  radius: number;
+  color: string;
+  alpha?: number;
+}
+
+export interface SceneNote {
+  id: string;
+  x: number;
+  y: number;
+  journalId?: string;
+  text?: string;
+  icon?: string;
+  color?: string;
+  hidden?: boolean;
+}
+
+export interface JournalPage {
+  id: string;
+  name: string;
+  type: "text" | "image";
+  content: string;
+  img?: string;
+  order?: number;
+}
 
 export type OwnershipLevel = "NONE" | "LIMITED" | "OBSERVER" | "OWNER";
 
@@ -64,12 +95,16 @@ export type SceneDrawing =
 
 export interface SceneTemplate {
   id: string;
-  kind: "circle" | "cone" | "line";
+  kind: "circle" | "cone" | "line" | "rect";
   x: number;
   y: number;
   angle: number;
   distance: number;
   color: number;
+  width?: number;
+  coneAngle?: number;
+  hidden?: boolean;
+  flags?: Record<string, Record<string, unknown>>;
   authorId?: string;
 }
 
@@ -119,6 +154,7 @@ export interface Combatant {
   img?: string;
   initiative: number | null;
   hidden?: boolean;
+  flags?: Record<string, Record<string, unknown>>;
 }
 
 export interface CombatSystem {
@@ -147,11 +183,12 @@ export interface SceneSystem {
   grid: {
     size: number;
     color: number;
-    type: "square" | "hex";
+    type: GridType;
     offsetX?: number;
     offsetY?: number;
     alpha?: number;
   };
+  diagonalRule?: DiagonalRule;
   //  ruler measurement scale. Optional on purpose: `Scene` is a base type, so it
   // has no entry in the DocumentTypeRegistry, `currentSchemaVersion("Scene")` is
   // undefined and migrateIfStale() returns early — no migration chain can ever
@@ -164,6 +201,7 @@ export interface SceneSystem {
   fog?: SceneFog;
   walls?: WallSegment[];
   lights?: SceneLight[];
+  notes?: SceneNote[];
 }
 export type Scene = Document<SceneSystem>;
 
@@ -178,11 +216,13 @@ export interface JournalSystem {
   img?: string;
   folder?: string | null;
   order?: number;
+  pages?: JournalPage[];
 }
 export type Journal = Document<JournalSystem>;
 
 export interface MacroSystem {
   command: string;
+  kind?: "chat" | "script";
   icon?: string;
   slot?: number;
 }
@@ -237,6 +277,12 @@ export interface TokenRecord {
   hidden?: boolean;
   conditions?: string[];
   vision?: TokenVision;
+  rotation?: number;
+  elevation?: number;
+  disposition?: TokenDisposition;
+  aura?: TokenAura | null;
+  locked?: boolean;
+  flipX?: boolean;
   flags?: Record<string, Record<string, unknown>>;
 }
 
@@ -335,6 +381,7 @@ export interface SendChatMessageIntent {
   text: string;
   actor?: RollActorRef;
   card?: ChatCardPayload;
+  rollMode?: RollMode;
 }
 
 export type TokenBar =
@@ -355,15 +402,29 @@ export interface UpdateTokenIntent {
   sceneId: string;
   tokenId: string;
   patch: {
-    name?: string;
-    img?: string;
-    bars?: TokenBar[];
+    name?: string | null;
+    img?: string | null;
+    w?: number;
+    h?: number;
+    bars?: TokenBar[] | null;
     ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
     hidden?: boolean;
     conditions?: string[];
     vision?: TokenVision | null;
+    rotation?: number;
+    elevation?: number;
+    disposition?: TokenDisposition;
+    aura?: TokenAura | null;
+    locked?: boolean;
+    flipX?: boolean;
     flags?: Record<string, Record<string, unknown>>;
   };
+}
+
+export interface SetTargetsIntent {
+  type: "SetTargets";
+  sceneId: string;
+  tokenIds: string[];
 }
 
 export interface PingCanvasIntent {
@@ -380,13 +441,14 @@ export type SceneAnnotationTarget =
   | "tiles"
   | "fog"
   | "walls"
-  | "lights";
+  | "lights"
+  | "notes";
 
 export interface AddSceneAnnotationIntent {
   type: "AddSceneAnnotation";
   sceneId: string;
   target: SceneAnnotationTarget;
-  item: SceneDrawing | SceneTemplate | TileRecord | FogShape | WallSegment | SceneLight;
+  item: SceneDrawing | SceneTemplate | TileRecord | FogShape | WallSegment | SceneLight | SceneNote;
 }
 
 export interface RemoveSceneAnnotationIntent {
@@ -406,6 +468,7 @@ export interface UpdateSceneLayerIntent {
     fog?: SceneFog;
     walls?: WallSegment[];
     lights?: SceneLight[];
+    notes?: SceneNote[];
   };
 }
 
@@ -494,6 +557,7 @@ export type Intent =
   | DeleteTokenIntent
   | LinkTokenIntent
   | UpdateTokenIntent
+  | SetTargetsIntent
   | PingCanvasIntent
   | AddSceneAnnotationIntent
   | RemoveSceneAnnotationIntent
@@ -607,15 +671,34 @@ export interface ChatMessageEvent {
   id: string;
   userId: string;
   username: string;
-  role: "GM" | "Player";
+  role: UserRole;
   kind: "chat" | "roll";
   text: string;
   rolls?: DiceRoll[];
   result?: DiceResult;
   actor?: RollActor;
   whisperTo?: string;
+  rollMode?: RollMode;
+  blinded?: boolean;
   card?: ChatCardPayload;
+  flags?: Record<string, Record<string, unknown>>;
   createdAt: number;
+}
+
+export interface ChatMessageUpdatedEvent {
+  type: "ChatMessageUpdated";
+  message: ChatMessageEvent;
+}
+
+export interface ChatMessageDeletedEvent {
+  type: "ChatMessageDeleted";
+  id: string;
+}
+
+export interface ExtensionRealtimeEvent {
+  extensionId: string;
+  event: string;
+  payload: unknown;
 }
 
 export interface ChatHistoryEvent {
@@ -629,13 +712,21 @@ export interface TokenUpdatedEvent {
   tokenId: string;
   patch: {
     actorId?: string | null;
-    name?: string;
-    img?: string;
+    name?: string | null;
+    img?: string | null;
+    w?: number;
+    h?: number;
     bars?: TokenBar[] | null;
     ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
     hidden?: boolean;
     conditions?: string[];
     vision?: TokenVision | null;
+    rotation?: number;
+    elevation?: number;
+    disposition?: TokenDisposition;
+    aura?: TokenAura | null;
+    locked?: boolean;
+    flipX?: boolean;
     flags?: Record<string, Record<string, unknown>>;
   };
   _rev: number;
@@ -647,8 +738,15 @@ export interface CanvasPingEvent {
   x: number;
   y: number;
   userId: string;
-  role: "GM" | "Player" | null;
+  role: UserRole | null;
   pull?: boolean;
+}
+
+export interface TargetsUpdatedEvent {
+  type: "TargetsUpdated";
+  sceneId: string;
+  userId: string;
+  tokenIds: string[];
 }
 
 export interface DocumentCreatedEvent {
@@ -707,5 +805,6 @@ export type SceneEvent =
   | AudioStateEvent
   | AudioSfxEvent
   | CanvasPingEvent
+  | TargetsUpdatedEvent
   | ChatMessageEvent
   | ChatHistoryEvent;

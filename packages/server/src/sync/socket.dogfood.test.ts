@@ -383,4 +383,44 @@ describe("Paso 12 — Extension architecture & Dogfood (socket.dogfood.test.ts)"
 
     consoleSpy.mockRestore();
   });
+
+  it("rolls on a RollTable via /table by id and by name", async () => {
+    docStore.save({
+      id: "table-encounters",
+      type: "RollTable",
+      name: "Encuentros Nocturnos",
+      system: {
+        formula: "1d1",
+        rows: [{ min: 1, max: 1, text: "Dron patrulla" }],
+      },
+      flags: {},
+      ownership: { default: "OBSERVER" },
+    });
+    docStore.save({
+      id: "table-loot",
+      type: "RollTable",
+      name: "Botín Callejero",
+      system: {
+        formula: "1d1",
+        rows: [{ min: 1, max: 1, text: "Credchip gastado" }],
+      },
+      flags: {},
+      ownership: { default: "OBSERVER" },
+    });
+
+    alice.socket.emit("chatMessage", { text: "/table table-encounters" });
+    const byIdMsg = await waitForChat(
+      bob,
+      (m) => m.kind === "roll" && m.text.includes("Encuentros Nocturnos") && m.text.includes("Dron patrulla"),
+    );
+    expect(byIdMsg.result?.total).toBe(1);
+
+    alice.socket.emit("chatMessage", { text: "/table botín" });
+    const byNameMsg = await waitForChat(
+      alice,
+      (m) => m.kind === "roll" && m.text.includes("Botín Callejero") && m.text.includes("Credchip gastado"),
+    );
+    expect(byNameMsg.result?.total).toBe(1);
+    expect(alice.rejections.some((r) => r.reason === "command-failed")).toBe(false);
+  });
 });

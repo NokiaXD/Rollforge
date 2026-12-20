@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Server as SocketIOServer, Socket } from "socket.io";
-import type {
-  ActiveSceneChangedEvent,
+import {
+  isGmRole,
+  type ActiveSceneChangedEvent,
   ChatHistoryEvent,
   ChatMessageEvent,
   Document,
@@ -15,16 +16,19 @@ import type {
   SceneCreatedEvent,
   SceneDeletedEvent,
   SceneUpdatedEvent,
+  TargetsUpdatedEvent,
   TokenPositionDiff,
   TokenDeletedEvent,
   TokenUpdatedEvent,
   TokenBar,
   RollActorRef,
   PreChatMessagePayload,
+  UserRole,
 } from "@rollforge/protocol";
 import type { SceneState, TokenRecord } from "./sceneState";
 import type { ChatStore } from "../db/chatStore";
 import type { DocumentStore } from "../db/documentStore";
+import { updateDocumentWithHooks } from "../db/documentOperations";
 import { authorize, authorizeAction, canRollAsCharacter } from "../security/authorize";
 import { resolveChatMessage } from "../chat/resolve";
 import { MAX_LEN_MESSAGE, HISTORY_PAGE } from "../dice/adapter";
@@ -40,7 +44,7 @@ import { movementBlockedByWall } from "./wallCollision";
 export interface SyncDeps {
   state: SceneState;
   resolveUserId?: (socket: Socket) => string;
-  resolveRole?: (socket: Socket) => "GM" | "Player" | null;
+  resolveRole?: (socket: Socket) => UserRole | null;
   resolveUsername?: (socket: Socket) => string;
   moveHzCap?: number;
   gateSceneActive?: boolean;
@@ -101,10 +105,9 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
   io.on("connection", (socket) => {
     const userId = resolveUserId ? resolveUserId(socket) : `user-${socket.id}`;
     const role = resolveRole ? resolveRole(socket) : (socket.data.role ?? null);
-    const isGM = role === "GM";
+    const isGM = isGmRole(role);
     const username = resolveUsername ? resolveUsername(socket) : userId;
     socket.data.userId = userId;
-    socket.data.role = role;
     socket.data.role = role;
     socket.data.username = username;
 
@@ -114,7 +117,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
 
     if (chatStore) {
       const messages = chatStore.recent(HISTORY_PAGE, {
-        forUser: { userId, username },
+        forUser: { userId, username, isGM },
       });
       const history: ChatHistoryEvent = { type: "ChatHistory", messages };
       socket.emit("chatHistory", history);
@@ -152,15 +155,36 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
       } satisfies SceneCreatedEvent);
     }
 
-    socket.on("joinScene", (sceneId: string, ack?: (payload: { tokens: ReturnType<SceneState["getSceneTokens"]> }) => void) => {
-      if (typeof sceneId !== "string" || !sceneId) return;
-      socket.join(`scene:${sceneId}`);
-      ack?.({ tokens: state.getSceneTokens(sceneId, isGM) });
-    });
+    socket.on(
+      "joinScene",
+      (
+        sceneId: string,
+        ack?: (payload: {
+          tokens: ReturnType<SceneState["getSceneTokens"]>;
+          targets: Record<string, string[]>;
+        }) => void,
+      ) => {
+        if (typeof sceneId !== "string" || !sceneId) return;
+        socket.join(`scene:${sceneId}`);
+        ack?.({
+          tokens: state.getSceneTokens(sceneId, isGM),
+          targets: state.getSceneTargets(sceneId, isGM),
+        });
+      },
+    );
 
     socket.on("leaveScene", (sceneId: string) => {
       if (typeof sceneId !== "string") return;
       socket.leave(`scene:${sceneId}`);
+      for (const cleared of state.clearUserTargets(userId, sceneId)) {
+        const ev: TargetsUpdatedEvent = {
+          type: "TargetsUpdated",
+          sceneId: cleared.sceneId,
+          userId: cleared.userId,
+          tokenIds: [],
+        };
+        io.to(`scene:${cleared.sceneId}`).emit("event", ev);
+      }
     });
 
     socket.on("createToken", (payload: { sceneId: string; x?: number; y?: number; w?: number; h?: number; actorId?: string }) => {
@@ -305,6 +329,15 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         };
         io.emit("event", ev);
       }
+      for (const cleared of state.clearUserTargets(userId)) {
+        const ev: TargetsUpdatedEvent = {
+          type: "TargetsUpdated",
+          sceneId: cleared.sceneId,
+          userId: cleared.userId,
+          tokenIds: [],
+        };
+        io.to(`scene:${cleared.sceneId}`).emit("event", ev);
+      }
       moveBuckets.delete(userId);
       chatBuckets.delete(userId);
     });
@@ -314,7 +347,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
 interface ChatSender {
   userId: string;
   username: string;
-  role: "GM" | "Player";
+  role: UserRole;
   isGM: boolean;
 }
 
@@ -332,7 +365,7 @@ async function processChat(
   hooks?: HooksEngine,
 ): Promise<void> {
   const rawText = typeof payload?.text === "string" ? payload.text : "";
-  if (!authorizeAction(sender.userId, "SendChatMessage", sender.isGM)) {
+  if (!authorizeAction(sender.userId, "SendChatMessage", sender.role)) {
     socket.emit("intentRejected", { intent: { type: "SendChatMessage", text: rawText }, reason: "forbidden" });
     return;
   }
@@ -641,13 +674,25 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "invalid" });
         return;
       }
-      const { deletedFolders, orphanedScenes } = state.deleteFolder(intent.folderId);
+      const targetFolder = state.getFolder(intent.folderId);
+      const { deletedFolders, reparentedFolders, orphanedScenes } = state.deleteFolder(intent.folderId);
       if (deletedFolders.length === 0) {
         socket.emit("intentRejected", { intent, reason: "not-found" });
         return;
       }
       for (const fid of deletedFolders) {
         const ev: FolderDeletedEvent = { type: "FolderDeleted", folderId: fid };
+        io.emit("event", ev);
+      }
+      for (const folder of reparentedFolders) {
+        const ev: FolderUpdatedEvent = {
+          type: "FolderUpdated",
+          folderId: folder.id,
+          name: folder.name,
+          ...(folder.system.scope !== undefined ? { scope: folder.system.scope } : {}),
+          ...(folder.system.parent !== undefined ? { parent: folder.system.parent } : {}),
+          _rev: folder._rev,
+        };
         io.emit("event", ev);
       }
       for (const scene of orphanedScenes) {
@@ -661,6 +706,28 @@ export function handleIntent(
           _rev: scene._rev,
         };
         io.emit("event", ev);
+      }
+      if (documents && targetFolder?.system.scope !== "compendium") {
+        const orphanedDocs = documents.getByFolder(intent.folderId);
+        for (const doc of orphanedDocs) {
+          const before = structuredClone(doc);
+          const sys =
+            doc.system && typeof doc.system === "object"
+              ? (doc.system as Record<string, unknown>)
+              : {};
+          const nextDoc: Document = {
+            ...doc,
+            system: { ...sys, folder: null },
+          };
+          void updateDocumentWithHooks(nextDoc, doc._rev, before, {
+            store: documents,
+            io,
+            hooks: extensionManager?.hooks,
+            changedBy: { kind: "user", userId },
+          }).catch((err) => {
+            console.error("[sync] failed to clear deleted folder from document", doc.id, err);
+          });
+        }
       }
       return;
     }
@@ -724,6 +791,10 @@ export function handleIntent(
       }
       if (!authorize(userId, "MoveToken", tokenOwnershipDoc(token), isGM)) {
         socket.emit("intentRejected", { intent, reason: "forbidden" });
+        return;
+      }
+      if (!isGM && token.locked) {
+        socket.emit("intentRejected", { intent, reason: "locked" });
         return;
       }
       if (!isGM) {
@@ -882,7 +953,7 @@ export function handleIntent(
       }
 
       const rawPatch = intent.patch as Record<string, unknown>;
-      const allowedKeys = new Set(["name", "img", "bars", "ownership", "hidden", "conditions", "vision"]);
+      const allowedKeys = new Set(["name", "img", "w", "h", "bars", "ownership", "hidden", "conditions", "vision"]);
       for (const key of Object.keys(rawPatch)) {
         if (!allowedKeys.has(key)) {
           socket.emit("intentRejected", { intent, reason: "invalid" });
@@ -915,19 +986,41 @@ export function handleIntent(
       }
 
       if ("name" in rawPatch) {
-        if (typeof rawPatch.name !== "string" || !rawPatch.name.trim() || rawPatch.name.length > 100) {
+        if (rawPatch.name === null || rawPatch.name === "") {
+          cleanPatch.name = null;
+        } else if (typeof rawPatch.name !== "string" || !rawPatch.name.trim() || rawPatch.name.length > 100) {
           socket.emit("intentRejected", { intent, reason: "invalid" });
           return;
+        } else {
+          cleanPatch.name = rawPatch.name.trim();
         }
-        cleanPatch.name = rawPatch.name.trim();
       }
 
       if ("img" in rawPatch) {
-        if (typeof rawPatch.img !== "string" || rawPatch.img.length > 500) {
+        if (rawPatch.img === null || rawPatch.img === "") {
+          cleanPatch.img = null;
+        } else if (typeof rawPatch.img !== "string" || rawPatch.img.length > 500) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        } else {
+          cleanPatch.img = rawPatch.img;
+        }
+      }
+
+      if ("w" in rawPatch) {
+        if (typeof rawPatch.w !== "number" || !Number.isFinite(rawPatch.w) || rawPatch.w < 0.5 || rawPatch.w > 20) {
           socket.emit("intentRejected", { intent, reason: "invalid" });
           return;
         }
-        cleanPatch.img = rawPatch.img;
+        cleanPatch.w = rawPatch.w;
+      }
+
+      if ("h" in rawPatch) {
+        if (typeof rawPatch.h !== "number" || !Number.isFinite(rawPatch.h) || rawPatch.h < 0.5 || rawPatch.h > 20) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.h = rawPatch.h;
       }
 
       if ("bars" in rawPatch) {
@@ -1068,6 +1161,85 @@ export function handleIntent(
         }
       }
 
+      if ("rotation" in rawPatch && rawPatch.rotation !== undefined) {
+        if (typeof rawPatch.rotation !== "number" || !Number.isFinite(rawPatch.rotation)) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.rotation = ((rawPatch.rotation % 360) + 360) % 360;
+      }
+
+      if ("elevation" in rawPatch && rawPatch.elevation !== undefined) {
+        if (typeof rawPatch.elevation !== "number" || !Number.isFinite(rawPatch.elevation)) {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.elevation = rawPatch.elevation;
+      }
+
+      if ("disposition" in rawPatch && rawPatch.disposition !== undefined) {
+        if (
+          rawPatch.disposition === "friendly" ||
+          rawPatch.disposition === "neutral" ||
+          rawPatch.disposition === "hostile" ||
+          rawPatch.disposition === "secret"
+        ) {
+          cleanPatch.disposition = rawPatch.disposition;
+        } else {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+      }
+
+      if ("aura" in rawPatch) {
+        if (rawPatch.aura === null || rawPatch.aura === undefined) {
+          cleanPatch.aura = null;
+        } else if (typeof rawPatch.aura === "object" && !Array.isArray(rawPatch.aura)) {
+          const a = rawPatch.aura as Record<string, unknown>;
+          if (
+            typeof a.radius === "number" &&
+            Number.isFinite(a.radius) &&
+            a.radius >= 0 &&
+            typeof a.color === "string" &&
+            /^#[0-9a-fA-F]{6}$/.test(a.color)
+          ) {
+            cleanPatch.aura = {
+              radius: a.radius,
+              color: a.color,
+              ...(typeof a.alpha === "number" && Number.isFinite(a.alpha)
+                ? { alpha: Math.min(1, Math.max(0, a.alpha)) }
+                : {}),
+            };
+          } else {
+            socket.emit("intentRejected", { intent, reason: "invalid" });
+            return;
+          }
+        } else {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+      }
+
+      if ("locked" in rawPatch && rawPatch.locked !== undefined) {
+        if (!isGM) {
+          socket.emit("intentRejected", { intent, reason: "forbidden" });
+          return;
+        }
+        if (typeof rawPatch.locked !== "boolean") {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.locked = rawPatch.locked;
+      }
+
+      if ("flipX" in rawPatch && rawPatch.flipX !== undefined) {
+        if (typeof rawPatch.flipX !== "boolean") {
+          socket.emit("intentRejected", { intent, reason: "invalid" });
+          return;
+        }
+        cleanPatch.flipX = rawPatch.flipX;
+      }
+
       const wasHidden = Boolean(token.hidden);
       const updated = state.updateToken(intent.tokenId, cleanPatch);
       if (!updated) {
@@ -1093,6 +1265,19 @@ export function handleIntent(
           false,
           true,
         );
+        const gmUserIds = new Set<string>();
+        const room = io.sockets.adapter.rooms.get(`scene:${token.sceneId}`);
+        if (room) {
+          for (const sid of room) {
+            const sock = io.sockets.sockets.get(sid);
+            if (sock?.data.role === "GM" && typeof sock.data.userId === "string") {
+              gmUserIds.add(sock.data.userId);
+            }
+          }
+        }
+        for (const ch of state.removeTokenFromTargets(token.sceneId, token.id, gmUserIds)) {
+          emitTargetsToScene(io, state, ch.sceneId, ch.userId, ch.tokenIds);
+        }
       } else if (wasHidden && !nowHidden) {
         emitToScene(io, token.sceneId, "event", ev, true);
         emitToScene(io, token.sceneId, "tokenCreated", updated, false, true);
@@ -1101,9 +1286,58 @@ export function handleIntent(
       }
       return;
     }
+    case "SetTargets": {
+      if (typeof intent.sceneId !== "string" || !intent.sceneId) {
+        socket.emit("intentRejected", { intent, reason: "invalid" });
+        return;
+      }
+      if (gateSceneActive && !isGM && intent.sceneId !== state.getActiveSceneId()) {
+        socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
+        return;
+      }
+      if (!Array.isArray(intent.tokenIds) || !intent.tokenIds.every((id) => typeof id === "string")) {
+        socket.emit("intentRejected", { intent, reason: "invalid" });
+        return;
+      }
+      const saved = state.setTargets(intent.sceneId, userId, intent.tokenIds, isGM);
+      emitTargetsToScene(io, state, intent.sceneId, userId, saved);
+      return;
+    }
     case "SendChatMessage": {
       return;
     }
+  }
+}
+
+function emitTargetsToScene(
+  io: SocketIOServer,
+  state: SceneState,
+  sceneId: string,
+  userId: string,
+  tokenIds: string[],
+): void {
+  const room = io.sockets.adapter.rooms.get(`scene:${sceneId}`);
+  if (!room) return;
+  const playerIds = tokenIds.filter((id) => {
+    const tok = state.getToken(id);
+    return tok !== undefined && tok.sceneId === sceneId && !tok.hidden;
+  });
+  const gmEv: TargetsUpdatedEvent = {
+    type: "TargetsUpdated",
+    sceneId,
+    userId,
+    tokenIds,
+  };
+  const playerEv: TargetsUpdatedEvent = {
+    type: "TargetsUpdated",
+    sceneId,
+    userId,
+    tokenIds: playerIds,
+  };
+  for (const sid of room) {
+    const sock = io.sockets.sockets.get(sid);
+    if (!sock) continue;
+    sock.emit("event", sock.data.role === "GM" ? gmEv : playerEv);
   }
 }
 

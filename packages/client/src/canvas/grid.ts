@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js";
+import type { GridType } from "@rollforge/protocol";
 
-export type GridType = "square" | "hex";
+export type { GridType };
 
 export interface GridDrawOptions {
   type?: GridType;
@@ -95,6 +96,72 @@ export function computeHexGridSegments(
   return segments;
 }
 
+/**
+ * Generates deduplicated line segments for a pointy-top hexagonal grid where
+ * `cellSize` is the flat-to-flat width of each hexagon.
+ */
+export function computePointyHexGridSegments(
+  worldWidth: number,
+  worldHeight: number,
+  cellSize: number,
+  offsetX = 0,
+  offsetY = 0,
+): GridSegment[] {
+  const safeCell = cellSize > 0 && Number.isFinite(cellSize) ? cellSize : 50;
+  const radius = safeCell / Math.sqrt(3);
+  const colStep = safeCell;
+  const rowStep = 1.5 * radius;
+  const halfCol = colStep / 2;
+  const halfRadius = radius / 2;
+
+  const periodY = 3 * radius;
+  const startOffsetX = normalizeGridOffset(offsetX, colStep) - colStep;
+  const startOffsetY = normalizeGridOffset(offsetY, periodY) - periodY;
+
+  const segments: GridSegment[] = [];
+  const seen = new Set<string>();
+
+  const pushEdge = (x1: number, y1: number, x2: number, y2: number) => {
+    const a = `${Math.round(x1 * 10)},${Math.round(y1 * 10)}`;
+    const b = `${Math.round(x2 * 10)},${Math.round(y2 * 10)}`;
+    const key = a < b ? `${a}|${b}` : `${b}|${a}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    segments.push({ x1, y1, x2, y2 });
+  };
+
+  let row = 0;
+  for (let cy = startOffsetY; cy <= worldHeight + radius * 2; cy += rowStep, row++) {
+    const rowShiftX = row % 2 === 1 ? halfCol : 0;
+    for (let cx = startOffsetX + rowShiftX; cx <= worldWidth + colStep; cx += colStep) {
+      if (cx + halfCol < 0 || cx - halfCol > worldWidth) continue;
+      if (cy + radius < 0 || cy - radius > worldHeight) continue;
+
+      const v0x = cx;
+      const v0y = cy - radius;
+      const v1x = cx + halfCol;
+      const v1y = cy - halfRadius;
+      const v2x = cx + halfCol;
+      const v2y = cy + halfRadius;
+      const v3x = cx;
+      const v3y = cy + radius;
+      const v4x = cx - halfCol;
+      const v4y = cy + halfRadius;
+      const v5x = cx - halfCol;
+      const v5y = cy - halfRadius;
+
+      pushEdge(v0x, v0y, v1x, v1y);
+      pushEdge(v1x, v1y, v2x, v2y);
+      pushEdge(v2x, v2y, v3x, v3y);
+      pushEdge(v3x, v3y, v4x, v4y);
+      pushEdge(v4x, v4y, v5x, v5y);
+      pushEdge(v5x, v5y, v0x, v0y);
+    }
+  }
+
+  return segments;
+}
+
 export function drawGrid(
   parent: Container,
   worldWidth: number,
@@ -110,15 +177,24 @@ export function drawGrid(
   const rawAlpha = options.alpha ?? 0.6;
   const alpha = Number.isFinite(rawAlpha) ? Math.min(1, Math.max(0, rawAlpha)) : 0.6;
 
-  if (alpha > 0) {
-    if (options.type === "hex") {
-      const segments = computeHexGridSegments(
-        worldWidth,
-        worldHeight,
-        safeCell,
-        options.offsetX ?? 0,
-        options.offsetY ?? 0,
-      );
+  if (alpha > 0 && options.type !== "gridless") {
+    if (options.type === "hex" || options.type === "hex-pointy") {
+      const segments =
+        options.type === "hex-pointy"
+          ? computePointyHexGridSegments(
+              worldWidth,
+              worldHeight,
+              safeCell,
+              options.offsetX ?? 0,
+              options.offsetY ?? 0,
+            )
+          : computeHexGridSegments(
+              worldWidth,
+              worldHeight,
+              safeCell,
+              options.offsetX ?? 0,
+              options.offsetY ?? 0,
+            );
       for (const s of segments) {
         grid.moveTo(s.x1, s.y1).lineTo(s.x2, s.y2);
       }

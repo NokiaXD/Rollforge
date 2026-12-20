@@ -13,7 +13,11 @@ export type CoreHookName =
   | "onRoundEnd"
   | "onCombatEnd"
   | "sceneChanged"
+  | "tokenCreated"
+  | "tokenUpdated"
+  | "tokenDeleted"
   | "tokenMoved"
+  | "tokenHovered"
   | "documentCreated"
   | "documentUpdated"
   | "documentDeleted"
@@ -21,7 +25,8 @@ export type CoreHookName =
   | "preOpenDocument"
   | "preCanvasDrop"
   | "tokenContextMenu"
-  | "selectionChanged";
+  | "selectionChanged"
+  | "targetsChanged";
 export type HookName = CoreHookName | (string & {});
 
 export type ChangeOrigin =
@@ -148,6 +153,24 @@ export interface TokenContextMenuPayload {
 
 export interface SelectionChangedPayload {
   selectedTokenIds: readonly string[];
+}
+
+export interface TargetsChangedPayload {
+  sceneId: string;
+  userId: string;
+  tokenIds: readonly string[];
+  targetedTokenIds: readonly string[];
+}
+
+export interface TokenLifecyclePayload {
+  sceneId: string;
+  tokenId: string;
+  _rev?: number;
+}
+
+export interface TokenHoveredPayload {
+  sceneId: string | null;
+  tokenId: string | null;
 }
 
 export type NotifyHandler<T = unknown> = (payload: T) => void | Promise<void>;

@@ -1,6 +1,20 @@
 import type { ComponentType, Fragment as PreactFragment, h as PreactH, createContext as PreactCreateContext } from "preact";
 import type { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { ChatMessageEvent, CombatDoc, Document, HooksAPI, TokenBar } from "@rollforge/protocol";
+import type {
+  ChatMessageEvent,
+  CombatDoc,
+  DiagonalRule,
+  Document,
+  HooksAPI,
+  OwnershipLevel,
+  RollActorRef,
+  RollMode,
+  SceneSystem,
+  SceneTemplate,
+  TokenBar,
+  TokenDisposition,
+  WallSegment,
+} from "@rollforge/protocol";
 import type { DocumentUpdateRejection } from "./errors";
 import { deepFreeze, type ExtensionsRegistryAPI } from "./server";
 
@@ -11,7 +25,11 @@ export interface ClientDocumentsAPI {
   // `.reason` discriminates between forbidden / stale-rev / migration-blocked /
   // extension-not-ready / not-found / network-error. bootstrap.ts owns the
   // HTTP translation table (§4 of plan-paso-16.md).
-  update<T extends Document = Document>(id: string, patch: Partial<T>): Promise<T>;
+  update<T extends Document = Document>(
+    id: string,
+    patch: Partial<T>,
+    opts?: { unlockCompendium?: boolean },
+  ): Promise<T>;
   //  Paso 18 — list by type, from the same signal store `get` reads. The
   //  missing counterpart to the server's DocumentsAPI (which also had no
   //  list until a consumer needed one): an extension cannot show a browser
@@ -156,6 +174,7 @@ export interface ClientUIAPI {
   registerChatAccessory?(opts: ClientChatAccessoryRegistration): void;
   registerChatCardRenderer?(opts: ClientChatCardRegistration): void;
   registerTokenHudButton?(opts: ClientTokenHudRegistration): () => void;
+  registerHudOverlay?(opts: ClientHudOverlayRegistration): () => void;
   registerKeybinding?(opts: ClientKeybindingRegistration): () => void;
   notify(message: string): void;
   //  Paso 25 — open a document in the host's sheet modal, the same signal the
@@ -244,6 +263,7 @@ export interface ClientViewportEvent {
 
 export interface ClientViewportLike {
   toWorld(p: { x: number; y: number }): { x: number; y: number };
+  toScreen?(p: { x: number; y: number }): { x: number; y: number };
   addChild(child: unknown): unknown;
   //  `off` and `removeChild` are here because teardown is the extension's
   //  responsibility: nothing in the core knows what an extension attached, and
@@ -270,7 +290,13 @@ export interface ClientCanvasAPI {
   //  setter) — deepFreeze skips accessors, see server.ts.
   readonly viewport: ClientViewportLike | null;
   readonly layers?: ClientCanvasLayers | null;
-  readonly pixi: { Container: unknown; Graphics: unknown; Text: unknown };
+  readonly pixi: {
+    Container: unknown;
+    Graphics: unknown;
+    Text: unknown;
+    Polygon?: unknown;
+    Point?: unknown;
+  };
   //  Fires for EVERY viewport, not once: ui/App.tsx is HMR'd in development, and
   //  that recreates Pixi from scratch, orphaning anything attached to the old
   //  viewport. Extensions must tear down their previous attachment first.
@@ -279,6 +305,7 @@ export interface ClientCanvasAPI {
 
 export interface ClientSceneToken {
   id: string;
+  sceneId?: string;
   x: number;
   y: number;
   w: number;
@@ -286,7 +313,24 @@ export interface ClientSceneToken {
   actorId?: string;
   name?: string;
   bars?: TokenBar[];
+  hidden?: boolean;
+  conditions?: string[];
+  rotation?: number;
+  elevation?: number;
+  disposition?: TokenDisposition;
+  ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
   flags?: Record<string, Record<string, unknown>>;
+}
+
+export interface ClientViewedSceneSummary {
+  id: string;
+  name: string;
+  width: number;
+  height: number;
+  grid: SceneSystem["grid"];
+  diagonalRule?: DiagonalRule;
+  cellLength: number;
+  units: "ft" | "m";
 }
 
 //  Plain getters, not signals: the raw-served extension file cannot import
@@ -300,13 +344,46 @@ export interface ClientSceneAPI {
   //  Token centers in world px, so a tool can anchor to the token's middle
   //  rather than to the pixel that was grabbed.
   tokens(): readonly ClientSceneToken[];
+  tokenById?(id: string): ClientSceneToken | null;
+  hoveredTokenId?(): string | null;
   selectedTokenIds?(): readonly string[];
+  targetedTokenIds?(): readonly string[];
+  templates?(): readonly SceneTemplate[];
+  walls?(): readonly WallSegment[];
+  viewedScene?(): ClientViewedSceneSummary | null;
 }
 
 export interface ClientChatAPI {
-  send(text: string): void;
+  send(text: string, opts?: { actor?: RollActorRef; rollMode?: RollMode }): void;
   getDraft?(): string;
   setDraft?(text: string): void;
+  scrollToMessage?(messageId: string): boolean;
+}
+
+export type ClientHudOverlaySlot =
+  | "top-center"
+  | "top-right"
+  | "left"
+  | "right"
+  | "bottom-left"
+  | "bottom-right"
+  | "center-overlay"
+  | "viewport";
+
+export interface ClientHudOverlayRegistration {
+  id: string;
+  slot: ClientHudOverlaySlot;
+  order?: number;
+  component: ComponentType<{ api: ClientExtensionAPI }>;
+}
+
+export interface ClientEventsAPI {
+  on<T = unknown>(event: string, handler: (payload: T) => void): () => void;
+  off(event: string, handler: (payload: any) => void): void;
+}
+
+export interface ClientAudioAPI {
+  play(url: string, opts?: { volume?: number }): void;
 }
 
 export interface ClientAssetsAPI {
@@ -380,6 +457,8 @@ export interface ClientExtensionAPI {
   rpc?: ClientRpcAPI;
   worldSettings?: ClientWorldSettingsAPI;
   extensions?: ExtensionsRegistryAPI;
+  events?: ClientEventsAPI;
+  audio?: ClientAudioAPI;
 }
 
 //  re-exported so clients don't need a second import line.

@@ -111,6 +111,21 @@ export class DocumentStore {
     return rows.map((r) => this.toDoc<T>(r));
   }
 
+  getByFolder<T = unknown>(folderId: string): Document<T>[] {
+    const rows = this.db
+      .prepare<[], Row>(
+        "SELECT id, type, name, parent_id, data, rev, schema_version, migration_status, updated_at FROM documents WHERE type NOT IN ('Scene', 'Folder', 'Token', 'Setting') ORDER BY id",
+      )
+      .all();
+    const out: Document<T>[] = [];
+    for (const r of rows) {
+      const doc = this.toDoc<T>(r);
+      const sys = doc.system as { folder?: unknown } | undefined;
+      if (sys?.folder === folderId) out.push(doc);
+    }
+    return out;
+  }
+
   save<TSystem>(doc: DocumentInput<TSystem>): Document<TSystem> {
     const tx = this.db.transaction((input: DocumentInput<TSystem>) => {
       if (!/^[a-zA-Z0-9_-]{1,128}$/.test(input.id)) {

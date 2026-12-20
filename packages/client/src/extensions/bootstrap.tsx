@@ -1,8 +1,8 @@
-import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
+import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientHudOverlayRegistration, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientSceneToken, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
 import { effect } from "@preact/signals";
 import { Fragment, createContext, h } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { Container, Graphics, Text } from "pixi.js";
+import { Container, Graphics, Point, Polygon, Text } from "pixi.js";
 import type { Viewport } from "pixi-viewport";
 import type { Document } from "@rollforge/protocol";
 import { registerSheet, setOwnerMap } from "./clientSheets";
@@ -10,6 +10,8 @@ import { registerPanel, registerCorePanel } from "./clientPanels";
 import { registerChatAccessory } from "./clientChatAccessories";
 import { registerChatCardRenderer } from "./clientChatCards";
 import { registerTokenHudButton } from "./clientTokenHud";
+import { registerHudOverlay } from "./clientHudOverlays";
+import { subscribeExtensionEvent, unsubscribeExtensionEvent } from "./clientEvents";
 import { registerKeybinding } from "./clientKeybindings";
 import { clientHooks } from "./clientHooks";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
@@ -25,7 +27,8 @@ import { JournalsView } from "../ui/views/JournalsView";
 import { RollTablesView } from "../ui/views/RollTablesView";
 import { AudioView } from "../ui/views/AudioView";
 import { documents, listDocumentChildren, listDocumentsByType, removeDocument, upsertDocument } from "../state/documents";
-import { myUserId, currentSceneId, cellSize, selectedTokenIds, tokens } from "../state/scene";
+import { myUserId, currentSceneId, cellSize, hoveredTokenId, selectedTokenIds, targetedTokenIds, tokens, type Token } from "../state/scene";
+import { playSfx } from "../state/campaign";
 import {
   activeCombat,
   addTokenToCombat,
@@ -57,6 +60,27 @@ import {
 
 const exposedClientApis = new Map<string, unknown>();
 
+function toClientSceneToken(t: Token): ClientSceneToken {
+  return {
+    id: t.id,
+    sceneId: t.sceneId,
+    x: t.x,
+    y: t.y,
+    w: t.w,
+    h: t.h,
+    ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
+    ...(t.name !== undefined ? { name: t.name } : {}),
+    ...(t.bars !== undefined ? { bars: t.bars } : {}),
+    ...(t.hidden !== undefined ? { hidden: t.hidden } : {}),
+    ...(t.conditions !== undefined ? { conditions: t.conditions } : {}),
+    ...(t.rotation !== undefined ? { rotation: t.rotation } : {}),
+    ...(t.elevation !== undefined ? { elevation: t.elevation } : {}),
+    ...(t.disposition !== undefined ? { disposition: t.disposition } : {}),
+    ...(t.ownership !== undefined ? { ownership: t.ownership } : {}),
+    ...(t.flags !== undefined ? { flags: t.flags } : {}),
+  };
+}
+
 //  the client-side "extension host" seed. Builds the frozen ClientExtensionAPI
 // from the host's transport (signal store + httpPatchDocument), then hands it
 // to the bootstrap sheet or dynamically loaded client extensions.
@@ -84,8 +108,14 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       update: async <T extends Document = Document>(
         id: string,
         patch: Partial<T>,
+        opts?: { unlockCompendium?: boolean },
       ): Promise<T> => {
-        const { body } = await httpPatchDocument(id, patch as Record<string, unknown>);
+        const { body } = await httpPatchDocument(
+          id,
+          patch as Record<string, unknown>,
+          fetch,
+          opts,
+        );
         if (body && typeof body === "object") upsertDocument(body as Document);
         const next = documents.value.get(id);
         if (!next) throw new DocumentUpdateRejection("not-found");
@@ -168,6 +198,8 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       },
       registerTokenHudButton: (opts: ClientTokenHudRegistration) =>
         registerTokenHudButton(extensionId, opts),
+      registerHudOverlay: (opts: ClientHudOverlayRegistration) =>
+        registerHudOverlay(extensionId, opts, api),
       registerKeybinding: (opts: ClientKeybindingRegistration) =>
         registerKeybinding(opts),
       notify: (msg) => {
@@ -205,13 +237,15 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       preact: { h, Fragment, createContext, useState, useRef, useEffect, useMemo, useCallback, useContext },
     },
     context: {
-      userId: myUserId.value ?? "",
-      sceneId: currentSceneId.value,
-      //  Snapshot, like userId/sceneId above: a getter would be fresher but
-      //  deepFreeze skips accessors, and this object is built per extension
-      //  AFTER fetchMe() (loadExtensionHost runs under the authenticated
-      //  branch), so the role is already settled.
-      role: currentUser.value?.role ?? null,
+      get userId() {
+        return myUserId.value ?? "";
+      },
+      get sceneId() {
+        return currentSceneId.value;
+      },
+      get role() {
+        return currentUser.value?.role ?? null;
+      },
     },
     //  Paso 24: the drawing surface. A getter, because extensions activate
     //  before ui/App.tsx creates Pixi — a captured value would be forever null.
@@ -226,7 +260,7 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       //  The classes are handed over, not imported by the extension: a raw-served
       //  client file can only resolve what index.html's import map covers, and
       //  that map only exists under the Vite dev server.
-      pixi: { Container, Graphics, Text },
+      pixi: { Container, Graphics, Text, Polygon, Point },
       onReady: (cb) => {
         onViewportReady(cb as (vp: Viewport) => void);
       },
@@ -237,19 +271,30 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       //  the fallback lives here — the single read point.
       cellLength: () => viewedScene.value?.system.cellLength ?? 5,
       units: () => viewedScene.value?.system.units ?? "ft",
-      tokens: () =>
-        [...tokens.value.values()].map((t) => ({
-          id: t.id,
-          x: t.x,
-          y: t.y,
-          w: t.w,
-          h: t.h,
-          ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
-          ...(t.name !== undefined ? { name: t.name } : {}),
-          ...(t.bars !== undefined ? { bars: t.bars } : {}),
-          ...(t.flags !== undefined ? { flags: t.flags } : {}),
-        })),
+      tokens: () => [...tokens.value.values()].map(toClientSceneToken),
+      tokenById: (id: string) => {
+        const t = tokens.value.get(id);
+        return t ? toClientSceneToken(t) : null;
+      },
+      hoveredTokenId: () => hoveredTokenId.value,
       selectedTokenIds: () => [...selectedTokenIds.value],
+      targetedTokenIds: () => [...targetedTokenIds.value],
+      templates: () => viewedScene.value?.system.templates ?? [],
+      walls: () => viewedScene.value?.system.walls ?? [],
+      viewedScene: () => {
+        const s = viewedScene.value;
+        if (!s) return null;
+        return {
+          id: s.id,
+          name: s.name,
+          width: s.system.width,
+          height: s.system.height,
+          grid: s.system.grid,
+          ...(s.system.diagonalRule !== undefined ? { diagonalRule: s.system.diagonalRule } : {}),
+          cellLength: s.system.cellLength ?? 5,
+          units: s.system.units ?? "ft",
+        };
+      },
     },
     combat: {
       getActive: () => activeCombat.value,
@@ -266,12 +311,36 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       nextRound: (combatId: string) => nextRound(combatId),
     },
     chat: {
-      send: (text: string) => {
-        sendChatMessage(text);
+      send: (text: string, opts) => {
+        sendChatMessage(text, opts?.actor, opts?.rollMode);
       },
       getDraft: () => chatDraft.value,
       setDraft: (text: string) => {
         chatDraft.value = text;
+      },
+      scrollToMessage: (messageId: string) => {
+        if (typeof document === "undefined") return false;
+        const safeId =
+          typeof CSS !== "undefined" && typeof CSS.escape === "function"
+            ? CSS.escape(messageId)
+            : messageId.replace(/["\\]/g, "\\$&");
+        const el = document.querySelector(`[data-chat-message-id="${safeId}"]`) as HTMLElement | null;
+        if (!el) return false;
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.classList.add("ring-2", "ring-amber-400/70");
+        window.setTimeout(() => {
+          el.classList.remove("ring-2", "ring-amber-400/70");
+        }, 1600);
+        return true;
+      },
+    },
+    events: {
+      on: (event, handler) => subscribeExtensionEvent(extensionId, event, handler),
+      off: (event, handler) => unsubscribeExtensionEvent(extensionId, event, handler),
+    },
+    audio: {
+      play: (url, opts) => {
+        playSfx(url, opts?.volume ?? 1);
       },
     },
     assets: {

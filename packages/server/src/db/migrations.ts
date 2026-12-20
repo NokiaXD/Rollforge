@@ -100,6 +100,17 @@ export function migrate(db: DB): void {
           ON user_extension_settings(user_id, extension_id);
       `);
     }
+    if (from < 7) {
+      db.exec(`
+        ALTER TABLE chat_messages ADD COLUMN roll_mode TEXT;
+      `);
+    }
+    if (from < 8) {
+      db.exec(`
+        ALTER TABLE chat_messages ADD COLUMN card_json TEXT;
+        ALTER TABLE chat_messages ADD COLUMN flags_json TEXT;
+      `);
+    }
     db.prepare(`INSERT OR REPLACE INTO _meta (key, v) VALUES ('coreSchemaVersion', ?)`).run(
       CORE_SCHEMA_VERSION,
     );

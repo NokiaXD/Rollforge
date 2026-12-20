@@ -1,13 +1,15 @@
 import { randomUUID } from "node:crypto";
 import type { Server as SocketIOServer, Socket } from "socket.io";
-import type {
-  Combatant,
-  CombatDoc,
-  CombatSystem,
-  CombatTurnPayload,
-  Intent,
-  PostInitiativeRollPayload,
-  PreInitiativeRollPayload,
+import {
+  tickEffectDuration,
+  type ActiveEffectSystem,
+  type Combatant,
+  type CombatDoc,
+  type CombatSystem,
+  type CombatTurnPayload,
+  type Intent,
+  type PostInitiativeRollPayload,
+  type PreInitiativeRollPayload,
 } from "@rollforge/protocol";
 import type { HooksEngine } from "@rollforge/extension-api";
 import type { DocumentStore } from "../db/documentStore";
@@ -60,6 +62,31 @@ function canEditCombatant(
     }
   }
   return false;
+}
+
+async function tickEffectsForParents(
+  parentIds: string[],
+  unit: "turn" | "round",
+  deps: CombatHandlerDeps,
+): Promise<void> {
+  const { documents, state, hooks, io, userId } = deps;
+  if (!documents || parentIds.length === 0) return;
+  const seen = new Set<string>();
+  for (const parentId of parentIds) {
+    if (!parentId || seen.has(parentId)) continue;
+    seen.add(parentId);
+    const effects = documents.getByParent<ActiveEffectSystem>(parentId, "ActiveEffect");
+    for (const effect of effects) {
+      const ticked = tickEffectDuration(effect, unit);
+      if (!ticked) continue;
+      await updateDocumentWithHooks<ActiveEffectSystem>(
+        ticked.effect,
+        effect._rev,
+        effect,
+        { store: documents, sceneState: state, hooks, io, changedBy: { kind: "user", userId } },
+      );
+    }
+  }
 }
 
 export async function handleCombatIntent(intent: Intent, deps: CombatHandlerDeps): Promise<boolean> {
@@ -339,11 +366,24 @@ export async function handleCombatIntent(intent: Intent, deps: CombatHandlerDeps
         doc,
         { store: documents!, sceneState: state, hooks, io, changedBy: { kind: "user", userId } },
       );
+      const endingCombatant = saved.system.combatants[oldTurn] ?? null;
+      const turnParents = [
+        ...(endingCombatant?.actorId ? [endingCombatant.actorId] : []),
+        ...(endingCombatant?.tokenId ? [endingCombatant.tokenId] : []),
+      ];
+      await tickEffectsForParents(turnParents, "turn", deps);
+      if (wrapped) {
+        const allParents = saved.system.combatants.flatMap((c) => [
+          ...(c.actorId ? [c.actorId] : []),
+          ...(c.tokenId ? [c.tokenId] : []),
+        ]);
+        await tickEffectsForParents(allParents, "round", deps);
+      }
       if (hooks) {
         if (wrapped) {
           await hooks.emit("onRoundEnd", {
             combat: saved,
-            combatant: saved.system.combatants[oldTurn] ?? null,
+            combatant: endingCombatant,
             round: oldRound,
             turn: oldTurn,
           } satisfies CombatTurnPayload);
@@ -421,6 +461,11 @@ export async function handleCombatIntent(intent: Intent, deps: CombatHandlerDeps
         doc,
         { store: documents!, sceneState: state, hooks, io, changedBy: { kind: "user", userId } },
       );
+      const allParents = saved.system.combatants.flatMap((c) => [
+        ...(c.actorId ? [c.actorId] : []),
+        ...(c.tokenId ? [c.tokenId] : []),
+      ]);
+      await tickEffectsForParents(allParents, "round", deps);
       if (hooks) {
         await hooks.emit("onRoundEnd", {
           combat: saved,

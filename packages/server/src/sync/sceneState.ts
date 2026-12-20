@@ -26,6 +26,7 @@ export interface DragLock {
 }
 
 const DEFAULT_LOCK_TTL_MS = 5000;
+const MAX_TARGETS_PER_USER = 32;
 
 export type SceneDoc = Document<SceneSystem>;
 export type FolderDoc = Document<FolderSystem>;
@@ -55,6 +56,7 @@ export interface SceneStateOpts {
 export class SceneState {
   private tokens = new Map<string, TokenRecord>();
   private locks = new Map<string, DragLock>();
+  private targets = new Map<string, Map<string, Set<string>>>();
   private scenes = new Map<string, SceneDoc>();
   private folders = new Map<string, FolderDoc>();
   private readonly store: DocumentStore | undefined;
@@ -69,6 +71,7 @@ export class SceneState {
   reloadFromStore(): void {
     this.tokens.clear();
     this.locks.clear();
+    this.targets.clear();
     this.scenes.clear();
     this.folders.clear();
     this.activeSceneId = "default";
@@ -242,10 +245,24 @@ export class SceneState {
     return existing;
   }
 
-  // Flat folders — delete orphans scenes pointing at the folder and removes it.
-  deleteFolder(folderId: string): { deletedFolders: string[]; orphanedScenes: SceneDoc[] } {
+  // Delete folder, reparent direct subfolders to its parent, and orphan scenes pointing at it.
+  deleteFolder(folderId: string): {
+    deletedFolders: string[];
+    reparentedFolders: FolderDoc[];
+    orphanedScenes: SceneDoc[];
+  } {
     const root = this.folders.get(folderId);
-    if (!root) return { deletedFolders: [], orphanedScenes: [] };
+    if (!root) return { deletedFolders: [], reparentedFolders: [], orphanedScenes: [] };
+    const nextParent = root.system.parent ?? null;
+    const reparentedFolders: FolderDoc[] = [];
+    for (const folder of [...this.folders.values()]) {
+      if (folder.id !== folderId && folder.system.parent === folderId) {
+        folder.system.parent = nextParent;
+        folder._rev += 1;
+        if (this.store) this.store.update(folder, folder._rev - 1);
+        reparentedFolders.push(folder);
+      }
+    }
     const orphanedScenes: SceneDoc[] = [];
     for (const scene of [...this.scenes.values()]) {
       if (scene.system.folder === folderId) {
@@ -257,7 +274,7 @@ export class SceneState {
     }
     this.folders.delete(folderId);
     this.store?.delete(folderId);
-    return { deletedFolders: [folderId], orphanedScenes };
+    return { deletedFolders: [folderId], reparentedFolders, orphanedScenes };
   }
 
   private makeSceneDoc(sceneId: string, name: string, system: SceneSystem, img?: string | null, folder?: string | null): SceneDoc {
@@ -317,10 +334,99 @@ export class SceneState {
   //  drops the token and any lock on it. Persistence follows the scene/folder pattern:
   //  SceneState owns token rows, the store is just the durable mirror.
   deleteToken(tokenId: string): boolean {
-    if (!this.tokens.delete(tokenId)) return false;
+    const existing = this.tokens.get(tokenId);
+    if (!existing) return false;
+    this.tokens.delete(tokenId);
     this.locks.delete(tokenId);
+    this.removeTokenFromTargets(existing.sceneId, tokenId);
     this.store?.delete(tokenId);
     return true;
+  }
+
+  // Ephemeral per-scene, per-user targeting state (not persisted to SQLite).
+  setTargets(
+    sceneId: string,
+    userId: string,
+    tokenIds: readonly string[],
+    allowHidden = true,
+  ): string[] {
+    const clean = new Set<string>();
+    for (const id of tokenIds) {
+      if (clean.size >= MAX_TARGETS_PER_USER) break;
+      const tok = this.tokens.get(id);
+      if (!tok || tok.sceneId !== sceneId) continue;
+      if (!allowHidden && tok.hidden) continue;
+      clean.add(id);
+    }
+    if (clean.size === 0) {
+      const sceneMap = this.targets.get(sceneId);
+      if (sceneMap) {
+        sceneMap.delete(userId);
+        if (sceneMap.size === 0) this.targets.delete(sceneId);
+      }
+      return [];
+    }
+    let sceneMap = this.targets.get(sceneId);
+    if (!sceneMap) {
+      sceneMap = new Map();
+      this.targets.set(sceneId, sceneMap);
+    }
+    sceneMap.set(userId, clean);
+    return [...clean];
+  }
+
+  getSceneTargets(sceneId: string, includeHidden = true): Record<string, string[]> {
+    const sceneMap = this.targets.get(sceneId);
+    if (!sceneMap) return {};
+    const out: Record<string, string[]> = {};
+    for (const [userId, ids] of sceneMap) {
+      const visible: string[] = [];
+      for (const id of ids) {
+        const tok = this.tokens.get(id);
+        if (!tok || tok.sceneId !== sceneId) continue;
+        if (!includeHidden && tok.hidden) continue;
+        visible.push(id);
+      }
+      if (visible.length > 0) out[userId] = visible;
+    }
+    return out;
+  }
+
+  clearUserTargets(userId: string, sceneId?: string): Array<{ sceneId: string; userId: string }> {
+    const cleared: Array<{ sceneId: string; userId: string }> = [];
+    if (sceneId !== undefined) {
+      const sceneMap = this.targets.get(sceneId);
+      if (sceneMap?.delete(userId)) {
+        cleared.push({ sceneId, userId });
+        if (sceneMap.size === 0) this.targets.delete(sceneId);
+      }
+      return cleared;
+    }
+    for (const [sid, sceneMap] of this.targets) {
+      if (sceneMap.delete(userId)) {
+        cleared.push({ sceneId: sid, userId });
+        if (sceneMap.size === 0) this.targets.delete(sid);
+      }
+    }
+    return cleared;
+  }
+
+  removeTokenFromTargets(
+    sceneId: string,
+    tokenId: string,
+    excludeUserIds?: ReadonlySet<string>,
+  ): Array<{ sceneId: string; userId: string; tokenIds: string[] }> {
+    const sceneMap = this.targets.get(sceneId);
+    if (!sceneMap) return [];
+    const changed: Array<{ sceneId: string; userId: string; tokenIds: string[] }> = [];
+    for (const [userId, ids] of sceneMap) {
+      if (excludeUserIds?.has(userId)) continue;
+      if (!ids.delete(tokenId)) continue;
+      changed.push({ sceneId, userId, tokenIds: [...ids] });
+      if (ids.size === 0) sceneMap.delete(userId);
+    }
+    if (sceneMap.size === 0) this.targets.delete(sceneId);
+    return changed;
   }
 
   acquireLock(tokenId: string, ownerId: string, ttlMs = DEFAULT_LOCK_TTL_MS): DragLock | null {
@@ -411,6 +517,8 @@ export class SceneState {
       actorId?: string | null;
       name?: string | null;
       img?: string | null;
+      w?: number;
+      h?: number;
       bars?: TokenBar[] | null;
       ownership?: TokenOwnership;
       hidden?: boolean;
@@ -428,6 +536,12 @@ export class SceneState {
     if ("img" in patch) {
       if (patch.img === null || patch.img === undefined) delete token.img;
       else token.img = patch.img;
+    }
+    if ("w" in patch && typeof patch.w === "number" && Number.isFinite(patch.w) && patch.w > 0) {
+      token.w = patch.w;
+    }
+    if ("h" in patch && typeof patch.h === "number" && Number.isFinite(patch.h) && patch.h > 0) {
+      token.h = patch.h;
     }
     if ("actorId" in patch) {
       if (patch.actorId === null || patch.actorId === undefined) delete token.actorId;

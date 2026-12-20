@@ -1,6 +1,7 @@
 import Database, { type Database as DB } from "better-sqlite3";
+import type { UserRole } from "@rollforge/protocol";
 
-export type Role = "GM" | "Player";
+export type Role = UserRole;
 
 export interface UserRecord {
   username: string;
@@ -20,7 +21,7 @@ const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   username TEXT PRIMARY KEY,
   password_hash TEXT NOT NULL,
-  role TEXT NOT NULL CHECK (role IN ('GM', 'Player')),
+  role TEXT NOT NULL CHECK (role IN ('GM', 'AssistantGM', 'TrustedPlayer', 'Player')),
   created_at INTEGER NOT NULL
 );
 `;
@@ -40,7 +41,33 @@ export class UsersStore {
     this.db = new Database(path);
     this.db.pragma("journal_mode = WAL");
     this.db.exec(SCHEMA);
+    this.migrateRoleConstraint();
     this.userCount = (this.db.prepare("SELECT COUNT(*) as c FROM users").get() as { c: number }).c;
+  }
+
+  private migrateRoleConstraint(): void {
+    const row = this.db
+      .prepare<[], { sql: string | null }>(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'",
+      )
+      .get();
+    const sql = row?.sql ?? "";
+    if (!sql || sql.includes("AssistantGM")) return;
+    const tx = this.db.transaction(() => {
+      this.db.exec(`
+        CREATE TABLE users_new (
+          username TEXT PRIMARY KEY,
+          password_hash TEXT NOT NULL,
+          role TEXT NOT NULL CHECK (role IN ('GM', 'AssistantGM', 'TrustedPlayer', 'Player')),
+          created_at INTEGER NOT NULL
+        );
+        INSERT INTO users_new (username, password_hash, role, created_at)
+          SELECT username, password_hash, role, created_at FROM users;
+        DROP TABLE users;
+        ALTER TABLE users_new RENAME TO users;
+      `);
+    });
+    tx();
   }
 
   close(): void {
@@ -64,6 +91,13 @@ export class UsersStore {
     const r = this.db
       .prepare("UPDATE users SET password_hash = ? WHERE username = ?")
       .run(newHash, username);
+    return r.changes > 0;
+  }
+
+  setRole(username: string, role: Role): boolean {
+    const r = this.db
+      .prepare("UPDATE users SET role = ? WHERE username = ?")
+      .run(role, username);
     return r.changes > 0;
   }
 

@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js";
 import { effect } from "@preact/signals";
 import type { SceneDrawing, SceneTemplate } from "@rollforge/protocol";
+import { currentUser } from "../state/auth";
 import { viewedScene } from "../state/scenes";
 
 export class AnnotationsRenderer {
@@ -20,8 +21,9 @@ export class AnnotationsRenderer {
 
     this.dispose = effect(() => {
       const scene = viewedScene.value;
+      const isGM = currentUser.value?.role === "GM";
       this.drawDrawings(scene?.system.drawings ?? []);
-      this.drawTemplates(scene?.system.templates ?? []);
+      this.drawTemplates(scene?.system.templates ?? [], isGM);
     });
   }
 
@@ -52,28 +54,34 @@ export class AnnotationsRenderer {
     }
   }
 
-  private drawTemplates(templates: SceneTemplate[]): void {
+  private drawTemplates(templates: SceneTemplate[], isGM: boolean): void {
     const g = this.templatesGfx;
     g.clear();
     for (const t of templates) {
+      if (t.hidden && !isGM) continue;
+      const fillAlpha = t.hidden ? 0.08 : 0.22;
+      const strokeAlpha = t.hidden ? 0.45 : 0.85;
+      const strokeWidth = t.hidden ? 1.5 : 2;
+
       if (t.kind === "circle") {
         g.circle(t.x, t.y, t.distance)
-          .fill({ color: t.color, alpha: 0.22 })
-          .stroke({ color: t.color, width: 2, alpha: 0.85 });
+          .fill({ color: t.color, alpha: fillAlpha })
+          .stroke({ color: t.color, width: strokeWidth, alpha: strokeAlpha });
       } else if (t.kind === "cone") {
-        const halfSpread = Math.PI / 6; // 60-degree cone
+        const halfSpread = (t.coneAngle ?? Math.PI / 3) / 2;
         const startA = t.angle - halfSpread;
         const endA = t.angle + halfSpread;
         g.moveTo(t.x, t.y)
           .arc(t.x, t.y, t.distance, startA, endA)
           .lineTo(t.x, t.y)
-          .fill({ color: t.color, alpha: 0.22 })
-          .stroke({ color: t.color, width: 2, alpha: 0.85 });
+          .fill({ color: t.color, alpha: fillAlpha })
+          .stroke({ color: t.color, width: strokeWidth, alpha: strokeAlpha });
       } else if (t.kind === "line") {
         const ex = t.x + Math.cos(t.angle) * t.distance;
         const ey = t.y + Math.sin(t.angle) * t.distance;
-        const perpX = -Math.sin(t.angle) * 15;
-        const perpY = Math.cos(t.angle) * 15;
+        const halfW = (t.width ?? 30) / 2;
+        const perpX = -Math.sin(t.angle) * halfW;
+        const perpY = Math.cos(t.angle) * halfW;
         g.poly([
           t.x + perpX,
           t.y + perpY,
@@ -84,8 +92,29 @@ export class AnnotationsRenderer {
           t.x - perpX,
           t.y - perpY,
         ])
-          .fill({ color: t.color, alpha: 0.22 })
-          .stroke({ color: t.color, width: 2, alpha: 0.85 });
+          .fill({ color: t.color, alpha: fillAlpha })
+          .stroke({ color: t.color, width: strokeWidth, alpha: strokeAlpha });
+      } else if (t.kind === "rect") {
+        const halfL = t.distance / 2;
+        const halfW = (t.width ?? t.distance) / 2;
+        const cos = Math.cos(t.angle);
+        const sin = Math.sin(t.angle);
+        const dxL = cos * halfL;
+        const dyL = sin * halfL;
+        const dxW = -sin * halfW;
+        const dyW = cos * halfW;
+        g.poly([
+          t.x - dxL - dxW,
+          t.y - dyL - dyW,
+          t.x + dxL - dxW,
+          t.y + dyL - dyW,
+          t.x + dxL + dxW,
+          t.y + dyL + dyW,
+          t.x - dxL + dxW,
+          t.y - dyL + dyW,
+        ])
+          .fill({ color: t.color, alpha: fillAlpha })
+          .stroke({ color: t.color, width: strokeWidth, alpha: strokeAlpha });
       }
     }
   }

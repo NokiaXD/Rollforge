@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { isGmRole, isPrimaryGm } from "@rollforge/protocol";
 import { SESSION_COOKIE, resolveSession, type SessionPayload } from "./sessions";
 import type { SessionsStore } from "./sessions";
 import type { UsersStore } from "./usersStore";
@@ -50,8 +51,16 @@ export function requireAuth(req: Request, res: Response, next: NextFunction): vo
 }
 
 export function requireGm(req: Request, res: Response, next: NextFunction): void {
-  if (req.user?.role !== "GM") {
+  if (!isGmRole(req.user?.role)) {
     res.status(403).json({ error: "gm-only" });
+    return;
+  }
+  next();
+}
+
+export function requirePrimaryGm(req: Request, res: Response, next: NextFunction): void {
+  if (!isPrimaryGm(req.user?.role)) {
+    res.status(403).json({ error: "primary-gm-only" });
     return;
   }
   next();

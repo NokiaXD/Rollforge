@@ -1,7 +1,8 @@
 import { signal } from "@preact/signals";
+import type { UserRole } from "@rollforge/protocol";
 
 export type AuthStatus = "loading" | "anon" | "authenticated";
-export type Role = "GM" | "Player";
+export type Role = UserRole;
 
 export interface CurrentUser {
   username: string;

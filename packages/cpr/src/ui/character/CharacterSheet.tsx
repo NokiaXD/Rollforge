@@ -8,6 +8,7 @@ import {
 } from "../../shared/datamodels";
 import { applyDerivedToActorSystem, computeDerivedActorData } from "../../shared/derived";
 import { parsePreviewRoll } from "../../shared/rolls";
+import { createActorDropZone } from "../common/actorDrop";
 import { RollDialog } from "../dialogs/RollDialog";
 import { BottomPane } from "./BottomPane";
 import { LedgerModal, type LedgerField } from "./LedgerModal";
@@ -419,8 +420,23 @@ export function CharacterSheet({ documentId }: { documentId: string }) {
     );
   }
 
+  const dropZone = useMemo(
+    () =>
+      createActorDropZone(
+        api,
+        documentId,
+        async () => {
+          await refreshChildren();
+          const fresh = api.documents.get<Document<CprCharacterSystem>>(documentId);
+          if (fresh) setActor(fresh);
+        },
+        (msg) => setBusyError(msg),
+      ),
+    [api, documentId, refreshChildren],
+  );
+
   return (
-    <div class="cpr-sheet">
+    <div class="cpr-sheet" {...dropZone}>
       {busyError ? <div class="cpr-panel-status">{busyError}</div> : null}
       <div class="actor-sheet character">
         <LeftPane

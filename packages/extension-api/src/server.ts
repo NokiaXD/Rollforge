@@ -9,6 +9,12 @@ import type {
   RollActor,
   TokenRecord,
   ChatCardPayload,
+  ChatMessageEvent,
+  Combatant,
+  CombatDoc,
+  RollMode,
+  SceneTemplate,
+  UserRole,
 } from "@rollforge/protocol";
 import { CommandRejection, errors } from "./errors";
 
@@ -102,6 +108,17 @@ export interface ChatSendOptions {
   result?: any;
   actor?: RollActor;
   card?: ChatCardPayload;
+  /** Merged under flags[extensionId] on the persisted chat message. */
+  flags?: Record<string, unknown>;
+  rollMode?: RollMode;
+}
+
+export interface ChatUpdatePatch {
+  text?: string;
+  card?: ChatCardPayload | null;
+  /** Merged under flags[extensionId] on the persisted chat message. */
+  flags?: Record<string, unknown>;
+  rollMode?: RollMode;
 }
 
 export interface CommandHandlerCtx {
@@ -122,7 +139,10 @@ export interface ChatCommandRegistration {
 }
 
 export interface ChatAPI {
-  send(message: string, opts?: ChatSendOptions): Promise<void>;
+  send(message: string, opts?: ChatSendOptions): Promise<ChatMessageEvent | null | void>;
+  get?(id: string): Promise<ChatMessageEvent | null>;
+  update?(id: string, patch: ChatUpdatePatch): Promise<ChatMessageEvent | null>;
+  delete?(id: string): Promise<boolean>;
   registerCommand(cmd: ChatCommandRegistration): void;
 }
 
@@ -137,8 +157,68 @@ export interface DiceAPI {
   roll(notation: string, opts?: DiceRollOptions): Promise<DiceResult>;
 }
 
+export interface OnlineUserInfo {
+  id: string;
+  name: string;
+  role: UserRole | null;
+}
+
 export interface UsersAPI {
   findByName(name: string): { id: string; name: string } | null;
+  getById?(id: string): OnlineUserInfo | null;
+  listOnline?(): OnlineUserInfo[];
+}
+
+export type EventAudience =
+  | "world"
+  | "gm"
+  | "players"
+  | { sceneId: string }
+  | { users: readonly string[] };
+
+export interface ServerEventsAPI {
+  emit(event: string, payload: unknown, opts?: { to?: EventAudience }): void;
+}
+
+export interface ServerAudioAPI {
+  sfx(url: string, opts?: { name?: string; volume?: number; to?: EventAudience }): void;
+}
+
+export interface ServerTemplateCreateInput
+  extends Omit<SceneTemplate, "id" | "flags"> {
+  id?: string;
+  /** Stored under flags[extensionId]. */
+  flags?: Record<string, unknown>;
+}
+
+export interface ServerTemplateUpdatePatch
+  extends Partial<Omit<SceneTemplate, "id" | "flags">> {
+  /** Merged under flags[extensionId]. */
+  flags?: Record<string, unknown>;
+}
+
+export interface ServerTemplatesAPI {
+  list(sceneId: string): Promise<SceneTemplate[]>;
+  create(sceneId: string, input: ServerTemplateCreateInput): Promise<SceneTemplate>;
+  update(
+    sceneId: string,
+    templateId: string,
+    patch: ServerTemplateUpdatePatch,
+  ): Promise<SceneTemplate>;
+  delete(sceneId: string, templateId: string): Promise<boolean>;
+}
+
+export interface ServerCombatAPI {
+  getActive(sceneId?: string): Promise<CombatDoc | null>;
+  updateCombatant(
+    combatId: string,
+    combatantId: string,
+    patch: Partial<Pick<Combatant, "initiative" | "hidden" | "name" | "img">> & {
+      /** Merged under flags[extensionId]. */
+      flags?: Record<string, unknown>;
+    },
+  ): Promise<CombatDoc | null>;
+  updateFlags(combatId: string, flags: Record<string, unknown>): Promise<CombatDoc | null>;
 }
 
 export interface ServerTokensAPI {
@@ -157,7 +237,7 @@ export interface ServerTokensAPI {
 
 export interface RpcHandlerCtx {
   userId: string;
-  role: "GM" | "Player" | null;
+  role: UserRole | null;
   isGM: boolean;
 }
 
@@ -213,6 +293,10 @@ export interface ServerExtensionAPI {
   rpc?: ServerRpcAPI;
   worldSettings?: ServerWorldSettingsAPI;
   extensions?: ExtensionsRegistryAPI;
+  templates?: ServerTemplatesAPI;
+  events?: ServerEventsAPI;
+  audio?: ServerAudioAPI;
+  combat?: ServerCombatAPI;
 }
 
 export function deepFreeze<T>(obj: T, seen = new Set<unknown>()): T {

@@ -7,7 +7,7 @@ import { Server as SocketIOServer } from "socket.io";
 import { attachSync, type SyncDeps } from "./sync/socket";
 import { SceneState } from "./sync/sceneState";
 import { DocumentStore } from "./db/documentStore";
-import { ChatStore } from "./db/chatStore";
+import { ChatStore, redactBlindRoll } from "./db/chatStore";
 import { openWorldDb } from "./db/connection";
 import { UsersStore } from "./auth/usersStore";
 import { SessionsStore, SESSION_COOKIE, resolveSession } from "./auth/sessions";
@@ -22,6 +22,7 @@ import { createExtensionAssetsRouter } from "./db/extensionAssetsRouter";
 import { ExtensionSettingsStore } from "./db/extensionSettingsStore";
 import { createExtensionSettingsRouter, createWorldSettingsRouter } from "./db/extensionSettingsRouter";
 import { createExtensionRpcRouter } from "./extensions/rpcRouter";
+import { createExtensionManageRouter } from "./extensions/manageRouter";
 import { createExtensionLibsRouter, injectProductionImportMap } from "./db/extensionLibsRouter";
 import { createWorldsRouter } from "./db/worldsRouter";
 import { packWorldArchive, parseWorldArchive, writeUnpackedWorld } from "./db/worldArchive";
@@ -31,10 +32,75 @@ import { loadExtensions, type WorldExtensionFilter } from "./extensions/loader";
 import { ChatCommandRegistry } from "./extensions/registry";
 import * as chatDice from "./extensions/builtins/chatDice";
 import * as migrationsBuiltin from "./extensions/builtins/migrations";
-import { HooksEngine, type ChatSendOptions } from "@rollforge/extension-api";
+import { HooksEngine, type ChatSendOptions, type EventAudience } from "@rollforge/extension-api";
 import { createNodeRecursionTracker } from "./extensions/recursionTracker";
 import { invocationStorage } from "./sync/invocationContext";
-import type { ChatMessageEvent, Document, RollActor } from "@rollforge/protocol";
+import {
+  isGmRole,
+  type ChatMessageEvent,
+  type Document,
+  type ExtensionRealtimeEvent,
+  type RollActor,
+  type UserRole,
+} from "@rollforge/protocol";
+
+function emitToAudience(
+  io: SocketIOServer,
+  eventName: string,
+  payload: unknown,
+  to: EventAudience = "world",
+): void {
+  if (to === "world") {
+    io.to("world").emit(eventName, payload);
+    return;
+  }
+  if (to === "gm" || to === "players") {
+    for (const s of io.sockets.sockets.values()) {
+      const d = s.data as { role?: UserRole | null };
+      const gm = isGmRole(d.role);
+      if ((to === "gm" && gm) || (to === "players" && !gm)) {
+        s.emit(eventName, payload);
+      }
+    }
+    return;
+  }
+  if ("sceneId" in to) {
+    io.to(`scene:${to.sceneId}`).emit(eventName, payload);
+    return;
+  }
+  const uniqueUsers = [...new Set(to.users.filter((u) => typeof u === "string" && u.length > 0))];
+  if (uniqueUsers.length === 0) return;
+  let emitter = io.to(`user:${uniqueUsers[0]}`);
+  for (let i = 1; i < uniqueUsers.length; i++) {
+    emitter = emitter.to(`user:${uniqueUsers[i]}`);
+  }
+  emitter.emit(eventName, payload);
+}
+
+function emitChatEventToAudience(
+  io: SocketIOServer,
+  eventName: "chatMessage" | "chatMessageUpdated",
+  ev: ChatMessageEvent,
+): void {
+  const rollMode = ev.rollMode ?? "public";
+  if (rollMode === "public") {
+    io.to("world").emit(eventName, ev);
+    return;
+  }
+  if (rollMode === "self") {
+    io.to(`user:${ev.userId}`).emit(eventName, ev);
+    return;
+  }
+  // gm or blind: deliver full message to GMs; sender gets full for gm, redacted for blind.
+  for (const s of io.sockets.sockets.values()) {
+    const d = s.data as { userId?: string; role?: UserRole | null };
+    if (isGmRole(d.role)) {
+      s.emit(eventName, ev);
+    } else if (d.userId === ev.userId) {
+      s.emit(eventName, rollMode === "blind" ? redactBlindRoll(ev) : ev);
+    }
+  }
+}
 
 export interface AuthOpts {
   users?: UsersStore | null;
@@ -161,6 +227,34 @@ const staticUploads = express.static(uploadsDir, {
         }
         return null;
       },
+      getById: (id: string) => {
+        if (!id) return null;
+        for (const s of io.sockets.sockets.values()) {
+          const d = s.data as { userId?: string; username?: string; role?: UserRole | null };
+          if (d.userId === id) {
+            return {
+              id: d.userId,
+              name: d.username ?? d.userId,
+              role: d.role ?? null,
+            };
+          }
+        }
+        return null;
+      },
+      listOnline: () => {
+        const byId = new Map<string, { id: string; name: string; role: UserRole | null }>();
+        for (const s of io.sockets.sockets.values()) {
+          const d = s.data as { userId?: string; username?: string; role?: UserRole | null };
+          if (d.userId && !byId.has(d.userId)) {
+            byId.set(d.userId, {
+              id: d.userId,
+              name: d.username ?? d.userId,
+              role: d.role ?? null,
+            });
+          }
+        }
+        return [...byId.values()];
+      },
     }),
     getDocumentsAPI: () => ({
       get: async <T extends Document = Document>(id: string) =>
@@ -189,13 +283,30 @@ const staticUploads = express.static(uploadsDir, {
       },
     }),
     getDocumentStore: () => store,
+    getChatStore: () => chatStore,
     getExtensionSettingsStore: () => extensionSettingsStore,
+    getEmitExtensionEvent: () => (ev: ExtensionRealtimeEvent, to?: EventAudience) => {
+      emitToAudience(io, "extensionEvent", ev, to);
+    },
+    getEmitSfx: () => (
+      payload: { type: "AudioSfx"; url: string; name: string; volume: number },
+      to?: EventAudience,
+    ) => {
+      emitToAudience(io, "event", payload, to);
+    },
+    getEmitChatUpdate: () => (ev: ChatMessageEvent) => {
+      emitChatEventToAudience(io, "chatMessageUpdated", ev);
+    },
+    getEmitChatDelete: () => (id: string) => {
+      io.to("world").emit("chatMessageDeleted", { type: "ChatMessageDeleted", id });
+    },
     getChatSendHandler: () => async (message: string, chatOpts?: ChatSendOptions) => {
       const current = invocationStorage.getStore();
       const senderUserId = current?.userId ?? "system";
       const senderUsername = current?.username ?? "System";
       const senderRole = current?.role ?? "GM";
       const now = Date.now();
+      const flags = chatOpts?.flags as Record<string, Record<string, unknown>> | undefined;
 
       if (chatOpts?.kind === "whisper") {
         let recipientUsername: string | undefined;
@@ -218,6 +329,8 @@ const staticUploads = express.static(uploadsDir, {
             kind: "chat",
             text: message,
             ...(whisperToName ? { whisperTo: whisperToName } : {}),
+            ...(chatOpts.card ? { card: chatOpts.card } : {}),
+            ...(flags ? { flags } : {}),
             createdAt: now,
           });
         } else {
@@ -232,6 +345,8 @@ const staticUploads = express.static(uploadsDir, {
             text: message,
             createdAt: now,
             ...(whisperToName ? { whisperTo: whisperToName } : {}),
+            ...(chatOpts.card ? { card: chatOpts.card } : {}),
+            ...(flags ? { flags } : {}),
           };
         }
         let emitter = io.to(`user:${senderUserId}`);
@@ -242,62 +357,61 @@ const staticUploads = express.static(uploadsDir, {
           emitter = emitter.to(`user:${whisperToName}`);
         }
         emitter.emit("chatMessage", ev);
-        return;
+        return ev;
       }
 
       if (chatOpts?.kind === "roll") {
-        if (chatStore) {
-          let rollActor: RollActor;
-          if (chatOpts.actor) {
-            rollActor = chatOpts.actor;
-          } else if (current?.actor?.type === "character") {
-            const charDoc = store ? store.getById(current.actor.characterId) : null;
-            rollActor = {
-              type: "character",
-              characterId: current.actor.characterId,
-              name: charDoc?.name ?? "(unknown)",
-            };
-          } else {
-            rollActor = {
-              type: "user",
-              userId: senderUserId,
-              name: senderUsername,
-            };
-          }
-
-          const ev = chatStore.append({
+        if (!chatStore) return null;
+        let rollActor: RollActor;
+        if (chatOpts.actor) {
+          rollActor = chatOpts.actor;
+        } else if (current?.actor?.type === "character") {
+          const charDoc = store ? store.getById(current.actor.characterId) : null;
+          rollActor = {
+            type: "character",
+            characterId: current.actor.characterId,
+            name: charDoc?.name ?? "(unknown)",
+          };
+        } else {
+          rollActor = {
+            type: "user",
             userId: senderUserId,
-            username: senderUsername,
-            role: senderRole,
-            kind: "roll",
-            text: message,
-            rolls: chatOpts.rolls ?? chatOpts.result?.terms?.map((t: any) => t.roll),
-            result: chatOpts.result,
-            actor: rollActor,
-            createdAt: now,
-          });
-          io.to("world").emit("chatMessage", {
-            ...ev,
-            ...(chatOpts.card ? { card: chatOpts.card } : {}),
-          });
+            name: senderUsername,
+          };
         }
-        return;
-      }
 
-      if (chatStore) {
+        const rollMode = chatOpts.rollMode ?? "public";
         const ev = chatStore.append({
           userId: senderUserId,
           username: senderUsername,
           role: senderRole,
-          kind: "chat",
+          kind: "roll",
           text: message,
+          rolls: chatOpts.rolls ?? chatOpts.result?.terms?.map((t: any) => t.roll),
+          result: chatOpts.result,
+          actor: rollActor,
+          rollMode,
+          ...(chatOpts.card ? { card: chatOpts.card } : {}),
+          ...(flags ? { flags } : {}),
           createdAt: now,
         });
-        io.to("world").emit("chatMessage", {
-          ...ev,
-          ...(chatOpts?.card ? { card: chatOpts.card } : {}),
-        });
+        emitChatEventToAudience(io, "chatMessage", ev);
+        return ev;
       }
+
+      if (!chatStore) return null;
+      const ev = chatStore.append({
+        userId: senderUserId,
+        username: senderUsername,
+        role: senderRole,
+        kind: "chat",
+        text: message,
+        ...(chatOpts?.card ? { card: chatOpts.card } : {}),
+        ...(flags ? { flags } : {}),
+        createdAt: now,
+      });
+      emitChatEventToAudience(io, "chatMessage", ev);
+      return ev;
     },
   });
 
@@ -365,6 +479,7 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/extension-settings", createExtensionSettingsRouter({ store: extensionSettingsStore }));
     app.use("/api/world-settings", createWorldSettingsRouter({ store: extensionSettingsStore, io }));
     app.use("/api/extensions", createExtensionRpcRouter({ extensionManager: extensions }));
+    app.use("/api/extensions-manage", createExtensionManageRouter({ extensionManager: extensions }));
     app.use("/api/extension-libs", createExtensionLibsRouter());
     app.use(
       "/api/worlds",
@@ -410,6 +525,7 @@ const staticUploads = express.static(uploadsDir, {
     app.use("/api/extension-settings", createExtensionSettingsRouter({ store: extensionSettingsStore }));
     app.use("/api/world-settings", createWorldSettingsRouter({ store: extensionSettingsStore, io }));
     app.use("/api/extensions", createExtensionRpcRouter({ extensionManager: extensions }));
+    app.use("/api/extensions-manage", createExtensionManageRouter({ extensionManager: extensions }));
     app.use("/api/extension-libs", createExtensionLibsRouter());
     app.use(
       "/api/worlds",

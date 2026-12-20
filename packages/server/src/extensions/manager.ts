@@ -2,11 +2,19 @@ import { randomUUID } from "node:crypto";
 import type { Database as DB } from "better-sqlite3";
 import type { Server as SocketIOServer } from "socket.io";
 import {
+  isGmRole,
+  type ChatMessageEvent,
+  type CombatDoc,
+  type CombatSystem,
   type ExtensionManifest,
+  type ExtensionRealtimeEvent,
   type Document,
+  type SceneTemplate,
+  type SceneUpdatedEvent,
   type TokenRecord,
   type TokenUpdatedEvent,
   type TokenDeletedEvent,
+  type UserRole,
   SheetOwnerConflict,
 } from "@rollforge/protocol";
 import {
@@ -16,6 +24,11 @@ import {
   type DocumentCreator,
   type DocumentListResult,
   type ServerTokensAPI,
+  type ServerTemplatesAPI,
+  type ServerEventsAPI,
+  type ServerAudioAPI,
+  type ServerCombatAPI,
+  type EventAudience,
   type RpcHandler,
   type RpcHandlerCtx,
   type ServerRpcAPI,
@@ -25,6 +38,7 @@ import {
   freezeServerAPI,
   CommandRejection,
 } from "@rollforge/extension-api";
+import type { ChatStore } from "../db/chatStore";
 import type { ExtensionSettingsStore } from "../db/extensionSettingsStore";
 import { RpcNotFoundError } from "./rpcRouter";
 import { validateManifest, CORE_VERSION } from "./manifest";
@@ -81,6 +95,55 @@ export type RegisterResult =
   | { ok: true; extensionId: string }
   | { ok: false; reason: string };
 
+function mergeNamespacedFlags(
+  existing: Record<string, Record<string, unknown>> | undefined,
+  extensionId: string,
+  patch: Record<string, unknown> | undefined,
+): Record<string, Record<string, unknown>> {
+  const base = existing ? { ...existing } : {};
+  if (!patch) return base;
+  const current = base[extensionId] ? { ...base[extensionId] } : {};
+  base[extensionId] = { ...current, ...patch };
+  return base;
+}
+
+function emitSceneUpdated(
+  io: SocketIOServer | null | undefined,
+  scene: { id: string; name: string; img?: string; system: any; _rev: number },
+): void {
+  if (!io) return;
+  const templates = Array.isArray(scene.system?.templates)
+    ? (scene.system.templates as SceneTemplate[])
+    : undefined;
+  const hasHiddenTemplates = templates?.some((t) => t.hidden === true) ?? false;
+
+  const makeEvent = (includeHidden: boolean): SceneUpdatedEvent => ({
+    type: "SceneUpdated",
+    sceneId: scene.id,
+    name: scene.name,
+    system:
+      !includeHidden && hasHiddenTemplates && templates
+        ? { ...scene.system, templates: templates.filter((t) => !t.hidden) }
+        : scene.system,
+    ...(scene.img !== undefined ? { img: scene.img } : {}),
+    ...(scene.system?.folder !== undefined && scene.system?.folder !== null
+      ? { folder: scene.system.folder }
+      : {}),
+    _rev: scene._rev,
+  });
+
+  if (!hasHiddenTemplates) {
+    io.to("world").emit("event", makeEvent(true));
+    return;
+  }
+  const gmEv = makeEvent(true);
+  const playerEv = makeEvent(false);
+  for (const s of io.sockets.sockets.values()) {
+    const d = s.data as { role?: UserRole | null };
+    s.emit("event", isGmRole(d.role) ? gmEv : playerEv);
+  }
+}
+
 export interface ExtensionManagerOptions {
   coreVersion?: string | undefined;
   activationTimeoutMs?: number | undefined;
@@ -97,7 +160,15 @@ export interface ExtensionManagerOptions {
   >) | undefined;
   getDocumentStore?: (() => any) | undefined;
   getDocumentDb?: (() => DB | null) | undefined;
+  getChatStore?: (() => ChatStore | null) | undefined;
   getChatSendHandler?: (() => ServerExtensionAPI["chat"]["send"]) | undefined;
+  getEmitChatUpdate?: (() => (ev: ChatMessageEvent) => void) | undefined;
+  getEmitChatDelete?: (() => (id: string) => void) | undefined;
+  getEmitExtensionEvent?: (() => (ev: ExtensionRealtimeEvent, to?: EventAudience) => void) | undefined;
+  getEmitSfx?: (() => (
+    payload: { type: "AudioSfx"; url: string; name: string; volume: number },
+    to?: EventAudience,
+  ) => void) | undefined;
   getSceneState?: (() => SceneState | null) | undefined;
   getSocketIO?: (() => SocketIOServer | null) | undefined;
   getExtensionSettingsStore?: (() => ExtensionSettingsStore | null) | undefined;
@@ -127,7 +198,15 @@ export class ExtensionManager {
   >) | undefined;
   private getDocumentStore?: (() => any) | undefined;
   private getDocumentDb?: (() => DB | null) | undefined;
+  private getChatStore?: (() => ChatStore | null) | undefined;
   private getChatSendHandler?: (() => ServerExtensionAPI["chat"]["send"]) | undefined;
+  private getEmitChatUpdate?: (() => (ev: ChatMessageEvent) => void) | undefined;
+  private getEmitChatDelete?: (() => (id: string) => void) | undefined;
+  private getEmitExtensionEvent?: (() => (ev: ExtensionRealtimeEvent, to?: EventAudience) => void) | undefined;
+  private getEmitSfx?: (() => (
+    payload: { type: "AudioSfx"; url: string; name: string; volume: number },
+    to?: EventAudience,
+  ) => void) | undefined;
   private getSceneState?: (() => SceneState | null) | undefined;
   private getSocketIO?: (() => SocketIOServer | null) | undefined;
   private getExtensionSettingsStore?: (() => ExtensionSettingsStore | null) | undefined;
@@ -149,7 +228,12 @@ export class ExtensionManager {
     this.getDocumentsAPI = options.getDocumentsAPI;
     this.getDocumentStore = options.getDocumentStore;
     this.getDocumentDb = options.getDocumentDb;
+    this.getChatStore = options.getChatStore;
     this.getChatSendHandler = options.getChatSendHandler;
+    this.getEmitChatUpdate = options.getEmitChatUpdate;
+    this.getEmitChatDelete = options.getEmitChatDelete;
+    this.getEmitExtensionEvent = options.getEmitExtensionEvent;
+    this.getEmitSfx = options.getEmitSfx;
     this.getSceneState = options.getSceneState;
     this.getSocketIO = options.getSocketIO;
     this.getExtensionSettingsStore = options.getExtensionSettingsStore;
@@ -338,10 +422,10 @@ export class ExtensionManager {
     return this.contributedCommands.get(name.toLowerCase());
   }
 
-  canInvoke(commandName: string, role: "GM" | "Player"): boolean {
+  canInvoke(commandName: string, role: UserRole): boolean {
     const meta = this.contributedCommands.get(commandName.toLowerCase());
     if (!meta) return true;
-    if (meta.requiredPermission === "GM" && role !== "GM") {
+    if (meta.requiredPermission === "GM" && !isGmRole(role)) {
       return false;
     }
     return true;
@@ -463,6 +547,35 @@ export class ExtensionManager {
     await this.ensureActivated(id);
   }
 
+  listExtensionSummaries(): Array<{
+    id: string;
+    name: string;
+    version: string;
+    kind: string;
+    description: string;
+    state: ExtensionState;
+    builtin: boolean;
+    error?: string;
+  }> {
+    return [...this.extensions.values()].map((ext) => ({
+      id: ext.id,
+      name: ext.entry.manifest.name,
+      version: ext.entry.manifest.version,
+      kind: ext.entry.manifest.kind ?? "module",
+      description: ext.entry.manifest.description ?? "",
+      state: ext.state,
+      builtin: Boolean(ext.entry.manifest.builtin),
+      ...(ext.error ? { error: ext.error.message } : {}),
+    }));
+  }
+
+  async reloadExtension(id: string): Promise<void> {
+    const ext = this.extensions.get(id);
+    if (!ext) throw new Error(`Unknown extension "${id}"`);
+    await this.deactivateExtension(id);
+    await this.retryExtension(id);
+  }
+
   async deactivateExtension(id: string): Promise<void> {
     const ext = this.extensions.get(id);
     if (!ext) return;
@@ -522,9 +635,61 @@ export class ExtensionManager {
 
     const chat: ServerExtensionAPI["chat"] = {
       send: async (msg, opts) => {
-        if (this.getChatSendHandler) {
-          await this.getChatSendHandler()(msg, opts);
+        if (!this.getChatSendHandler) return null;
+        const namespacedOpts = opts
+          ? {
+              ...opts,
+              ...(opts.flags
+                ? { flags: { [extensionId]: { ...opts.flags } } }
+                : {}),
+            }
+          : undefined;
+        const sent = await this.getChatSendHandler()(msg, namespacedOpts as any);
+        return sent ?? null;
+      },
+      get: async (id) => {
+        const chatStore = this.getChatStore ? this.getChatStore() : null;
+        if (!chatStore) return null;
+        return chatStore.getById(id);
+      },
+      update: async (id, patch) => {
+        const chatStore = this.getChatStore ? this.getChatStore() : null;
+        if (!chatStore) return null;
+        const existing = chatStore.getById(id);
+        if (!existing) return null;
+        if (patch.card !== undefined && existing.card && existing.card.extensionId !== extensionId) {
+          throw new CommandRejection(
+            `Extension "${extensionId}" cannot modify chat card owned by "${existing.card.extensionId}"`,
+          );
         }
+        const updatePatch: Parameters<ChatStore["update"]>[1] = {};
+        if (patch.text !== undefined) updatePatch.text = patch.text;
+        if (patch.card !== undefined) updatePatch.card = patch.card;
+        if (patch.rollMode !== undefined) updatePatch.rollMode = patch.rollMode;
+        if (patch.flags !== undefined) {
+          updatePatch.flags = mergeNamespacedFlags(existing.flags, extensionId, patch.flags);
+        }
+        const updated = chatStore.update(id, updatePatch);
+        if (updated) {
+          this.getEmitChatUpdate?.()(updated);
+        }
+        return updated;
+      },
+      delete: async (id) => {
+        const chatStore = this.getChatStore ? this.getChatStore() : null;
+        if (!chatStore) return false;
+        const existing = chatStore.getById(id);
+        if (!existing) return false;
+        if (existing.card?.extensionId !== extensionId) {
+          throw new CommandRejection(
+            `Extension "${extensionId}" can only delete chat messages carrying its own card`,
+          );
+        }
+        const deleted = chatStore.delete(id);
+        if (deleted) {
+          this.getEmitChatDelete?.()(id);
+        }
+        return deleted;
       },
       registerCommand: (cmd) => {
         if (!isGenerationValid()) return;
@@ -546,6 +711,14 @@ export class ExtensionManager {
           return this.getUsersAPI().findByName(name);
         }
         return null;
+      },
+      getById: (id) => {
+        const usersApi = this.getUsersAPI?.();
+        return usersApi?.getById ? usersApi.getById(id) : null;
+      },
+      listOnline: () => {
+        const usersApi = this.getUsersAPI?.();
+        return usersApi?.listOnline ? usersApi.listOnline() : [];
       },
     };
 
@@ -848,6 +1021,171 @@ export class ExtensionManager {
         }),
     };
 
+    const templates: ServerTemplatesAPI = {
+      list: async (sceneId) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        const scene = sceneState?.getScene(sceneId);
+        return scene?.system.templates ? [...scene.system.templates] : [];
+      },
+      create: async (sceneId, input) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) throw new Error("SceneState not available");
+        const scene = sceneState.getScene(sceneId);
+        if (!scene) throw new Error(`Scene "${sceneId}" not found`);
+        const id = input.id?.trim() || `tpl-${randomUUID()}`;
+        const existingList = scene.system.templates ?? [];
+        const created: SceneTemplate = {
+          id,
+          kind: input.kind,
+          x: input.x,
+          y: input.y,
+          angle: input.angle,
+          distance: input.distance,
+          color: input.color,
+          ...(input.width !== undefined ? { width: input.width } : {}),
+          ...(input.coneAngle !== undefined ? { coneAngle: input.coneAngle } : {}),
+          ...(input.hidden !== undefined ? { hidden: input.hidden } : {}),
+          ...(input.authorId !== undefined ? { authorId: input.authorId } : {}),
+          ...(input.flags !== undefined
+            ? { flags: mergeNamespacedFlags(undefined, extensionId, input.flags) }
+            : {}),
+        };
+        const updatedScene = sceneState.patchSceneSystem(sceneId, {
+          templates: [...existingList.filter((t) => t.id !== id), created],
+        });
+        if (updatedScene) emitSceneUpdated(this.getSocketIO?.(), updatedScene);
+        return created;
+      },
+      update: async (sceneId, templateId, patch) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) throw new Error("SceneState not available");
+        const scene = sceneState.getScene(sceneId);
+        if (!scene) throw new Error(`Scene "${sceneId}" not found`);
+        const existingList = scene.system.templates ?? [];
+        const idx = existingList.findIndex((t) => t.id === templateId);
+        if (idx < 0) throw new Error(`Template "${templateId}" not found`);
+        const prev = existingList[idx]!;
+        const next: SceneTemplate = {
+          ...prev,
+          ...(patch.kind !== undefined ? { kind: patch.kind } : {}),
+          ...(patch.x !== undefined ? { x: patch.x } : {}),
+          ...(patch.y !== undefined ? { y: patch.y } : {}),
+          ...(patch.angle !== undefined ? { angle: patch.angle } : {}),
+          ...(patch.distance !== undefined ? { distance: patch.distance } : {}),
+          ...(patch.color !== undefined ? { color: patch.color } : {}),
+          ...(patch.width !== undefined ? { width: patch.width } : {}),
+          ...(patch.coneAngle !== undefined ? { coneAngle: patch.coneAngle } : {}),
+          ...(patch.hidden !== undefined ? { hidden: patch.hidden } : {}),
+          ...(patch.authorId !== undefined ? { authorId: patch.authorId } : {}),
+          ...(patch.flags !== undefined
+            ? { flags: mergeNamespacedFlags(prev.flags, extensionId, patch.flags) }
+            : {}),
+        };
+        const nextList = [...existingList];
+        nextList[idx] = next;
+        const updatedScene = sceneState.patchSceneSystem(sceneId, { templates: nextList });
+        if (updatedScene) emitSceneUpdated(this.getSocketIO?.(), updatedScene);
+        return next;
+      },
+      delete: async (sceneId, templateId) => {
+        const sceneState = this.getSceneState ? this.getSceneState() : null;
+        if (!sceneState) throw new Error("SceneState not available");
+        const scene = sceneState.getScene(sceneId);
+        if (!scene) return false;
+        const existingList = scene.system.templates ?? [];
+        const nextList = existingList.filter((t) => t.id !== templateId);
+        if (nextList.length === existingList.length) return false;
+        const updatedScene = sceneState.patchSceneSystem(sceneId, { templates: nextList });
+        if (updatedScene) emitSceneUpdated(this.getSocketIO?.(), updatedScene);
+        return true;
+      },
+    };
+
+    const events: ServerEventsAPI = {
+      emit: (event, payload, opts) => {
+        if (!event || typeof event !== "string") return;
+        this.getEmitExtensionEvent?.()({ extensionId, event, payload }, opts?.to);
+      },
+    };
+
+    const audio: ServerAudioAPI = {
+      sfx: (url, opts) => {
+        if (!url || typeof url !== "string") return;
+        this.getEmitSfx?.()(
+          {
+            type: "AudioSfx",
+            url,
+            name: opts?.name ?? url,
+            volume: typeof opts?.volume === "number" ? opts.volume : 1,
+          },
+          opts?.to,
+        );
+      },
+    };
+
+    const combat: ServerCombatAPI = {
+      getActive: async (sceneId) => {
+        const store = this.getDocumentStore ? (this.getDocumentStore() as DocumentStore | null) : null;
+        if (!store) return null;
+        const all = store.getByType<CombatSystem>("Combat");
+        return (
+          all.find(
+            (c) =>
+              c.system.active && (sceneId === undefined || c.system.sceneId === sceneId),
+          ) ?? null
+        );
+      },
+      updateCombatant: async (combatId, combatantId, patch) => {
+        const store = this.getDocumentStore ? (this.getDocumentStore() as DocumentStore | null) : null;
+        if (!store) return null;
+        const existing = store.getById<CombatSystem>(combatId);
+        if (!existing || existing.type !== "Combat") return null;
+        const idx = existing.system.combatants.findIndex((c) => c.id === combatantId);
+        if (idx < 0) return null;
+        const prev = existing.system.combatants[idx]!;
+        const nextCombatant = {
+          ...prev,
+          ...(patch.initiative !== undefined ? { initiative: patch.initiative } : {}),
+          ...(patch.hidden !== undefined ? { hidden: patch.hidden } : {}),
+          ...(patch.name !== undefined ? { name: patch.name } : {}),
+          ...(patch.img !== undefined ? { img: patch.img } : {}),
+          ...(patch.flags !== undefined
+            ? { flags: mergeNamespacedFlags(prev.flags, extensionId, patch.flags) }
+            : {}),
+        };
+        const nextCombatants = [...existing.system.combatants];
+        nextCombatants[idx] = nextCombatant;
+        const updatedDoc: CombatDoc = {
+          ...existing,
+          system: { ...existing.system, combatants: nextCombatants },
+        };
+        return updateDocumentWithHooks<CombatSystem>(updatedDoc, existing._rev, existing, {
+          store,
+          sceneState: this.getSceneState?.() ?? undefined,
+          hooks: this.hooks,
+          io: this.getSocketIO?.() ?? undefined,
+          changedBy: { kind: "extension", extensionId },
+        });
+      },
+      updateFlags: async (combatId, flags) => {
+        const store = this.getDocumentStore ? (this.getDocumentStore() as DocumentStore | null) : null;
+        if (!store) return null;
+        const existing = store.getById<CombatSystem>(combatId);
+        if (!existing || existing.type !== "Combat") return null;
+        const updatedDoc: CombatDoc = {
+          ...existing,
+          flags: mergeNamespacedFlags(existing.flags, extensionId, flags),
+        };
+        return updateDocumentWithHooks<CombatSystem>(updatedDoc, existing._rev, existing, {
+          store,
+          sceneState: this.getSceneState?.() ?? undefined,
+          hooks: this.hooks,
+          io: this.getSocketIO?.() ?? undefined,
+          changedBy: { kind: "extension", extensionId },
+        });
+      },
+    };
+
     const api: ServerExtensionAPI = {
       documents,
       tokens,
@@ -861,6 +1199,10 @@ export class ExtensionManager {
       rpc,
       worldSettings,
       extensions,
+      templates,
+      events,
+      audio,
+      combat,
     };
 
     return freezeServerAPI(api);

@@ -1,7 +1,7 @@
 import { useEffect, useCallback, useState } from "preact/hooks";
 import { FaGear } from "react-icons/fa6";
 import { LuX } from "react-icons/lu";
-import { settingsModalOpen } from "../state/ui";
+import { extensionsManagerOpen, settingsModalOpen } from "../state/ui";
 import { currentUser } from "../state/auth";
 import { addToast } from "../state/toasts";
 
@@ -138,7 +138,17 @@ export function SettingsModal() {
               <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
                 Mundo y Respaldos (GM)
               </h3>
-              <div class="flex items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-3">
+              <div class="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    settingsModalOpen.value = false;
+                    extensionsManagerOpen.value = true;
+                  }}
+                  class="rounded border border-accent/40 bg-accent/15 px-3 py-1.5 font-semibold text-accent hover:bg-accent/25"
+                >
+                  Gestionar extensiones
+                </button>
                 <a
                   href="/api/world/export"
                   download="rollforge-world.tar.gz"

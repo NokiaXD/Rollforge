@@ -1,9 +1,11 @@
 import type { IconType } from "react-icons";
 import {
+  FaBoxArchive,
   FaChevronDown,
   FaChevronRight,
   FaComments,
   FaCrown,
+  FaCube,
   FaFloppyDisk,
   FaFolderPlus,
   FaMap,
@@ -29,6 +31,8 @@ const ICON_MAP: Record<string, IconType> = {
   "nf-cod-gear": VscSettingsGear,
   "nf-fa-crown": FaCrown,
   "nf-fa-user": FaUser,
+  "nf-fa-cube": FaCube,
+  "nf-fa-box_archive": FaBoxArchive,
   "nf-fa-window_maximize": LuPanelRight,
   "nf-cod-send": VscSend,
   "nf-fa-folder_plus": FaFolderPlus,

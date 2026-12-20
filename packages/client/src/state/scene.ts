@@ -1,5 +1,15 @@
 import { computed, effect, signal } from "@preact/signals";
-import type { CanvasPingEvent, Scene, SceneEvent, SceneSystem, TokenBar, TokenVision } from "@rollforge/protocol";
+import type {
+  CanvasPingEvent,
+  OwnershipLevel,
+  Scene,
+  SceneEvent,
+  SceneSystem,
+  TokenAura,
+  TokenBar,
+  TokenDisposition,
+  TokenVision,
+} from "@rollforge/protocol";
 import { currentUser } from "./auth";
 import { emitClientHook } from "../extensions/clientHooks";
 import { removeFolder, upsertFolder } from "./folders";
@@ -16,7 +26,8 @@ export type CanvasTool =
   | "template-line"
   | "fog-reveal"
   | "fog-hide"
-  | "wall";
+  | "wall"
+  | "note";
 
 export interface Token {
   id: string;
@@ -28,6 +39,7 @@ export interface Token {
   _rev: number;
   /** userId of the player who owns this token; undefined = GM-only */
   ownerId?: string;
+  ownership?: Record<string, OwnershipLevel> & { default?: OwnershipLevel };
   actorId?: string;
   name?: string;
   img?: string;
@@ -35,6 +47,12 @@ export interface Token {
   hidden?: boolean;
   conditions?: string[];
   vision?: TokenVision;
+  rotation?: number;
+  elevation?: number;
+  disposition?: TokenDisposition;
+  aura?: TokenAura;
+  locked?: boolean;
+  flipX?: boolean;
   flags?: Record<string, Record<string, unknown>>;
 }
 
@@ -54,8 +72,89 @@ export const locks = signal<Map<string, string>>(new Map());
 // brief error banner shown when an intent is rejected. Cleared on next user action.
 export const lastError = signal<string | null>(null);
 export const focusedTokenId = signal<string | null>(null);
+export const hoveredTokenId = signal<string | null>(null);
 export const selectedTokenIds = signal<Set<string>>(new Set());
+export const targetsByUser = signal<Map<string, Set<string>>>(new Map());
+export const targetedTokenIds = computed<Set<string>>(() => {
+  const me = myUserId.value;
+  if (!me) return new Set();
+  const mine = targetsByUser.value.get(me);
+  return mine ? new Set(mine) : new Set();
+});
 export const selectedTileId = signal<string | null>(null);
+
+const TARGET_USER_PALETTE = [
+  0xef4444, // red
+  0xf97316, // orange
+  0xeab308, // yellow
+  0x22c55e, // green
+  0x06b6d4, // cyan
+  0xa855f7, // purple
+  0xec4899, // pink
+  0x3b82f6, // blue
+] as const;
+
+export function targetUserColor(userId: string): number {
+  let hash = 0;
+  for (let i = 0; i < userId.length; i++) {
+    hash = (hash * 31 + userId.charCodeAt(i)) | 0;
+  }
+  const idx = Math.abs(hash) % TARGET_USER_PALETTE.length;
+  return TARGET_USER_PALETTE[idx] ?? 0xef4444;
+}
+
+export function usersTargetingToken(tokenId: string): string[] {
+  const users: string[] = [];
+  for (const [userId, ids] of targetsByUser.value) {
+    if (ids.has(tokenId)) users.push(userId);
+  }
+  return users;
+}
+
+export function computeNextTargets(
+  current: ReadonlySet<string>,
+  tokenId: string,
+  additive: boolean,
+): string[] {
+  if (additive) {
+    const next = new Set(current);
+    if (next.has(tokenId)) next.delete(tokenId);
+    else next.add(tokenId);
+    return [...next];
+  }
+  if (current.size === 1 && current.has(tokenId)) return [];
+  return [tokenId];
+}
+
+export function setUserTargets(sceneId: string, userId: string, tokenIds: readonly string[]): void {
+  if (!userId) return;
+  const next = new Map(targetsByUser.value);
+  if (tokenIds.length === 0) {
+    next.delete(userId);
+  } else {
+    next.set(userId, new Set(tokenIds));
+  }
+  targetsByUser.value = next;
+  const mine = myUserId.value ? [...(next.get(myUserId.value) ?? [])] : [];
+  void emitClientHook("targetsChanged", {
+    sceneId,
+    userId,
+    tokenIds: [...tokenIds],
+    targetedTokenIds: mine,
+  });
+}
+
+export function applyTargetsSnapshot(snapshot?: Record<string, string[]>): void {
+  const next = new Map<string, Set<string>>();
+  if (snapshot) {
+    for (const [userId, ids] of Object.entries(snapshot)) {
+      if (Array.isArray(ids) && ids.length > 0) {
+        next.set(userId, new Set(ids));
+      }
+    }
+  }
+  targetsByUser.value = next;
+}
 export const activeCanvasTool = signal<CanvasTool>("select");
 export const lastCanvasPing = signal<CanvasPingEvent | null>(null);
 
@@ -106,6 +205,18 @@ effect(() => {
 effect(() => {
   const scene = viewedScene.value;
   if (scene) cellSize.value = scene.system.grid.size;
+});
+
+// Emit tokenHovered hook whenever the hovered token changes.
+let lastEmittedHoverId: string | null = null;
+effect(() => {
+  const id = hoveredTokenId.value;
+  if (id === lastEmittedHoverId) return;
+  lastEmittedHoverId = id;
+  void emitClientHook("tokenHovered", {
+    sceneId: currentSceneId.value || null,
+    tokenId: id,
+  });
 });
 
 export function upsertScene(scene: Scene): void {
@@ -165,23 +276,40 @@ export function applyEvent(ev: SceneEvent): void {
         ...t,
         _rev: ev._rev,
         ...(ev.patch.actorId != null ? { actorId: ev.patch.actorId } : {}),
-        ...(ev.patch.name !== undefined ? { name: ev.patch.name } : {}),
-        ...(ev.patch.img !== undefined ? { img: ev.patch.img } : {}),
+        ...(ev.patch.name != null && ev.patch.name !== "" ? { name: ev.patch.name } : {}),
+        ...(ev.patch.img != null && ev.patch.img !== "" ? { img: ev.patch.img } : {}),
+        ...(ev.patch.w !== undefined ? { w: ev.patch.w } : {}),
+        ...(ev.patch.h !== undefined ? { h: ev.patch.h } : {}),
         ...(ev.patch.bars != null ? { bars: ev.patch.bars } : {}),
         ...(ev.patch.ownership !== undefined ? { ownership: ev.patch.ownership } : {}),
         ...(ev.patch.hidden !== undefined ? { hidden: ev.patch.hidden } : {}),
         ...(ev.patch.conditions !== undefined ? { conditions: ev.patch.conditions } : {}),
         ...(ev.patch.vision != null ? { vision: ev.patch.vision } : {}),
+        ...(ev.patch.rotation !== undefined ? { rotation: ev.patch.rotation } : {}),
+        ...(ev.patch.elevation !== undefined ? { elevation: ev.patch.elevation } : {}),
+        ...(ev.patch.disposition !== undefined ? { disposition: ev.patch.disposition } : {}),
+        ...(ev.patch.aura != null ? { aura: ev.patch.aura } : {}),
+        ...(ev.patch.locked !== undefined ? { locked: ev.patch.locked } : {}),
+        ...(ev.patch.flipX !== undefined ? { flipX: ev.patch.flipX } : {}),
         ...(ev.patch.flags !== undefined ? { flags: ev.patch.flags } : {}),
       };
       if (ev.patch.actorId === null || (ev.patch.actorId === undefined && "actorId" in ev.patch)) {
         delete nextToken.actorId;
+      }
+      if (ev.patch.name === null || ev.patch.name === "" || (ev.patch.name === undefined && "name" in ev.patch)) {
+        delete nextToken.name;
+      }
+      if (ev.patch.img === null || ev.patch.img === "" || (ev.patch.img === undefined && "img" in ev.patch)) {
+        delete nextToken.img;
       }
       if (ev.patch.bars === null || (ev.patch.bars === undefined && "bars" in ev.patch)) {
         delete nextToken.bars;
       }
       if (ev.patch.vision === null || (ev.patch.vision === undefined && "vision" in ev.patch)) {
         delete nextToken.vision;
+      }
+      if (ev.patch.aura === null || (ev.patch.aura === undefined && "aura" in ev.patch)) {
+        delete nextToken.aura;
       }
       upsertToken(nextToken);
       return;
@@ -205,11 +333,32 @@ export function applyEvent(ev: SceneEvent): void {
       nextLocks.delete(ev.tokenId);
       locks.value = nextLocks;
       if (focusedTokenId.value === ev.tokenId) focusedTokenId.value = null;
+      if (hoveredTokenId.value === ev.tokenId) hoveredTokenId.value = null;
       if (selectedTokenIds.value.has(ev.tokenId)) {
         const nextSel = new Set(selectedTokenIds.value);
         nextSel.delete(ev.tokenId);
         selectedTokenIds.value = nextSel;
       }
+      let targetsChanged = false;
+      const nextTargets = new Map<string, Set<string>>();
+      for (const [uid, ids] of targetsByUser.value) {
+        if (ids.has(ev.tokenId)) {
+          targetsChanged = true;
+          const filtered = new Set(ids);
+          filtered.delete(ev.tokenId);
+          if (filtered.size > 0) nextTargets.set(uid, filtered);
+        } else {
+          nextTargets.set(uid, ids);
+        }
+      }
+      if (targetsChanged) {
+        targetsByUser.value = nextTargets;
+      }
+      return;
+    }
+    case "TargetsUpdated": {
+      if (ev.sceneId !== currentSceneId.value) return;
+      setUserTargets(ev.sceneId, ev.userId, ev.tokenIds);
       return;
     }
     case "CanvasPing": {
@@ -266,9 +415,11 @@ export function applyEvent(ev: SceneEvent): void {
   }
 }
 
-export function resetScene(seed: Token[]): void {
+export function resetScene(seed: Token[], initialTargets?: Record<string, string[]>): void {
   tokens.value = new Map(seed.map((t) => [t.id, t]));
   locks.value = new Map();
   selectedTokenIds.value = new Set();
   focusedTokenId.value = null;
+  hoveredTokenId.value = null;
+  applyTargetsSnapshot(initialTargets);
 }

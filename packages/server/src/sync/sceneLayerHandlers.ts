@@ -4,6 +4,7 @@ import type {
   Intent,
   SceneSystem,
   SceneUpdatedEvent,
+  UserRole,
   WallSegment,
 } from "@rollforge/protocol";
 import type { SceneDoc, SceneState } from "./sceneState";
@@ -12,7 +13,7 @@ export interface SceneLayerHandlerDeps {
   io: SocketIOServer;
   socket: Socket;
   userId: string;
-  role: "GM" | "Player" | null;
+  role: UserRole | null;
   isGM: boolean;
   state: SceneState;
 }
@@ -87,10 +88,12 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
         return true;
       }
 
-      const key = intent.target as "drawings" | "templates" | "tiles" | "walls" | "lights";
+      const key = intent.target as "drawings" | "templates" | "tiles" | "walls" | "lights" | "notes";
       const existing = (scene.system[key] as unknown[] | undefined) ?? [];
       const stamped =
-        key === "drawings" || key === "templates" ? { ...item, authorId: userId } : item;
+        key === "drawings" || key === "templates" || key === "notes"
+          ? { ...item, authorId: userId }
+          : item;
       const updated = state.patchSceneSystem(intent.sceneId, {
         [key]: [...existing, stamped],
       } as Partial<SceneSystem>);
@@ -119,7 +122,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
         return true;
       }
 
-      const key = intent.target as "drawings" | "templates" | "tiles" | "walls" | "lights";
+      const key = intent.target as "drawings" | "templates" | "tiles" | "walls" | "lights" | "notes";
       const existing = (scene.system[key] as Array<{ id: string; authorId?: string }> | undefined) ?? [];
       const targetItem = existing.find((x) => x.id === intent.itemId);
       if (!targetItem) return true;

@@ -17,7 +17,7 @@ import { viewedScene } from "../state/scene";
 import { folders as foldersSignal } from "../state/folders";
 import { createSceneRequest, updateSceneRequest } from "../net/socket";
 import { listAssets, uploadImage, type AssetInfo } from "../net/uploads";
-import type { BackgroundFit, Folder, Scene, SceneSystem } from "@rollforge/protocol";
+import type { BackgroundFit, DiagonalRule, Folder, GridType, Scene, SceneSystem } from "@rollforge/protocol";
 import {
   BG_COLOR_PRESETS,
   GRID_COLOR_PRESETS,
@@ -28,7 +28,7 @@ import {
   slugifySceneId,
   tilesForImageSize,
 } from "./sceneFormUtils";
-import { computeHexGridSegments } from "../canvas/grid";
+import { computeHexGridSegments, computePointyHexGridSegments } from "../canvas/grid";
 
 type SceneTab = "general" | "background" | "grid" | "scale";
 type BgMode = "image" | "color";
@@ -94,8 +94,11 @@ function SceneForm({
       ? "#" + scene.system.grid.color.toString(16).padStart(6, "0")
       : "#2c313a",
   );
-  const [gridType, setGridType] = useState<"square" | "hex">(
+  const [gridType, setGridType] = useState<GridType>(
     scene?.system.grid.type ?? "square",
+  );
+  const [diagonalRule, setDiagonalRule] = useState<DiagonalRule>(
+    scene?.system.diagonalRule ?? "5-5-5",
   );
 
   const [bgMode, setBgMode] = useState<BgMode>(initialBgMode);
@@ -400,6 +403,7 @@ function SceneForm({
           offsetY: finalGridOffsetY,
           alpha: finalGridAlpha,
         },
+        diagonalRule,
         cellLength: cl,
         units,
       };
@@ -429,6 +433,7 @@ function SceneForm({
         offsetY: finalGridOffsetY,
         alpha: finalGridAlpha,
       },
+      diagonalRule,
       cellLength: cl,
       units,
       ...(scene.system.order !== undefined ? { order: scene.system.order } : {}),
@@ -438,6 +443,7 @@ function SceneForm({
       ...(scene.system.fog !== undefined ? { fog: scene.system.fog } : {}),
       ...(scene.system.walls !== undefined ? { walls: scene.system.walls } : {}),
       ...(scene.system.lights !== undefined ? { lights: scene.system.lights } : {}),
+      ...(scene.system.notes !== undefined ? { notes: scene.system.notes } : {}),
     };
     updateSceneRequest(scene.id, name.trim() || scene.name, system, img, folderId);
     sceneAlignmentPreview.value = null;
@@ -758,12 +764,29 @@ function SceneForm({
                 <select
                   value={gridType}
                   onChange={(e) =>
-                    setGridType((e.target as HTMLSelectElement).value as "square" | "hex")
+                    setGridType((e.target as HTMLSelectElement).value as GridType)
                   }
                   class="custom-select rounded-md border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white outline-none focus:border-accent"
                 >
                   <option value="square">Cuadrada</option>
                   <option value="hex">Hexagonal (flat-top)</option>
+                  <option value="hex-pointy">Hexagonal (pointy-top)</option>
+                  <option value="gridless">Sin rejilla (gridless)</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-1.5 text-[11px]">
+                <span class="text-muted">Regla de distancia diagonal</span>
+                <select
+                  value={diagonalRule}
+                  onChange={(e) =>
+                    setDiagonalRule((e.target as HTMLSelectElement).value as DiagonalRule)
+                  }
+                  class="custom-select rounded-md border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white outline-none focus:border-accent"
+                >
+                  <option value="5-5-5">Equidistante (5-5-5 / Chebyshev)</option>
+                  <option value="5-10-5">Alternada (5-10-5)</option>
+                  <option value="euclidean">Euclídea exacta</option>
                 </select>
               </label>
 
@@ -1310,7 +1333,7 @@ function GridAlignmentPreview({
   onChangeOffset,
   onReset,
 }: {
-  gridType: "square" | "hex";
+  gridType: GridType;
   gridSize: number;
   gridColor: string;
   gridAlpha: number;
@@ -1329,7 +1352,9 @@ function GridAlignmentPreview({
     () =>
       gridType === "hex"
         ? computeHexGridSegments(520, 128, cell, offsetX, offsetY)
-        : [],
+        : gridType === "hex-pointy"
+          ? computePointyHexGridSegments(520, 128, cell, offsetX, offsetY)
+          : [],
     [gridType, cell, offsetX, offsetY],
   );
 
@@ -1377,7 +1402,7 @@ function GridAlignmentPreview({
           setDragging(false);
         }}
       >
-        {gridType === "hex" ? (
+        {gridType === "hex" || gridType === "hex-pointy" ? (
           <svg
             viewBox="0 0 520 128"
             preserveAspectRatio="xMidYMid slice"

@@ -112,10 +112,16 @@ describe("compendium extension, booted from disk", () => {
 
     const ids: string[] = [];
     const allNine = new Promise<void>((resolve) => {
-      sub.on("event", (ev: { type: string; document?: { id: string } }) => {
-        if ((ev.type === "DocumentCreated" || ev.type === "DocumentUpdated") && ev.document) {
+      sub.on("event", (ev: { type: string; document?: { id: string; type?: string } }) => {
+        // Other extensions loaded from the same directory (cpr seeds its own
+        // packs in the background right after boot) emit DocumentCreated on
+        // this channel too; only count the compendium's pack entries.
+        if (
+          (ev.type === "DocumentCreated" || ev.type === "DocumentUpdated") &&
+          ev.document?.type === "compendium-actor"
+        ) {
           ids.push(ev.document.id);
-          if (ids.length >= 9) resolve();
+          if (new Set(ids).size >= 9) resolve();
         }
       });
     });

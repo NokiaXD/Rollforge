@@ -6,6 +6,7 @@ import {
   LuCloud,
   LuImage,
   LuLocateFixed,
+  LuMapPin,
   LuMousePointer,
   LuPencil,
   LuSlash,
@@ -38,6 +39,7 @@ const TOOLS: ToolItem[] = [
   { id: "fog-reveal", icon: LuSun, title: "Revelar niebla", gmOnly: true },
   { id: "fog-hide", icon: LuCloud, title: "Ocultar niebla", gmOnly: true },
   { id: "wall", icon: LuBrickWall, title: "Dibujar pared", gmOnly: true },
+  { id: "note", icon: LuMapPin, title: "Colocar pin / nota vinculada a diario (GM: Shift para oculto)" },
 ];
 
 export function CanvasToolbar() {

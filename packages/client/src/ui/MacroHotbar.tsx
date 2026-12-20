@@ -1,10 +1,12 @@
 import { useEffect, useState } from "preact/hooks";
-import type { Macro } from "@rollforge/protocol";
-import { fetchDocuments, listDocumentsByType } from "../state/documents";
+import { roleHasPermission, type Macro } from "@rollforge/protocol";
+import { fetchDocuments, listDocumentsByType, documents } from "../state/documents";
 import { currentUser } from "../state/auth";
+import { currentSceneId, tokens, viewedScene } from "../state/scene";
 import { httpDeleteDocument, httpPatchDocument, httpPostDocument } from "../extensions/documentTransport";
 import { sendChatMessage } from "../net/socket";
 import { addToast } from "../state/toasts";
+import { worldPermissions } from "../state/permissions";
 
 const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
 
@@ -15,10 +17,11 @@ function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 export function MacroHotbar() {
-  const userId = currentUser.value?.id;
+  const userId = currentUser.value?.username;
   const [editingSlot, setEditingSlot] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [command, setCommand] = useState("");
+  const [kind, setKind] = useState<"chat" | "script">("chat");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -35,7 +38,50 @@ export function MacroHotbar() {
   const runSlot = (slot: number) => {
     const m = bySlot.get(slot);
     if (!m || !m.system?.command?.trim()) return;
-    sendChatMessage(m.system.command.trim());
+    const code = m.system.command.trim();
+    if (m.system.kind === "script") {
+      const role = currentUser.value?.role;
+      if (!roleHasPermission(role, "useScriptMacros", worldPermissions.value)) {
+        addToast({ text: "Tu rol no tiene permiso para ejecutar macros de script.", kind: "error" });
+        return;
+      }
+      try {
+        const helperApi = {
+          chat: { send: (msg: string) => sendChatMessage(msg) },
+          documents: {
+            get: (id: string) => documents.value.get(id) ?? null,
+            list: () => [...documents.value.values()],
+          },
+          scene: {
+            id: currentSceneId.value,
+            current: viewedScene.value,
+            tokens: [...tokens.value.values()],
+          },
+          toast: (text: string, kind: "info" | "error" = "info") => addToast({ text, kind }),
+        };
+        const fn = new Function("api", "scene", "tokens", "sendChat", code) as (
+          api: typeof helperApi,
+          scene: unknown,
+          toks: unknown,
+          sendChat: (msg: string) => void,
+        ) => unknown;
+        void Promise.resolve(fn(helperApi, viewedScene.value, [...tokens.value.values()], (msg) => sendChatMessage(msg))).catch(
+          (err: unknown) => {
+            addToast({
+              text: `Error en macro "${m.name}": ${err instanceof Error ? err.message : String(err)}`,
+              kind: "error",
+            });
+          },
+        );
+      } catch (err) {
+        addToast({
+          text: `Error en macro "${m.name}": ${err instanceof Error ? err.message : String(err)}`,
+          kind: "error",
+        });
+      }
+      return;
+    }
+    sendChatMessage(code);
   };
 
   useEffect(() => {
@@ -57,6 +103,7 @@ export function MacroHotbar() {
     setEditingSlot(slot);
     setName(existing?.name ?? `Macro ${slot}`);
     setCommand(existing?.system?.command ?? "/roll 1d20");
+    setKind(existing?.system?.kind ?? "chat");
   };
 
   const save = async () => {
@@ -67,14 +114,14 @@ export function MacroHotbar() {
       if (existing) {
         await httpPatchDocument(existing.id, {
           name: name.trim() || `Macro ${editingSlot}`,
-          system: { command: command.trim(), slot: editingSlot },
+          system: { command: command.trim(), kind, slot: editingSlot },
         });
       } else {
         await httpPostDocument({
           id: `macro-${crypto.randomUUID().slice(0, 8)}`,
           type: "Macro",
           name: name.trim() || `Macro ${editingSlot}`,
-          system: { command: command.trim(), slot: editingSlot },
+          system: { command: command.trim(), kind, slot: editingSlot },
           ownership: userId ? { [userId]: "OWNER", default: "NONE" } : { default: "OWNER" },
         });
       }
@@ -130,6 +177,22 @@ export function MacroHotbar() {
       {editingSlot !== null && (
         <div class="absolute bottom-12 left-1/2 -translate-x-1/2 w-72 rounded-lg border border-white/15 bg-[#181a1f] p-3 shadow-2xl text-xs text-[#e7e9ee] space-y-2">
           <div class="font-semibold text-white">Macro — Slot {editingSlot}</div>
+          <div class="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => setKind("chat")}
+              class={`flex-1 rounded px-2 py-1 text-[10px] ${kind === "chat" ? "bg-accent text-white font-semibold" : "bg-white/5 text-muted"}`}
+            >
+              Chat / Comando
+            </button>
+            <button
+              type="button"
+              onClick={() => setKind("script")}
+              class={`flex-1 rounded px-2 py-1 text-[10px] ${kind === "script" ? "bg-accent text-white font-semibold" : "bg-white/5 text-muted"}`}
+            >
+              Script (JS)
+            </button>
+          </div>
           <input
             type="text"
             value={name}
@@ -137,13 +200,23 @@ export function MacroHotbar() {
             placeholder="Nombre corto"
             class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-white"
           />
-          <input
-            type="text"
-            value={command}
-            onInput={(e) => setCommand(e.currentTarget.value)}
-            placeholder="/roll 1d20+5"
-            class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 font-mono text-white"
-          />
+          {kind === "script" ? (
+            <textarea
+              rows={4}
+              value={command}
+              onInput={(e) => setCommand(e.currentTarget.value)}
+              placeholder={'api.chat.send("/roll 1d20");\napi.toast("Listo");'}
+              class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 font-mono text-[11px] text-white"
+            />
+          ) : (
+            <input
+              type="text"
+              value={command}
+              onInput={(e) => setCommand(e.currentTarget.value)}
+              placeholder="/roll 1d20+5"
+              class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 font-mono text-white"
+            />
+          )}
           <div class="flex items-center justify-between gap-1.5">
             {bySlot.has(editingSlot) ? (
               <button

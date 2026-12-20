@@ -5,7 +5,26 @@ import { folderDeleteConfirm } from "../state/ui";
 import { currentUser } from "../state/auth";
 import { folders as foldersSignal } from "../state/folders";
 import { scenes as scenesSignal } from "../state/scenes";
+import { documents as documentsSignal } from "../state/documents";
 import { deleteFolderRequest } from "../net/socket";
+
+function scopeLabel(scope: string | undefined): string {
+  switch (scope) {
+    case "Actor":
+      return "actor(es)";
+    case "Item":
+      return "ítem(s)";
+    case "Journal":
+      return "diario(s)";
+    case "RollTable":
+      return "tabla(s)";
+    case undefined:
+    case "Scene":
+      return "escena(s)";
+    default:
+      return "documento(s)";
+  }
+}
 
 export function FolderDeleteModal() {
   const folderId = folderDeleteConfirm.value;
@@ -28,7 +47,18 @@ export function FolderDeleteModal() {
   const folder = foldersSignal.value.get(folderId);
   if (!folder) return null;
 
-  const affectedScenes = [...scenesSignal.value.values()].filter((s) => s.system.folder === folderId);
+  const scope = folder.system?.scope;
+  const isSceneScope = !scope || scope === "Scene";
+  const affectedCount = isSceneScope
+    ? [...scenesSignal.value.values()].filter((s) => s.system.folder === folderId).length
+    : [...documentsSignal.value.values()].filter((d) => {
+        if (d.type === "Scene" || d.type === "Folder") return false;
+        const sys = d.system as { folder?: unknown } | undefined;
+        return sys?.folder === folderId;
+      }).length;
+  const affectedSubfolders = [...foldersSignal.value.values()].filter(
+    (f) => f.id !== folderId && f.system?.parent === folderId,
+  );
 
   return (
     <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
@@ -47,7 +77,10 @@ export function FolderDeleteModal() {
             ¿Borrar la carpeta <strong class="text-white">"{folder.name}"</strong>?
           </p>
           <ul class="space-y-1 text-[11px] text-muted">
-            <li>· {affectedScenes.length} escena(s) quedarán sin carpeta.</li>
+            <li>· {affectedCount} {scopeLabel(scope)} quedarán sin carpeta.</li>
+            {affectedSubfolders.length > 0 && (
+              <li>· {affectedSubfolders.length} subcarpeta(s) subirán al nivel superior.</li>
+            )}
           </ul>
           <p class="text-[11px] text-amber-300/80">Esta acción no se puede deshacer.</p>
         </div>

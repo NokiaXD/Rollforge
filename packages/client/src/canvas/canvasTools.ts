@@ -7,6 +7,7 @@ import {
   tokens,
 } from "../state/scene";
 import { currentUser } from "../state/auth";
+import { documents } from "../state/documents";
 import { sendIntent } from "../net/socket";
 
 function uid(prefix: string): string {
@@ -72,6 +73,36 @@ export class CanvasToolsController {
         x: world.x,
         y: world.y,
         ...(isGM && e.shiftKey ? { pull: true } : {}),
+      });
+      return;
+    }
+
+    if (tool === "note") {
+      const journals = [...documents.value.values()].filter((d) => d.type === "Journal");
+      const hint =
+        journals.length > 0
+          ? `Texto de la nota (o ID de diario: ${journals.slice(0, 3).map((j) => j.id).join(", ")}):`
+          : "Texto de la nota / pin en el mapa:";
+      const raw = window.prompt(hint);
+      if (!raw || !raw.trim()) return;
+      const trimmed = raw.trim();
+      const matchedJournal = journals.find(
+        (j) => j.id === trimmed || j.name.toLowerCase() === trimmed.toLowerCase(),
+      );
+      sendIntent({
+        type: "AddSceneAnnotation",
+        sceneId,
+        target: "notes",
+        item: {
+          id: uid("note"),
+          x: world.x,
+          y: world.y,
+          text: matchedJournal ? matchedJournal.name : trimmed,
+          ...(matchedJournal ? { journalId: matchedJournal.id } : {}),
+          icon: matchedJournal ? "J" : "N",
+          color: "#f59e0b",
+          hidden: isGM && e.shiftKey,
+        },
       });
       return;
     }

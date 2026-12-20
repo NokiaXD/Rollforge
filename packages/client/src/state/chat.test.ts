@@ -1,6 +1,8 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   appendMessage,
+  updateMessage,
+  removeMessage,
   replaceMessages,
   chatDraft,
   chatOpen,
@@ -47,5 +49,22 @@ describe("chat state", () => {
     expect(chatOpen.value).toBe(true);
     toggleChat(false);
     expect(chatOpen.value).toBe(false);
+  });
+
+  it("updateMessage replaces an existing message by id and ignores unknown ids", () => {
+    appendMessage(event(1, "old"));
+    appendMessage(event(2, "stay"));
+    updateMessage({ ...event(1, "updated"), card: { extensionId: "ext", kind: "k", data: { ok: true } } });
+    updateMessage(event(99, "missing"));
+    expect(messages.value.map((m) => m.text)).toEqual(["updated", "stay"]);
+    expect(messages.value[0]?.card?.data).toEqual({ ok: true });
+  });
+
+  it("removeMessage drops the matching message id", () => {
+    appendMessage(event(1, "a"));
+    appendMessage(event(2, "b"));
+    removeMessage("id-1");
+    removeMessage("id-missing");
+    expect(messages.value.map((m) => m.id)).toEqual(["id-2"]);
   });
 });

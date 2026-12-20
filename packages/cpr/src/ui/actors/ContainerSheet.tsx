@@ -1,8 +1,9 @@
 import type { Document } from "@rollforge/protocol";
-import { getApi, h, useCallback, useEffect, useState } from "../../host";
+import { getApi, h, useCallback, useEffect, useMemo, useState } from "../../host";
 import type { CprContainerSystem, CprItemType } from "../../shared/datamodels";
 import { createDefaultItemSystem } from "../../shared/datamodels";
 import { LedgerModal } from "../character/LedgerModal";
+import { createActorDropZone } from "../common/actorDrop";
 
 type ContainerType = "shop" | "loot" | "stash" | "custom";
 
@@ -198,8 +199,13 @@ export function ContainerSheet({ documentId }: { documentId: string }) {
   const canDelete = isGm || (cfg.containerType === "custom" && cfg.playersDelete);
   const canMove = isGm || cfg.containerType !== "custom" || cfg.playersMove;
 
+  const dropZone = useMemo(
+    () => createActorDropZone(api, documentId, refreshChildren, (msg) => setError(msg)),
+    [api, documentId, refreshChildren],
+  );
+
   return (
-    <div class="cpr-root cpr-sheet">
+    <div class="cpr-root cpr-sheet" {...dropZone}>
       {error ? (
         <div style={{ background: "#7f1d1d", color: "#fff", padding: "4px 8px", fontSize: "12px" }}>
           {error}

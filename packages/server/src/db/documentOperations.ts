@@ -1,5 +1,5 @@
 import type { Server as SocketIOServer } from "socket.io";
-import type { Document, ChangeOrigin } from "@rollforge/protocol";
+import type { Document, ChangeOrigin, CombatDoc, CombatSystem, CombatTurnPayload } from "@rollforge/protocol";
 import type { HooksEngine } from "@rollforge/extension-api";
 import type { DocumentStore } from "./documentStore";
 import type { SceneState } from "../sync/sceneState";
@@ -145,6 +145,18 @@ export async function deleteDocumentWithCascade(
   }
 
   if (opts.hooks) {
+    if (existing.type === "Combat") {
+      const combatDoc = existing as CombatDoc;
+      if ((combatDoc.system as CombatSystem | undefined)?.active) {
+        const endPayload: CombatTurnPayload = {
+          combat: combatDoc,
+          combatant: null,
+          round: combatDoc.system.round,
+          turn: combatDoc.system.turn,
+        };
+        await opts.hooks.emit("onCombatEnd", endPayload);
+      }
+    }
     await opts.hooks.emit("documentDeleted", {
       doc: existing,
       changedBy: opts.changedBy,

@@ -1,4 +1,12 @@
-import type { Document, OwnershipLevel } from "@rollforge/protocol";
+import {
+  DEFAULT_WORLD_PERMISSIONS,
+  roleHasPermission,
+  type Document,
+  type OwnershipLevel,
+  type PermissionKey,
+  type UserRole,
+  type WorldPermissions,
+} from "@rollforge/protocol";
 
 export type ActionType =
   | "MoveToken"
@@ -8,9 +16,13 @@ export type ActionType =
   | "ReadDocument"
   | "EditDocument";
 
-// Actions that don't bind to a Document — chat sends, future broadcasts.
-// Kept narrow so future GM-only chat commands slot in with a typo-resistant check.
-export type NonDocActionType = "SendChatMessage" | "SendWhisper";
+// Actions that don't bind to a Document — chat sends, whispers, drawing, scripts, etc.
+export type NonDocActionType = "SendChatMessage" | "SendWhisper" | PermissionKey;
+
+const NON_DOC_TO_PERMISSION: Record<string, PermissionKey> = {
+  SendChatMessage: "sendChat",
+  SendWhisper: "sendWhisper",
+};
 
 const RANK: Record<OwnershipLevel, number> = {
   NONE: 0,
@@ -48,11 +60,21 @@ export function authorize(
   return levelSatisfies(level, requiredLevelFor(action));
 }
 
-// any authenticated user can chat. Future system hooks (Paso 12) tighten this.
-// Returning true unconditionally today keeps the handler routing single-code-path.
-export function authorizeAction(_userId: string, _action: NonDocActionType, isGM: boolean): boolean {
-  if (isGM) return true;
-  return true;
+export function authorizeAction(
+  _userId: string,
+  action: NonDocActionType,
+  roleOrIsGM: boolean | UserRole | null,
+  worldPermissions: WorldPermissions = DEFAULT_WORLD_PERMISSIONS,
+): boolean {
+  const role: UserRole | null =
+    typeof roleOrIsGM === "boolean"
+      ? roleOrIsGM
+        ? "GM"
+        : "Player"
+      : roleOrIsGM;
+  if (role === "GM") return true;
+  const key = NON_DOC_TO_PERMISSION[action] ?? (action as PermissionKey);
+  return roleHasPermission(role, key, worldPermissions);
 }
 
 export function canEditOwnership(isGM: boolean): boolean {

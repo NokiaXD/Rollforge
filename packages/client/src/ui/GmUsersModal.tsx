@@ -1,9 +1,16 @@
 import { useState, useEffect, useCallback } from "preact/hooks";
 import { FaShieldHalved } from "react-icons/fa6";
 import { LuX } from "react-icons/lu";
+import {
+  ALL_USER_ROLES,
+  PERMISSION_LABELS,
+  type PermissionKey,
+  type UserRole,
+} from "@rollforge/protocol";
 import { users as usersSignal, currentUser, type PublicUser } from "../state/auth";
 import { gmUsersModalOpen } from "../state/ui";
-import { listUsers, gmResetPassword, gmDeleteUser } from "../net/auth";
+import { listUsers, gmResetPassword, gmDeleteUser, gmSetUserRole } from "../net/auth";
+import { loadWorldPermissions, saveWorldPermissions, worldPermissions } from "../state/permissions";
 
 const MIN_PASSWORD_LEN = 8;
 
@@ -38,7 +45,38 @@ export function GmUsersModal() {
 
   useEffect(() => {
     void refresh();
+    void loadWorldPermissions();
   }, [refresh]);
+
+  const onChangeRole = async (username: string, role: UserRole) => {
+    if (busy) return;
+    setBusy(true);
+    setFeedback(null);
+    const err = await gmSetUserRole(username, role);
+    setBusy(false);
+    if (err) {
+      setFeedback({
+        kind: "err",
+        text:
+          err.code === "cannot-demote-last-gm"
+            ? "No puedes quitar el rol GM al último GM."
+            : `Error: ${err.code}`,
+      });
+      return;
+    }
+    setFeedback({ kind: "ok", text: `Rol de "${username}" cambiado a ${role}.` });
+    await refresh();
+  };
+
+  const onChangePermission = async (key: PermissionKey, role: UserRole) => {
+    const next = { ...worldPermissions.value, [key]: role };
+    const ok = await saveWorldPermissions(next);
+    setFeedback(
+      ok
+        ? { kind: "ok", text: `Permiso "${PERMISSION_LABELS[key]}" actualizado.` }
+        : { kind: "err", text: "No se pudo guardar la matriz de permisos." },
+    );
+  };
 
   const submitReset = async (e: Event) => {
     e.preventDefault();
@@ -111,9 +149,41 @@ export function GmUsersModal() {
                 list={usersSignal.value}
                 currentUsername={currentUser.value?.username ?? ""}
                 onDelete={onDelete}
+                onChangeRole={onChangeRole}
                 busy={busy}
               />
             )}
+          </section>
+
+          {/* World Permissions Matrix */}
+          <section class="rounded-lg border border-white/10 bg-black/30 p-4 space-y-2.5">
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
+              Permisos por rol (Mundo)
+            </h3>
+            <div class="space-y-1.5">
+              {(Object.keys(PERMISSION_LABELS) as PermissionKey[]).map((key) => (
+                <div
+                  key={key}
+                  class="flex items-center justify-between gap-2 border-b border-white/5 py-1 text-[11px] last:border-b-0"
+                >
+                  <span class="text-white/90">{PERMISSION_LABELS[key]}</span>
+                  <select
+                    value={worldPermissions.value[key]}
+                    disabled={currentUser.value?.role !== "GM"}
+                    onChange={(e) =>
+                      void onChangePermission(key, (e.currentTarget as HTMLSelectElement).value as UserRole)
+                    }
+                    class="rounded border border-white/15 bg-[#14171c] px-2 py-0.5 text-[11px] text-white"
+                  >
+                    {ALL_USER_ROLES.map((r) => (
+                      <option key={r} value={r}>
+                        {r}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ))}
+            </div>
           </section>
 
           {/* Reset Password */}
@@ -177,11 +247,13 @@ function UserTable({
   list,
   currentUsername,
   onDelete,
+  onChangeRole,
   busy,
 }: {
   list: PublicUser[];
   currentUsername: string;
   onDelete: (username: string) => void;
+  onChangeRole: (username: string, role: UserRole) => void;
   busy: boolean;
 }) {
   if (list.length === 0) {
@@ -207,15 +279,20 @@ function UserTable({
                 {isSelf && <span class="ml-1.5 text-[10px] text-muted">(tú)</span>}
               </td>
               <td class="py-2">
-                <span
-                  class={`rounded px-1.5 py-0.2 text-[10px] font-bold uppercase ${
-                    u.role === "GM"
-                      ? "bg-amber-500/20 text-amber-300"
-                      : "bg-blue-500/20 text-blue-300"
-                  }`}
+                <select
+                  value={u.role}
+                  disabled={busy || currentUser.value?.role !== "GM"}
+                  onChange={(e) =>
+                    onChangeRole(u.username, (e.currentTarget as HTMLSelectElement).value as UserRole)
+                  }
+                  class="rounded border border-white/15 bg-[#14171c] px-1.5 py-0.5 text-[10px] font-bold uppercase text-white"
                 >
-                  {u.role}
-                </span>
+                  {ALL_USER_ROLES.map((r) => (
+                    <option key={r} value={r}>
+                      {r}
+                    </option>
+                  ))}
+                </select>
               </td>
               <td class="py-2 text-right text-muted">
                 {new Date(u.createdAt).toISOString().slice(0, 10)}

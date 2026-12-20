@@ -1,8 +1,10 @@
 import { useEffect, useState } from "preact/hooks";
+import { LuCrosshair } from "react-icons/lu";
 import type { ClientSceneToken } from "@rollforge/extension-api";
 import { getViewport, onViewportReady } from "../canvas/currentViewport";
 import { tokenHudButtons } from "../extensions/clientTokenHud";
-import { selectedTokenIds, tokens } from "../state/scene";
+import { cellSize, selectedTokenIds, targetedTokenIds, tokens } from "../state/scene";
+import { toggleTargetRequest } from "../net/socket";
 import { Icon } from "./Icon";
 
 export function TokenHud() {
@@ -28,12 +30,14 @@ export function TokenHud() {
     return () => cleanupVp?.();
   }, []);
 
-  if (selectedIds.size !== 1 || buttons.length === 0) return null;
+  if (selectedIds.size !== 1) return null;
   const tokenId = selectedIds.values().next().value;
   if (!tokenId) return null;
   const token = tokens.value.get(tokenId);
   const vp = getViewport();
   if (!token || !vp) return null;
+
+  const isTargeted = targetedTokenIds.value.has(token.id);
 
   const snapshot: ClientSceneToken = {
     id: token.id,
@@ -48,9 +52,9 @@ export function TokenHud() {
   };
 
   const visible = buttons.filter((b) => (b.registration.when ? b.registration.when(snapshot) : true));
-  if (visible.length === 0) return null;
 
-  const anchor = vp.toScreen(token.x + token.w / 2, token.y - token.h / 2);
+  const cell = cellSize.value;
+  const anchor = vp.toScreen(token.x + (token.w * cell) / 2, token.y - (token.h * cell) / 2);
 
   return (
     <div
@@ -60,6 +64,19 @@ export function TokenHud() {
         top: `${Math.round(anchor.y)}px`,
       }}
     >
+      <button
+        type="button"
+        title={isTargeted ? "Dejar de apuntar (T)" : "Apuntar objetivo (T)"}
+        onClick={(e) => toggleTargetRequest(token.sceneId, token.id, e.shiftKey)}
+        class={`flex items-center gap-1.5 rounded px-2 py-1 text-xs transition-colors ${
+          isTargeted
+            ? "bg-red-500/25 text-red-200 ring-1 ring-red-500/50 hover:bg-red-500/35"
+            : "text-slate-200 hover:bg-white/10 hover:text-white"
+        }`}
+      >
+        <LuCrosshair className="h-3.5 w-3.5" aria-hidden="true" />
+        <span>{isTargeted ? "Objetivo" : "Apuntar"}</span>
+      </button>
       {visible.map(({ extensionId, registration }) => {
         const Custom = registration.component;
         if (Custom) {

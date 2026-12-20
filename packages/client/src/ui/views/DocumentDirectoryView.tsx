@@ -1,22 +1,48 @@
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import type { Document, Folder } from "@rollforge/protocol";
+import { LuFolder, LuFolderPlus } from "react-icons/lu";
 import {
   documents,
   fetchDocuments,
   removeDocument,
   upsertDocument,
 } from "../../state/documents";
-import { buildFolderTree, folders, upsertFolder, type FolderTreeNode } from "../../state/folders";
+import {
+  buildFolderTree,
+  createFolder,
+  folders,
+  upsertFolder,
+  type FolderTreeNode,
+} from "../../state/folders";
 import { documentTypes, type DocumentTypeEntry } from "../../state/extensionSources";
 import { currentUser } from "../../state/auth";
 import {
   httpDeleteDocument,
+  httpPatchDocument,
   httpPostDocument,
 } from "../../extensions/documentTransport";
-import { makeDocumentDraggable } from "../../state/dragDrop";
-import { openContextMenu, openDocument, openOwnershipModal } from "../../state/ui";
+import {
+  DOCUMENT_DRAG_MIME,
+  makeDocumentDraggable,
+  readDocumentDrop,
+} from "../../state/dragDrop";
+import {
+  folderDeleteConfirm,
+  folderFormModal,
+  openContextMenu,
+  openDocument,
+  openOwnershipModal,
+  type ContextMenuItem,
+} from "../../state/ui";
 import { addToast } from "../../state/toasts";
 import { Icon } from "../Icon";
+
+const ROOT_DROP_ID = "__root__";
+
+function getDocFolderId(doc: Document): string | null {
+  const sys = doc.system as { folder?: unknown } | undefined;
+  return typeof sys?.folder === "string" && sys.folder ? sys.folder : null;
+}
 
 export interface DocumentDirectoryViewProps {
   mode: "campaign" | "compendium";
@@ -46,8 +72,18 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
   const [selectedBase, setSelectedBase] = useState<"all" | "Actor" | "Item">("all");
   const [newName, setNewName] = useState("");
   const [newType, setNewType] = useState<string>("");
+  const [newFolderId, setNewFolderId] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [expandedFolders, setExpandedFolders] = useState<Record<string, boolean>>({});
+  const [dragOverTarget, setDragOverTarget] = useState<string | null>(null);
+  const nameInputRef = useRef<HTMLInputElement>(null);
+
+  const folderScope = mode === "compendium" ? "compendium" : (base ?? "Actor");
+  const canManageFolders = mode === "campaign" && isGM;
+  const scopedFolders = [...folders.value.values()]
+    .filter((f) => f.system?.scope === folderScope)
+    .sort((a, b) => a.name.localeCompare(b.name));
+  const scopedFolderIds = new Set(scopedFolders.map((f) => f.id));
 
   const allTypes = documentTypes.value;
   const typeMetaById = new Map<string, DocumentTypeEntry>();
@@ -106,6 +142,12 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
     }
   }, [mode, matchingTypeIds.join(","), newType]);
 
+  useEffect(() => {
+    if (newFolderId && !scopedFolderIds.has(newFolderId)) {
+      setNewFolderId("");
+    }
+  }, [newFolderId, scopedFolders.map((f) => f.id).join(",")]);
+
   const typeLabel = (typeId: string): string => {
     const meta = typeMetaById.get(typeId);
     return meta?.label ?? typeId;
@@ -149,9 +191,27 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
       });
       const created = body as Document | null;
       if (created && typeof created.id === "string") {
-        upsertDocument(created);
+        let finalDoc = created;
+        const targetFolder =
+          newFolderId && scopedFolderIds.has(newFolderId) ? newFolderId : null;
+        if (targetFolder) {
+          try {
+            const { body: patchedBody } = await httpPatchDocument(created.id, {
+              "system.folder": targetFolder,
+            });
+            if (patchedBody && typeof (patchedBody as Document).id === "string") {
+              finalDoc = patchedBody as Document;
+            }
+          } catch (err) {
+            addToast({
+              text: err instanceof Error ? err.message : "No se pudo asignar la carpeta",
+              kind: "error",
+            });
+          }
+        }
+        upsertDocument(finalDoc);
         setNewName("");
-        openDocument(created.id);
+        openDocument(finalDoc.id);
       }
     } catch (err) {
       addToast({
@@ -222,9 +282,62 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
     }
   };
 
+  const moveDocToFolder = async (doc: Document, targetFolderId: string | null) => {
+    if (!canManageFolders || busy) return;
+    if (getDocFolderId(doc) === targetFolderId) return;
+    setBusy(true);
+    try {
+      const { body } = await httpPatchDocument(doc.id, {
+        "system.folder": targetFolderId,
+      });
+      const updated = body as Document | null;
+      if (updated && typeof updated.id === "string") {
+        upsertDocument(updated);
+      }
+    } catch (err) {
+      addToast({
+        text: err instanceof Error ? err.message : "No se pudo mover a la carpeta",
+        kind: "error",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const makeFolderDropHandlers = (targetFolderId: string | null, dropKey: string) => {
+    if (!canManageFolders) return {};
+    return {
+      onDragOver: (e: DragEvent) => {
+        if (!e.dataTransfer?.types.includes(DOCUMENT_DRAG_MIME)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        e.dataTransfer.dropEffect = "move";
+        if (dragOverTarget !== dropKey) setDragOverTarget(dropKey);
+      },
+      onDragLeave: (e: DragEvent) => {
+        const current = e.currentTarget as HTMLElement | null;
+        const related = e.relatedTarget as Node | null;
+        if (current && related && current.contains(related)) return;
+        if (dragOverTarget === dropKey) setDragOverTarget(null);
+      },
+      onDrop: (e: DragEvent) => {
+        const payload = readDocumentDrop(e);
+        if (!payload || payload.scope !== "campaign" || !typeSet.has(payload.type)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        setDragOverTarget(null);
+        const doc = documents.value.get(payload.documentId);
+        if (!doc) return;
+        void moveDocToFolder(doc, targetFolderId);
+      },
+    };
+  };
+
   const onRowContextMenu = (e: MouseEvent, doc: Document) => {
     e.preventDefault();
-    const items = [
+    const currentFolder = getDocFolderId(doc);
+    const inScopedFolder = currentFolder !== null && scopedFolderIds.has(currentFolder);
+    const items: ContextMenuItem[] = [
       {
         label: "Abrir",
         onClick: () => openDocument(doc.id),
@@ -242,6 +355,14 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
                 label: "Duplicar",
                 onClick: () => void handleImportOrDuplicate(doc),
               },
+              ...(inScopedFolder
+                ? [
+                    {
+                      label: "Quitar de carpeta",
+                      onClick: () => void moveDocToFolder(doc, null),
+                    },
+                  ]
+                : []),
               {
                 label: "Permisos",
                 onClick: () => openOwnershipModal(doc.id),
@@ -258,7 +379,42 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
     openContextMenu({ clientX: e.clientX, clientY: e.clientY }, items);
   };
 
-  const folderScope = mode === "compendium" ? "compendium" : (base ?? "Actor");
+  const folderContextItems = (folderId: string): ContextMenuItem[] => [
+    ...(matchingTypeIds.length > 0
+      ? [
+          {
+            label: "Nuevo aquí",
+            onClick: () => {
+              setNewFolderId(folderId);
+              setExpandedFolders((prev) => ({ ...prev, [folderId]: true }));
+              nameInputRef.current?.focus();
+            },
+          },
+        ]
+      : []),
+    {
+      label: "Nueva subcarpeta",
+      onClick: () => {
+        setExpandedFolders((prev) => ({ ...prev, [folderId]: true }));
+        createFolder(folderScope, folderId);
+      },
+    },
+    { divider: true },
+    {
+      label: "Renombrar",
+      onClick: () => {
+        folderFormModal.value = { folderId };
+      },
+    },
+    {
+      label: "Eliminar carpeta",
+      danger: true,
+      onClick: () => {
+        folderDeleteConfirm.value = folderId;
+      },
+    },
+  ];
+
   const isFiltering = Boolean(query) || selectedType !== "all" || (mode === "compendium" && selectedBase !== "all");
   const folderTree = buildFolderTree(folders.value.values(), entries, folderScope);
 
@@ -282,6 +438,7 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
       <li
         key={doc.id}
         {...dragProps}
+        onDragEnd={() => setDragOverTarget(null)}
         onClick={() => openDocument(doc.id)}
         onContextMenu={(e) => onRowContextMenu(e, doc)}
         class="group flex cursor-pointer items-center gap-2 rounded border border-transparent bg-white/[0.03] px-2 py-1.5 transition hover:border-white/10 hover:bg-white/[0.07]"
@@ -327,18 +484,34 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
     const isExpanded = isFiltering
       ? true
       : (expandedFolders[node.folder.id] ?? (mode !== "compendium"));
+    const isDropOver = dragOverTarget === node.folder.id;
     return (
-      <div key={node.folder.id} class="flex flex-col gap-1">
+      <div
+        key={node.folder.id}
+        class="flex flex-col gap-1"
+        {...makeFolderDropHandlers(node.folder.id, node.folder.id)}
+      >
         <button
           type="button"
           onClick={() => toggleFolder(node.folder.id)}
+          onContextMenu={(e) => {
+            if (!canManageFolders) return;
+            openContextMenu(e, folderContextItems(node.folder.id));
+          }}
           style={{ paddingLeft: `${depth * 10 + 6}px` }}
-          class="flex w-full items-center gap-1.5 rounded border border-white/5 bg-white/[0.04] py-1.5 pr-2 text-left text-[11px] font-semibold text-[#e7e9ee] transition hover:bg-white/[0.08]"
+          class={`flex w-full items-center gap-1.5 rounded border py-1.5 pr-2 text-left text-[11px] font-semibold text-[#e7e9ee] transition ${
+            isDropOver
+              ? "border-accent bg-accent/15"
+              : "border-white/5 bg-white/[0.04] hover:bg-white/[0.08]"
+          }`}
         >
           <Icon
             icon={isExpanded ? "nf-fa-chevron_down" : "nf-fa-chevron_right"}
             class="shrink-0 text-[9px] text-muted"
           />
+          {canManageFolders && (
+            <LuFolder className="h-3.5 w-3.5 shrink-0 text-amber-400/80" aria-hidden="true" />
+          )}
           <span class="min-w-0 flex-1 truncate">{node.folder.name}</span>
           <span class="shrink-0 rounded bg-black/30 px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted">
             {node.totalCount}
@@ -350,6 +523,9 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
             {node.docs.length > 0 && (
               <ul class="flex flex-col gap-1">{node.docs.map(renderDocRow)}</ul>
             )}
+            {node.children.length === 0 && node.docs.length === 0 && !isFiltering && (
+              <div class="py-1 pl-2 text-[10px] italic text-muted/60">Carpeta vacía.</div>
+            )}
           </div>
         )}
       </div>
@@ -357,25 +533,61 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
   };
 
   return (
-    <div class="flex h-full flex-col gap-2 p-2.5 text-xs text-[#e7e9ee]">
+    <div
+      class="flex h-full flex-col gap-2 p-2.5 text-xs text-[#e7e9ee]"
+      onContextMenu={(e) => {
+        if (!canManageFolders || e.target !== e.currentTarget) return;
+        openContextMenu(e, [
+          { label: "Nueva carpeta", onClick: () => createFolder(folderScope) },
+        ]);
+      }}
+    >
       <div class="flex items-center justify-between gap-2">
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">
-          {title}
-        </span>
-        <span class="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-muted">
-          {entries.length}
-        </span>
+        <div class="flex items-center gap-1.5">
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+            {title}
+          </span>
+          <span class="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-muted">
+            {entries.length}
+          </span>
+        </div>
+        {canManageFolders && (
+          <button
+            type="button"
+            onClick={() => createFolder(folderScope)}
+            class="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-white transition hover:bg-white/10"
+            title="Nueva carpeta"
+          >
+            <LuFolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Carpeta</span>
+          </button>
+        )}
       </div>
 
       {mode === "campaign" && isGM && matchingTypeIds.length > 0 && (
         <form class="flex flex-col gap-1.5 rounded border border-white/10 bg-black/20 p-2" onSubmit={handleCreate}>
           <input
+            ref={nameInputRef}
             type="text"
             class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
             placeholder="Nombre..."
             value={newName}
             onInput={(e) => setNewName((e.currentTarget as HTMLInputElement).value)}
           />
+          {scopedFolders.length > 0 && (
+            <select
+              class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+              value={newFolderId}
+              onChange={(e) => setNewFolderId((e.currentTarget as HTMLSelectElement).value)}
+            >
+              <option value="">Sin carpeta</option>
+              {scopedFolders.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          )}
           <div class="flex items-center gap-1.5">
             <select
               class="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
@@ -439,24 +651,48 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto pr-0.5">
+      <div
+        class="flex-1 overflow-y-auto pr-0.5"
+        onContextMenu={(e) => {
+          if (!canManageFolders || e.target !== e.currentTarget) return;
+          openContextMenu(e, [
+            { label: "Nueva carpeta", onClick: () => createFolder(folderScope) },
+          ]);
+        }}
+      >
         {matchingTypes.length === 0 ? (
           <div class="rounded border border-dashed border-white/10 p-3 text-center text-[11px] text-muted">
             {mode === "compendium"
               ? "No hay tipos de compendio registrados."
               : "No hay tipos registrados para este directorio."}
           </div>
-        ) : entries.length === 0 ? (
+        ) : entries.length === 0 && (isFiltering || folderTree.roots.length === 0) ? (
           <div class="rounded border border-dashed border-white/10 p-3 text-center text-[11px] text-muted">
             Sin documentos que coincidan.
           </div>
         ) : (
           <div class="flex flex-col gap-1.5">
             {folderTree.roots.map((node) => renderFolderNode(node, 0))}
-            {folderTree.unfiled.length > 0 && (
-              <ul class="flex flex-col gap-1">
-                {folderTree.unfiled.map(renderDocRow)}
-              </ul>
+            {(folderTree.unfiled.length > 0 || (canManageFolders && folderTree.roots.length > 0)) && (
+              <div
+                class={`flex flex-col gap-1 rounded transition ${
+                  dragOverTarget === ROOT_DROP_ID
+                    ? "border border-dashed border-accent bg-accent/10 p-1"
+                    : ""
+                }`}
+                {...makeFolderDropHandlers(null, ROOT_DROP_ID)}
+              >
+                {folderTree.roots.length > 0 && (
+                  <div class="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted/70">
+                    Sin carpeta
+                  </div>
+                )}
+                {folderTree.unfiled.length > 0 && (
+                  <ul class="flex flex-col gap-1">
+                    {folderTree.unfiled.map(renderDocRow)}
+                  </ul>
+                )}
+              </div>
             )}
           </div>
         )}

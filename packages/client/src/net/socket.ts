@@ -3,10 +3,13 @@ import { effect } from "@preact/signals";
 import type {
   AudioControlIntent,
   ChatHistoryEvent,
+  ChatMessageDeletedEvent,
   ChatMessageEvent,
   CombatDoc,
+  ExtensionRealtimeEvent,
   Intent,
   RollActorRef,
+  RollMode,
   SceneEvent,
   SceneSystem,
   UpdateTokenIntent,
@@ -14,18 +17,22 @@ import type {
 import {
   activeSceneId,
   applyEvent,
+  computeNextTargets,
   currentSceneId,
   gmCameraSceneId,
   lastError,
   myUserId,
   resetScene,
+  setUserTargets,
+  targetedTokenIds,
   upsertToken,
   type Token,
 } from "../state/scene";
-import { appendMessage, replaceMessages } from "../state/chat";
+import { appendMessage, removeMessage, replaceMessages, updateMessage } from "../state/chat";
 import { documents, upsertDocumentFromEvent, removeDocument } from "../state/documents";
 import { audioState, installAudioSync, playSfx, shownJournal } from "../state/campaign";
 import { emitClientHook } from "../extensions/clientHooks";
+import { dispatchExtensionEvent } from "../extensions/clientEvents";
 import { invalidateWorldSettingsCache } from "../extensions/worldSettingsCache";
 import { closeDocument } from "../state/ui";
 import { shouldShowChatToast, formatChatToastText } from "../state/layoutTransitions";
@@ -60,14 +67,19 @@ export function connectSocket(): Socket {
 
   const currentId = currentSceneId.value;
   if (currentId) {
-    socket.emit("joinScene", currentId, (payload: { tokens: Token[] }) => {
-      resetScene(
-        payload.tokens.map((t) => ({
-          ...t,
-          sceneId: currentId,
-        })),
-      );
-    });
+    socket.emit(
+      "joinScene",
+      currentId,
+      (payload: { tokens: Token[]; targets?: Record<string, string[]> }) => {
+        resetScene(
+          payload.tokens.map((t) => ({
+            ...t,
+            sceneId: currentId,
+          })),
+          payload.targets,
+        );
+      },
+    );
     lastJoinedScene = currentId;
   }
 
@@ -163,6 +175,23 @@ export function connectSocket(): Socket {
       });
       return;
     }
+    if (ev.type === "TokenUpdated") {
+      applyEvent(ev);
+      void emitClientHook("tokenUpdated", {
+        sceneId: ev.sceneId,
+        tokenId: ev.tokenId,
+        _rev: ev._rev,
+      });
+      return;
+    }
+    if (ev.type === "TokenDeleted") {
+      applyEvent(ev);
+      void emitClientHook("tokenDeleted", {
+        sceneId: ev.sceneId,
+        tokenId: ev.tokenId,
+      });
+      return;
+    }
     applyEvent(ev);
   });
 
@@ -178,6 +207,11 @@ export function connectSocket(): Socket {
   socket.on("tokenCreated", (token: Token) => {
     // trust server; if scoping ever breaks, add a sceneId guard here
     upsertToken(token);
+    void emitClientHook("tokenCreated", {
+      sceneId: token.sceneId,
+      tokenId: token.id,
+      _rev: token._rev,
+    });
   });
 
   socket.on("chatMessage", (m: ChatMessageEvent) => {
@@ -214,6 +248,20 @@ export function connectSocket(): Socket {
     }
   });
 
+  socket.on("chatMessageUpdated", (m: ChatMessageEvent) => {
+    updateMessage(m);
+  });
+
+  socket.on("chatMessageDeleted", (ev: ChatMessageDeletedEvent | { id: string }) => {
+    if (ev && typeof ev.id === "string") {
+      removeMessage(ev.id);
+    }
+  });
+
+  socket.on("extensionEvent", (ev: ExtensionRealtimeEvent) => {
+    dispatchExtensionEvent(ev);
+  });
+
   socket.on("chatHistory", (h: ChatHistoryEvent) => {
     replaceMessages(h.messages);
   });
@@ -234,14 +282,19 @@ export function connectSocket(): Socket {
       if (id === lastJoinedScene) return;
       const s = socket;
       if (lastJoinedScene !== null) s.emit("leaveScene", lastJoinedScene);
-      s.emit("joinScene", id, (payload: { tokens: Token[] }) => {
-        resetScene(
-          payload.tokens.map((t) => ({
-            ...t,
-            sceneId: id,
-          })),
-        );
-      });
+      s.emit(
+        "joinScene",
+        id,
+        (payload: { tokens: Token[]; targets?: Record<string, string[]> }) => {
+          resetScene(
+            payload.tokens.map((t) => ({
+              ...t,
+              sceneId: id,
+            })),
+            payload.targets,
+          );
+        },
+      );
       lastJoinedScene = id;
     });
   }
@@ -361,6 +414,27 @@ export function updateTokenRequest(
   sendIntent({ type: "UpdateToken", sceneId, tokenId, patch });
 }
 
-export function sendChatMessage(text: string, actor?: RollActorRef): void {
-  connectSocket().emit("chatMessage", { text, actor });
+export function setTargetsRequest(sceneId: string, tokenIds: string[]): void {
+  const clean = [...new Set(tokenIds)];
+  if (myUserId.value) {
+    setUserTargets(sceneId, myUserId.value, clean);
+  }
+  sendIntent({ type: "SetTargets", sceneId, tokenIds: clean });
+}
+
+export function toggleTargetRequest(sceneId: string, tokenId: string, additive = false): void {
+  const next = computeNextTargets(targetedTokenIds.value, tokenId, additive);
+  setTargetsRequest(sceneId, next);
+}
+
+export function clearTargetsRequest(sceneId: string): void {
+  setTargetsRequest(sceneId, []);
+}
+
+export function sendChatMessage(text: string, actor?: RollActorRef, rollMode?: RollMode): void {
+  connectSocket().emit("chatMessage", {
+    text,
+    ...(actor !== undefined ? { actor } : {}),
+    ...(rollMode !== undefined ? { rollMode } : {}),
+  });
 }

@@ -3,16 +3,19 @@ import { effect } from "@preact/signals";
 import { Graphics } from "pixi.js";
 import { LuX } from "react-icons/lu";
 import { authStatus, currentUser } from "../state/auth";
-import { lastError, currentSceneId, cellSize, tokenAt } from "../state/scene";
+import { loadWorldPermissions } from "../state/permissions";
+import { lastError, currentSceneId, cellSize, targetedTokenIds, tokenAt } from "../state/scene";
 import { runClientFilter } from "../extensions/clientHooks";
 import {
   activeSidebarTab,
   toggleSidebar,
   gmUsersModalOpen,
+  extensionsManagerOpen,
   settingsModalOpen,
   worldsModalOpen,
   openContextMenu,
   openOwnershipModal,
+  openTokenConfigModal,
   sceneAlignmentPreview,
   type ContextMenuItem,
 } from "../state/ui";
@@ -34,10 +37,12 @@ import {
 import { ToastContainer } from "./ToastContainer";
 import { GmUsersModal } from "./GmUsersModal";
 import { SettingsModal } from "./SettingsModal";
+import { ExtensionsManagerModal } from "./ExtensionsManagerModal";
 import { WorldsModal } from "./WorldsModal";
 import { ShownJournalModal } from "./ShownJournalModal";
 import { JournalModal } from "./JournalModal";
 import { JournalShareModal } from "./JournalShareModal";
+import { RollTableModal } from "./RollTableModal";
 import { GlobalSearchModal } from "./GlobalSearchModal";
 import { MacroHotbar } from "./MacroHotbar";
 import { TokenHud } from "./TokenHud";
@@ -45,10 +50,12 @@ import { TileHud } from "./TileHud";
 import { dispatchKeybinding } from "../extensions/clientKeybindings";
 import { globalSearchOpen } from "../state/campaign";
 import { OwnershipModal } from "./OwnershipModal";
+import { TokenConfigModal } from "./TokenConfigModal";
 import { SceneFormModal } from "./SceneFormModal";
 import { FolderFormModal } from "./FolderFormModal";
 import { FolderDeleteModal } from "./FolderDeleteModal";
 import { ExtensionModals } from "./ExtensionModal";
+import { HudOverlays } from "./HudOverlays";
 import { ContextMenu } from "./ContextMenu";
 import { SheetModal } from "./SheetModal";
 import { FloatingPanels } from "./FloatingPanels";
@@ -61,6 +68,7 @@ import { drawBackground, type BackgroundHandle } from "../canvas/background";
 import { SceneRenderer } from "../canvas/sceneRenderer";
 import { TilesRenderer } from "../canvas/tilesRenderer";
 import { AnnotationsRenderer } from "../canvas/annotationsRenderer";
+import { NotesRenderer } from "../canvas/notesRenderer";
 import { FogRenderer } from "../canvas/fogRenderer";
 import { PingsRenderer } from "../canvas/pingsRenderer";
 import { CanvasToolsController } from "../canvas/canvasTools";
@@ -68,11 +76,13 @@ import { CanvasToolbar } from "./CanvasToolbar";
 import { tokenConditions } from "../state/conditions";
 import { activeCombat, addTokenToCombat } from "../state/combat";
 import {
+  clearTargetsRequest,
   connectSocket,
   createTokenRequest,
   deleteTokenRequest,
   disconnectSocket,
   sendIntent,
+  toggleTargetRequest,
 } from "../net/socket";
 import { viewedScene } from "../state/scenes";
 
@@ -192,6 +202,8 @@ export function App() {
       disposers.push(() => tilesRenderer.destroy());
       const annotationsRenderer = new AnnotationsRenderer(layers.drawings, layers.templates);
       disposers.push(() => annotationsRenderer.destroy());
+      const notesRenderer = new NotesRenderer(layers.notes);
+      disposers.push(() => notesRenderer.destroy());
       const renderer = new SceneRenderer(ctx.viewport, layers.tokens, sendIntent);
       disposers.push(() => renderer.destroy());
       const fogRenderer = new FogRenderer(layers.fog);
@@ -210,20 +222,56 @@ export function App() {
         setViewport(null);
       });
       connectSocket();
+      void loadWorldPermissions();
 
       //  native contextmenu fires after a non-drag right-click; the browser
       //  suppresses it when the user actually panned with right-mouse. Token menu
       //  when the cursor is over a token, "crear aquí" on empty canvas.
       const isGM = currentUser.value?.role === "GM";
-      if (isGM) {
-        const onContextMenu = (e: MouseEvent) => {
-          const rect = ctx.app.canvas.getBoundingClientRect();
-          if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
-          e.preventDefault();
-          const world = ctx.viewport.toWorld({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-          const t = tokenAt(world.x, world.y);
-          const baseItems: ContextMenuItem[] = t
+      const onContextMenu = (e: MouseEvent) => {
+        const rect = ctx.app.canvas.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+        const world = ctx.viewport.toWorld({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+        const t = tokenAt(world.x, world.y);
+        if (!t && !isGM) return;
+        e.preventDefault();
+
+        const targetItems: ContextMenuItem[] = t
+          ? [
+              {
+                label: targetedTokenIds.value.has(t.id) ? "Dejar de apuntar" : "Apuntar",
+                hint: "T",
+                onClick: () => toggleTargetRequest(t.sceneId, t.id, false),
+              },
+              ...(targetedTokenIds.value.size > 0
+                ? [
+                    {
+                      label: targetedTokenIds.value.has(t.id)
+                        ? "Quitar de objetivos"
+                        : "Añadir a objetivos",
+                      hint: "Shift+T",
+                      onClick: () => toggleTargetRequest(t.sceneId, t.id, true),
+                    },
+                    {
+                      label: "Limpiar objetivos",
+                      hint: "Alt+T",
+                      onClick: () => clearTargetsRequest(t.sceneId),
+                    },
+                  ]
+                : []),
+            ]
+          : [];
+
+        const baseItems: ContextMenuItem[] = t
+          ? isGM
             ? [
+                ...targetItems,
+                { divider: true },
+                {
+                  label: "Configurar token...",
+                  onClick: () =>
+                    openTokenConfigModal({ sceneId: t.sceneId, tokenId: t.id }),
+                },
                 { label: "Centrar cámara aquí", onClick: () => ctx.viewport.moveCenter(t.x, t.y) },
                 {
                   label: "Copiar posición",
@@ -270,7 +318,7 @@ export function App() {
                     ]
                   : []),
                 { divider: true },
-                ...tokenConditions.value.slice(0, 4).map((cond) => {
+                ...tokenConditions.value.map((cond) => {
                   const has = t.conditions?.includes(cond.id) ?? false;
                   return {
                     label: `${has ? "✓ " : ""}${cond.label}`,
@@ -295,40 +343,40 @@ export function App() {
                   },
                 },
               ]
-            : [
-                {
-                  label: "Crear token aquí",
-                  hint: `${Math.round(world.x)}, ${Math.round(world.y)}`,
-                  onClick: () => createTokenRequest(currentSceneId.value, world.x, world.y),
-                },
-              ];
-          if (!t) {
-            openContextMenu(e, baseItems);
-            return;
-          }
-          void (async () => {
-            const filtered = await runClientFilter("tokenContextMenu", {
-              token: {
-                id: t.id,
-                sceneId: t.sceneId,
-                x: t.x,
-                y: t.y,
-                w: t.w,
-                h: t.h,
-                ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
-                ...(t.name !== undefined ? { name: t.name } : {}),
-                ...(t.flags !== undefined ? { flags: t.flags } : {}),
+            : targetItems
+          : [
+              {
+                label: "Crear token aquí",
+                hint: `${Math.round(world.x)}, ${Math.round(world.y)}`,
+                onClick: () => createTokenRequest(currentSceneId.value, world.x, world.y),
               },
-              world,
-              items: baseItems,
-            });
-            if (filtered === null) return;
-            openContextMenu(e, filtered.items as ContextMenuItem[]);
-          })();
-        };
-        ctx.app.canvas.addEventListener("contextmenu", onContextMenu);
-        disposers.push(() => ctx.app.canvas.removeEventListener("contextmenu", onContextMenu));
-      }
+            ];
+        if (!t) {
+          openContextMenu(e, baseItems);
+          return;
+        }
+        void (async () => {
+          const filtered = await runClientFilter("tokenContextMenu", {
+            token: {
+              id: t.id,
+              sceneId: t.sceneId,
+              x: t.x,
+              y: t.y,
+              w: t.w,
+              h: t.h,
+              ...(t.actorId !== undefined ? { actorId: t.actorId } : {}),
+              ...(t.name !== undefined ? { name: t.name } : {}),
+              ...(t.flags !== undefined ? { flags: t.flags } : {}),
+            },
+            world,
+            items: baseItems,
+          });
+          if (filtered === null) return;
+          openContextMenu(e, filtered.items as ContextMenuItem[]);
+        })();
+      };
+      ctx.app.canvas.addEventListener("contextmenu", onContextMenu);
+      disposers.push(() => ctx.app.canvas.removeEventListener("contextmenu", onContextMenu));
 
       cleanup = () => {
         for (const d of disposers) d();
@@ -397,9 +445,29 @@ export function App() {
 
           {/* Área central transparente passthrough para interactuar directamente con el canvas */}
           <div class="flex-1 h-full pointer-events-none relative">
+            <div class="pointer-events-none absolute inset-0 z-10">
+              <HudOverlays slot="viewport" />
+            </div>
+            <div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+              <HudOverlays slot="center-overlay" />
+            </div>
             <div class="absolute left-3 top-3 z-20 flex flex-col items-start gap-2">
               <CanvasToolbar />
               <TileHud />
+              <HudOverlays slot="left" />
+            </div>
+            <div class="absolute left-1/2 top-3 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+              <HudOverlays slot="top-center" />
+            </div>
+            <div class="absolute right-3 top-3 z-20 flex flex-col items-end gap-2">
+              <HudOverlays slot="top-right" />
+              <HudOverlays slot="right" />
+            </div>
+            <div class="absolute bottom-3 left-3 z-20 flex flex-col items-start gap-2">
+              <HudOverlays slot="bottom-left" />
+            </div>
+            <div class="absolute bottom-3 right-3 z-20 flex flex-col items-end gap-2">
+              <HudOverlays slot="bottom-right" />
             </div>
             <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
               <MacroHotbar />
@@ -445,12 +513,15 @@ export function App() {
       {/* Modales, diálogos y menú contextual */}
       {gmUsersModalOpen.value && <GmUsersModal />}
       {settingsModalOpen.value && <SettingsModal />}
+      {extensionsManagerOpen.value && <ExtensionsManagerModal />}
       {worldsModalOpen.value && <WorldsModal />}
       <ShownJournalModal />
       <JournalModal />
       <JournalShareModal />
+      <RollTableModal />
       <GlobalSearchModal />
       <OwnershipModal />
+      <TokenConfigModal />
       <SceneFormModal />
       <FolderFormModal />
       <FolderDeleteModal />

@@ -1,5 +1,5 @@
 import { signal, computed } from "@preact/signals";
-import type { BackgroundFit } from "@rollforge/protocol";
+import type { BackgroundFit, GridType } from "@rollforge/protocol";
 import { runClientFilter } from "../extensions/clientHooks";
 
 //  Core tabs are a fixed union; extension panels (Paso 18's
@@ -64,6 +64,7 @@ export function focusWindow(key: string): void {
 
 export const gmUsersModalOpen = signal<boolean>(false);
 export const settingsModalOpen = signal<boolean>(false);
+export const extensionsManagerOpen = signal<boolean>(false);
 export const worldsModalOpen = signal<boolean>(false);
 
 export type OwnershipModalTarget =
@@ -78,6 +79,18 @@ export function openOwnershipModal(target: OwnershipModalTarget): void {
 
 export function closeOwnershipModal(): void {
   ownershipModalTarget.value = null;
+}
+
+export type TokenConfigModalTarget = { sceneId: string; tokenId: string };
+
+export const tokenConfigModalTarget = signal<TokenConfigModalTarget | null>(null);
+
+export function openTokenConfigModal(target: TokenConfigModalTarget): void {
+  tokenConfigModalTarget.value = target;
+}
+
+export function closeTokenConfigModal(): void {
+  tokenConfigModalTarget.value = null;
 }
 
 export type SceneFormContext =
@@ -95,6 +108,12 @@ export const journalModal = signal<JournalModalContext | null>(null);
 
 export const journalShareModal = signal<{ journalId: string } | null>(null);
 
+export type RollTableModalContext =
+  | { mode: "create"; folderId?: string | null }
+  | { mode: "edit"; tableId: string };
+
+export const rollTableModal = signal<RollTableModalContext | null>(null);
+
 export interface SceneAlignmentPreview {
   sceneId: string;
   width: number;
@@ -105,7 +124,7 @@ export interface SceneAlignmentPreview {
   backgroundScale: number;
   backgroundFit: BackgroundFit;
   backgroundColor: string | null;
-  gridType: "square" | "hex";
+  gridType: GridType;
   gridSize: number;
   gridColor: number;
   gridOffsetX: number;

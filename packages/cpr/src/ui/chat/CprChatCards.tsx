@@ -65,15 +65,16 @@ export function CprRollChatCard({ api, message }: ClientChatCardProps) {
       api.ui.notify("Server RPC unavailable.");
       return;
     }
-    const selectedIds = api.scene.selectedTokenIds?.() ?? [];
-    if (selectedIds.length === 0) {
-      api.ui.notify("Select at least one target token to apply damage.");
+    const targetedIds = api.scene.targetedTokenIds?.() ?? [];
+    const targetIds = targetedIds.length > 0 ? targetedIds : (api.scene.selectedTokenIds?.() ?? []);
+    if (targetIds.length === 0) {
+      api.ui.notify("Target or select at least one token to apply damage.");
       return;
     }
     const sceneId = api.context.sceneId ?? undefined;
     setApplying(true);
     try {
-      for (const tokenId of selectedIds) {
+      for (const tokenId of targetIds) {
         await api.rpc.call("cpr:applyDamage", {
           targetTokenId: tokenId,
           ...(sceneId ? { sceneId } : {}),

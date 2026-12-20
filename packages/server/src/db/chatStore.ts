@@ -1,13 +1,21 @@
 import type { Database as DB } from "better-sqlite3";
 import { randomUUID } from "node:crypto";
-import type { ChatMessageEvent, DiceResult, DiceRoll, RollActor } from "@rollforge/protocol";
+import type {
+  ChatCardPayload,
+  ChatMessageEvent,
+  DiceResult,
+  DiceRoll,
+  RollActor,
+  RollMode,
+  UserRole,
+} from "@rollforge/protocol";
 
 interface ChatRow {
   seq: number;
   id: string;
   user_id: string;
   username: string;
-  role: "GM" | "Player";
+  role: UserRole;
   kind: "chat" | "roll";
   text: string;
   rolls_json: string | null;
@@ -16,6 +24,9 @@ interface ChatRow {
   actor_id: string | null;
   actor_name: string | null;
   whisper_to: string | null;
+  roll_mode: RollMode | null;
+  card_json: string | null;
+  flags_json: string | null;
   created_at: number;
 }
 
@@ -24,20 +35,31 @@ export interface RecentOptions {
   forUser?: {
     userId: string;
     username?: string;
+    isGM?: boolean;
   };
 }
 
 interface InsertChatEvent {
   userId: string;
   username: string;
-  role: "GM" | "Player";
+  role: UserRole;
   kind: "chat" | "roll";
   text: string;
   rolls?: DiceRoll[];
   result?: DiceResult;
   actor?: RollActor;
   whisperTo?: string;
+  rollMode?: RollMode;
+  card?: ChatCardPayload;
+  flags?: Record<string, Record<string, unknown>>;
   createdAt: number;
+}
+
+export interface UpdateChatEventPatch {
+  text?: string;
+  card?: ChatCardPayload | null;
+  flags?: Record<string, Record<string, unknown>>;
+  rollMode?: RollMode;
 }
 
 // append-only chat history. Recent(limit) is the hot path; pagination by seq is for later.
@@ -68,8 +90,8 @@ export class ChatStore {
       const stmt = this.db.prepare(
         `INSERT INTO chat_messages
            (id, user_id, username, role, kind, text, rolls_json, result_json,
-            actor_type, actor_id, actor_name, whisper_to, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+            actor_type, actor_id, actor_name, whisper_to, roll_mode, card_json, flags_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       );
       const info = stmt.run(
         id,
@@ -88,6 +110,9 @@ export class ChatStore {
             : null,
         input.actor?.name ?? null,
         input.whisperTo ?? null,
+        input.rollMode ?? null,
+        input.card ? JSON.stringify(input.card) : null,
+        input.flags ? JSON.stringify(input.flags) : null,
         input.createdAt,
       );
       return Number(info.lastInsertRowid);
@@ -110,7 +135,59 @@ export class ChatStore {
     }
     if (ev.actor) out.actor = ev.actor;
     if (ev.whisperTo) out.whisperTo = ev.whisperTo;
+    if (ev.rollMode) out.rollMode = ev.rollMode;
+    if (ev.card) out.card = ev.card;
+    if (ev.flags) out.flags = ev.flags;
     return out;
+  }
+
+  getById(id: string): ChatMessageEvent | null {
+    const row = this.db
+      .prepare(
+        `SELECT seq, id, user_id, username, role, kind, text, rolls_json, result_json,
+                actor_type, actor_id, actor_name, whisper_to, roll_mode, card_json, flags_json, created_at
+           FROM chat_messages
+          WHERE id = ?`,
+      )
+      .get(id) as ChatRow | undefined;
+    return row ? this.toEvent(row) : null;
+  }
+
+  update(id: string, patch: UpdateChatEventPatch): ChatMessageEvent | null {
+    const tx = this.db.transaction((msgId: string, p: UpdateChatEventPatch) => {
+      const existing = this.getById(msgId);
+      if (!existing) return null;
+      const sets: string[] = [];
+      const params: unknown[] = [];
+
+      if (p.text !== undefined) {
+        sets.push("text = ?");
+        params.push(p.text);
+      }
+      if (p.card !== undefined) {
+        sets.push("card_json = ?");
+        params.push(p.card === null ? null : JSON.stringify(p.card));
+      }
+      if (p.flags !== undefined) {
+        sets.push("flags_json = ?");
+        params.push(JSON.stringify(p.flags));
+      }
+      if (p.rollMode !== undefined) {
+        sets.push("roll_mode = ?");
+        params.push(p.rollMode);
+      }
+      if (sets.length === 0) return existing;
+
+      params.push(msgId);
+      this.db.prepare(`UPDATE chat_messages SET ${sets.join(", ")} WHERE id = ?`).run(...params);
+      return this.getById(msgId);
+    });
+    return tx(id, patch);
+  }
+
+  delete(id: string): boolean {
+    const info = this.db.prepare(`DELETE FROM chat_messages WHERE id = ?`).run(id);
+    return info.changes > 0;
   }
 
   // Returns the last `limit` messages in ascending seq order. If `beforeSeq` is provided,
@@ -138,7 +215,7 @@ export class ChatStore {
     }
 
     if (opts?.forUser) {
-      const { userId, username } = opts.forUser;
+      const { userId, username, isGM } = opts.forUser;
       if (username) {
         conditions.push("(whisper_to IS NULL OR user_id = ? OR whisper_to = ? OR whisper_to = ?)");
         params.push(userId, userId, username);
@@ -146,12 +223,23 @@ export class ChatStore {
         conditions.push("(whisper_to IS NULL OR user_id = ? OR whisper_to = ?)");
         params.push(userId, userId);
       }
+      if (!isGM) {
+        // GM/blind rolls only reach GM + sender; self rolls only reach sender.
+        conditions.push(
+          "(roll_mode IS NULL OR roll_mode = 'public' OR user_id = ?)",
+        );
+        params.push(userId);
+      } else {
+        // Even GM does not see another player's self roll.
+        conditions.push("(roll_mode IS NULL OR roll_mode != 'self' OR user_id = ?)");
+        params.push(userId);
+      }
     }
 
     const whereClause = conditions.length > 0 ? `WHERE ${conditions.join(" AND ")}` : "";
     const sql = `
       SELECT seq, id, user_id, username, role, kind, text, rolls_json, result_json,
-             actor_type, actor_id, actor_name, whisper_to, created_at
+             actor_type, actor_id, actor_name, whisper_to, roll_mode, card_json, flags_json, created_at
         FROM chat_messages
        ${whereClause}
        ORDER BY seq DESC
@@ -160,7 +248,14 @@ export class ChatStore {
     params.push(cap);
 
     const rows = this.db.prepare(sql).all(...params) as ChatRow[];
-    return rows.reverse().map(this.toEvent);
+    const forUser = opts?.forUser;
+    return rows.reverse().map((row) => {
+      const ev = this.toEvent(row);
+      if (forUser && !forUser.isGM && ev.rollMode === "blind" && ev.userId === forUser.userId) {
+        return redactBlindRoll(ev);
+      }
+      return ev;
+    });
   }
 
   private toEvent = (row: ChatRow): ChatMessageEvent => {
@@ -177,6 +272,23 @@ export class ChatStore {
     };
     if (row.whisper_to) {
       ev.whisperTo = row.whisper_to;
+    }
+    if (row.roll_mode) {
+      ev.rollMode = row.roll_mode;
+    }
+    if (row.card_json) {
+      try {
+        ev.card = JSON.parse(row.card_json) as ChatCardPayload;
+      } catch {
+        // malformed card JSON skipped
+      }
+    }
+    if (row.flags_json) {
+      try {
+        ev.flags = JSON.parse(row.flags_json) as Record<string, Record<string, unknown>>;
+      } catch {
+        // malformed flags JSON skipped
+      }
     }
     if (row.kind === "roll") {
       try {
@@ -196,5 +308,14 @@ export class ChatStore {
       ev.actor = { type: "character", characterId: row.actor_id, name: row.actor_name };
     }
     return ev;
+  };
+}
+
+export function redactBlindRoll(ev: ChatMessageEvent): ChatMessageEvent {
+  const { rolls: _rolls, result: _result, card: _card, ...rest } = ev;
+  return {
+    ...rest,
+    text: "(Tirada oculta enviada al GM)",
+    blinded: true,
   };
 }

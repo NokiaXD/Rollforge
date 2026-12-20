@@ -1,10 +1,10 @@
 import { AsyncLocalStorage } from "node:async_hooks";
-import type { RollActorRef } from "@rollforge/protocol";
+import type { RollActorRef, UserRole } from "@rollforge/protocol";
 
 export interface InvocationContext {
   userId: string;
   username: string;
-  role: "GM" | "Player";
+  role: UserRole;
   isGM: boolean;
   actor?: RollActorRef;
 }

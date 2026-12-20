@@ -123,6 +123,7 @@ export interface AddItemInput {
   type: CprItemType;
   name: string;
   id?: string;
+  img?: string;
   system?: Record<string, unknown>;
 }
 
@@ -323,6 +324,7 @@ export function registerCprRpcs(api: ServerExtensionAPI): void {
       type: input.type,
       name,
       parentId: input.actorId,
+      ...(typeof input.img === "string" && input.img ? { img: input.img } : {}),
       system: input.system ? { ...baseSystem, ...input.system } : baseSystem,
       flags: {},
       ownership: { default: "OBSERVER", [ctx.userId]: "OWNER" },

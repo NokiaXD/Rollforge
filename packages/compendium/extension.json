@@ -13,6 +13,7 @@
       {
         "id": "compendium-actor",
         "base": "Actor",
+        "label": "Monstruo (Compendio)",
         "schemaVersion": 2,
         "scope": "compendium",
         "importAs": "compendium-monster"
@@ -20,6 +21,7 @@
       {
         "id": "compendium-monster",
         "base": "Actor",
+        "label": "Monstruo",
         "schemaVersion": 2
       }
     ],

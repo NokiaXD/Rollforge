@@ -1,5 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { applyEvent, cellSize, focusedTokenId, locks, tokenAt, tokens, upsertToken, type Token } from "./scene";
+import {
+  applyEvent,
+  cellSize,
+  computeNextTargets,
+  currentSceneId,
+  focusedTokenId,
+  hoveredTokenId,
+  locks,
+  myUserId,
+  resetScene,
+  targetedTokenIds,
+  targetsByUser,
+  tokenAt,
+  tokens,
+  upsertToken,
+  usersTargetingToken,
+  type Token,
+} from "./scene";
 
 const baseToken = (overrides: Partial<Token> = {}): Token => ({
   id: "t1",
@@ -61,6 +78,25 @@ describe("applyEvent", () => {
     expect(updated?.bars).toBeUndefined();
     expect(updated?._rev).toBe(2);
   });
+
+  it("TokenUpdated updates w/h and clears name/img when patched with null or empty string", () => {
+    tokens.value = new Map([
+      ["t1", baseToken({ name: "Guardia", img: "/api/uploads/guard.png", w: 1, h: 1, _rev: 1 })],
+    ]);
+    applyEvent({
+      type: "TokenUpdated",
+      sceneId: "default",
+      tokenId: "t1",
+      patch: { name: null, img: "", w: 2, h: 3 },
+      _rev: 2,
+    });
+    const updated = tokens.value.get("t1");
+    expect(updated?.name).toBeUndefined();
+    expect(updated?.img).toBeUndefined();
+    expect(updated?.w).toBe(2);
+    expect(updated?.h).toBe(3);
+    expect(updated?._rev).toBe(2);
+  });
 });
 
 describe("tokenAt", () => {
@@ -73,5 +109,49 @@ describe("tokenAt", () => {
     expect(tokenAt(24, 24)?.id).toBe("t2");
     expect(tokenAt(0, 0)?.id).toBe("t2");
     expect(tokenAt(26, 0)).toBeNull();
+  });
+});
+
+describe("targeting state", () => {
+  it("computes next targets for replace and additive modes", () => {
+    expect(computeNextTargets(new Set(), "t1", false)).toEqual(["t1"]);
+    expect(computeNextTargets(new Set(["t1"]), "t1", false)).toEqual([]);
+    expect(computeNextTargets(new Set(["t1"]), "t2", false)).toEqual(["t2"]);
+    expect(computeNextTargets(new Set(["t1"]), "t2", true)).toEqual(["t1", "t2"]);
+    expect(computeNextTargets(new Set(["t1", "t2"]), "t1", true)).toEqual(["t2"]);
+  });
+
+  it("applies TargetsUpdated, prunes on TokenDeleted, and hydrates via resetScene", () => {
+    currentSceneId.value = "default";
+    myUserId.value = "alice";
+    resetScene([baseToken({ id: "t1" }), baseToken({ id: "t2" })], {
+      bob: ["t1"],
+    });
+    expect(usersTargetingToken("t1")).toEqual(["bob"]);
+    expect([...targetedTokenIds.value]).toEqual([]);
+
+    applyEvent({
+      type: "TargetsUpdated",
+      sceneId: "default",
+      userId: "alice",
+      tokenIds: ["t1", "t2"],
+    });
+    expect([...targetedTokenIds.value]).toEqual(["t1", "t2"]);
+    expect(usersTargetingToken("t1")).toEqual(["bob", "alice"]);
+
+    hoveredTokenId.value = "t1";
+    applyEvent({ type: "TokenDeleted", sceneId: "default", tokenId: "t1" });
+    expect(hoveredTokenId.value).toBeNull();
+    expect([...targetedTokenIds.value]).toEqual(["t2"]);
+    expect(targetsByUser.value.has("bob")).toBe(false);
+
+    // Ignores events for other scenes
+    applyEvent({
+      type: "TargetsUpdated",
+      sceneId: "other-scene",
+      userId: "alice",
+      tokenIds: [],
+    });
+    expect([...targetedTokenIds.value]).toEqual(["t2"]);
   });
 });

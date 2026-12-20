@@ -3,7 +3,8 @@ import { UsersStore, type Role } from "./usersStore";
 import { hashPassword, verifyPassword } from "./password";
 import { SESSION_COOKIE, type SessionsStore } from "./sessions";
 import { LoginRateLimiter } from "./rateLimit";
-import { requireAuth, requireGm } from "./middleware";
+import { ALL_USER_ROLES, type UserRole } from "@rollforge/protocol";
+import { requireAuth, requireGm, requirePrimaryGm } from "./middleware";
 
 const USERNAME_RE = /^[a-zA-Z0-9_-]{3,32}$/;
 const MIN_PASSWORD_LEN = 8;
@@ -135,8 +136,34 @@ export function createAuthRouter(deps: AuthDeps): Router {
     res.json({ ok: true });
   });
 
+  // GM updates a user's role (GM / AssistantGM / TrustedPlayer / Player). Refuses demoting the last primary GM.
+  router.patch("/users/:username/role", requireAuth, requirePrimaryGm, (req: Request, res: Response) => {
+    const target = req.params.username;
+    const { role } = (req.body ?? {}) as { role?: unknown };
+    if (
+      typeof target !== "string" ||
+      !target ||
+      typeof role !== "string" ||
+      !ALL_USER_ROLES.includes(role as UserRole)
+    ) {
+      res.status(400).json({ error: "bad-request" });
+      return;
+    }
+    const record = users.getByUsername(target);
+    if (!record) {
+      res.status(404).json({ error: "not-found" });
+      return;
+    }
+    if (record.role === "GM" && role !== "GM" && users.countByRole("GM") <= 1) {
+      res.status(400).json({ error: "cannot-demote-last-gm" });
+      return;
+    }
+    users.setRole(target, role as UserRole);
+    res.json({ ok: true, username: target, role });
+  });
+
   // GM deletes another user. Refuses self-delete and last-GM.
-  router.delete("/users/:username", requireAuth, requireGm, (req: Request, res: Response) => {
+  router.delete("/users/:username", requireAuth, requirePrimaryGm, (req: Request, res: Response) => {
     const target = req.params.username;
     if (typeof target !== "string" || !target) {
       res.status(400).json({ error: "bad-request" });

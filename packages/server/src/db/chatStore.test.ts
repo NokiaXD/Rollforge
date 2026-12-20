@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { openWorldDb, CORE_SCHEMA_VERSION } from "./connection";
-import { ChatStore } from "./chatStore";
+import { ChatStore, redactBlindRoll } from "./chatStore";
 import type { Database as DB } from "better-sqlite3";
 import type { ChatMessageEvent, DiceResult, DiceRoll, RollActor } from "@rollforge/protocol";
 
@@ -187,5 +187,54 @@ describe("ChatStore", () => {
     const carolRecent = store.recent(10, { forUser: { userId: "carol-uid", username: "carol" } });
     expect(carolRecent).toHaveLength(1);
     expect(carolRecent[0]?.text).toBe("public message");
+  });
+
+  it("persists card and flags across append, getById, update, delete, and reopen", () => {
+    const db = openDb();
+    const store = new ChatStore(db);
+    const created = store.append({
+      ...chatEvent("attack card"),
+      card: { extensionId: "ext-a", kind: "attack", data: { state: "waiting" } },
+      flags: { "ext-a": { step: 1 } },
+    });
+
+    expect(created.card).toEqual({ extensionId: "ext-a", kind: "attack", data: { state: "waiting" } });
+    expect(created.flags).toEqual({ "ext-a": { step: 1 } });
+
+    const fetched = store.getById(created.id);
+    expect(fetched?.card).toEqual(created.card);
+    expect(fetched?.flags).toEqual(created.flags);
+
+    const updated = store.update(created.id, {
+      text: "attack resolved",
+      card: { extensionId: "ext-a", kind: "attack", data: { state: "resolved" } },
+      flags: { "ext-a": { step: 2 }, "ext-b": { note: "ok" } },
+    });
+    expect(updated?.seq).toBe(created.seq);
+    expect(updated?.text).toBe("attack resolved");
+    expect(updated?.card?.data).toEqual({ state: "resolved" });
+    expect(updated?.flags).toEqual({ "ext-a": { step: 2 }, "ext-b": { note: "ok" } });
+
+    expect(store.delete(created.id)).toBe(true);
+    expect(store.getById(created.id)).toBeNull();
+    expect(store.delete(created.id)).toBe(false);
+  });
+
+  it("redactBlindRoll omits rolls, result, and card", () => {
+    const store = new ChatStore(openDb());
+    const ev = store.append({
+      ...rollEvent("/broll 1d10", "1d10").base,
+      rolls: [{ sign: 1, count: 1, sides: 10 }],
+      result: { notation: "1d10", terms: [], modifier: 0, total: 9 },
+      rollMode: "blind",
+      card: { extensionId: "ext-a", kind: "secret", data: { total: 9 } },
+      flags: { "ext-a": { visible: false } },
+    });
+
+    const redacted = redactBlindRoll(ev);
+    expect(redacted.blinded).toBe(true);
+    expect(redacted.rolls).toBeUndefined();
+    expect(redacted.result).toBeUndefined();
+    expect(redacted.card).toBeUndefined();
   });
 });

@@ -25,17 +25,26 @@ export interface PatchResult {
   body: unknown;
 }
 
+export interface DocumentWriteOptions {
+  unlockCompendium?: boolean;
+}
+
 export async function httpPatchDocument(
   id: string,
   patch: Record<string, unknown>,
   fetchImpl: typeof fetch = fetch,
+  opts?: DocumentWriteOptions,
 ): Promise<PatchResult> {
+  const headers: Record<string, string> = { "content-type": "application/json" };
+  if (opts?.unlockCompendium) {
+    headers["x-rollforge-compendium-unlock"] = "true";
+  }
   let res: Response;
   try {
     res = await fetchImpl(`/api/documents/${encodeURIComponent(id)}`, {
       method: "PATCH",
       credentials: "include",
-      headers: { "content-type": "application/json" },
+      headers,
       body: JSON.stringify(patch),
     });
   } catch {
@@ -163,12 +172,18 @@ export async function httpPostDocument(
 export async function httpDeleteDocument(
   id: string,
   fetchImpl: typeof fetch = fetch,
+  opts?: DocumentWriteOptions,
 ): Promise<{ ok: true }> {
+  const headers: Record<string, string> = {};
+  if (opts?.unlockCompendium) {
+    headers["x-rollforge-compendium-unlock"] = "true";
+  }
   let res: Response;
   try {
     res = await fetchImpl(`/api/documents/${encodeURIComponent(id)}`, {
       method: "DELETE",
       credentials: "include",
+      ...(opts?.unlockCompendium ? { headers } : {}),
     });
   } catch {
     throw new DocumentUpdateRejection("network-error");

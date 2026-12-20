@@ -73,7 +73,9 @@ export function ItemSheet({ documentId }: { documentId: string }) {
     "settings",
   );
   const [error, setError] = useState<string | null>(null);
+  const [compendiumUnlocked, setCompendiumUnlocked] = useState(false);
   const [currencyLabel, setCurrencyLabel] = useState<string>("eb");
+  const isGM = api.context.role === "GM";
 
   useEffect(() => {
     let active = true;
@@ -97,50 +99,59 @@ export function ItemSheet({ documentId }: { documentId: string }) {
     });
   }, [api, documentId]);
 
+  const writeDoc = useCallback(
+    async (patch: Partial<Document<Record<string, any>>>) => {
+      if (!doc) return;
+      const isComp = doc.type.startsWith("cpr-compendium-");
+      if (isComp && (!isGM || !compendiumUnlocked)) return;
+      if (isComp) {
+        await api.documents.update(doc.id, patch, { unlockCompendium: true });
+      } else {
+        await api.documents.update(doc.id, patch);
+      }
+    },
+    [api, compendiumUnlocked, doc, isGM],
+  );
+
   const patchSystem = useCallback(
     async (patch: Record<string, unknown>) => {
       if (!doc) return;
-      if (doc.type.startsWith("cpr-compendium-")) return;
       try {
         setError(null);
-        await api.documents.update(doc.id, {
-          system: { ...(doc.system ?? {}), ...patch },
-        });
+        await writeDoc({ system: { ...(doc.system ?? {}), ...patch } });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update item");
       }
     },
-    [api, doc],
+    [doc, writeDoc],
   );
 
   const patchImage = useCallback(
     async (url: string) => {
       if (!doc) return;
-      if (doc.type.startsWith("cpr-compendium-")) return;
       try {
         setError(null);
-        await api.documents.update(doc.id, { img: url });
+        await writeDoc({ img: url });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update item image");
       }
     },
-    [api, doc],
+    [doc, writeDoc],
   );
 
   const handleRename = useCallback(
     async (nextName: string) => {
       if (!doc) return;
-      if (doc.type.startsWith("cpr-compendium-")) return;
       const trimmed = nextName.trim();
       if (!trimmed || trimmed === doc.name) return;
       try {
         setError(null);
-        await api.documents.update(doc.id, { name: trimmed });
+        await writeDoc({ name: trimmed });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to rename item");
       }
     },
-    [api, doc],
+    [doc, writeDoc],
   );
 
   if (!doc) {
@@ -224,9 +235,25 @@ export function ItemSheet({ documentId }: { documentId: string }) {
             <div class="item-header-row item-header-row-bottom">
               <div class="item-header-chips">
                 {isCompendium ? (
-                  <span class="cpr-browser-chip" title="Importa este ítem desde el compendio para editarlo">
-                    COMPENDIO (solo lectura)
-                  </span>
+                  isGM ? (
+                    <button
+                      type="button"
+                      class="cpr-browser-chip"
+                      style={{ cursor: "pointer" }}
+                      title={
+                        compendiumUnlocked
+                          ? "Edición de compendio activa (clic para bloquear)"
+                          : "Desbloquear edición directa en el compendio (GM)"
+                      }
+                      onClick={() => setCompendiumUnlocked((v) => !v)}
+                    >
+                      {compendiumUnlocked ? "🔓 COMPENDIO (editable)" : "🔒 COMPENDIO (bloqueado)"}
+                    </button>
+                  ) : (
+                    <span class="cpr-browser-chip" title="Importa este ítem desde el compendio para editarlo">
+                      COMPENDIO (solo lectura)
+                    </span>
+                  )
                 ) : null}
                 {chips.map((c) => (
                   <span key={c} class="cpr-browser-chip">

@@ -18,14 +18,11 @@ const cache = new Map<string, IdenticonCells>();
 /**
  * Seed for a token's identicon.
  *
- * ponytail: `token.id` is the only stable identity a token has today — there is no
- * Token -> Actor link yet, so two tokens of "the same" monster cannot share an
- * identicon. When `actorId` arrives, the seed becomes `actorId ?? token.id` so all
- * tokens of one Actor match, exactly as they would share a real image. Keeping this
- * as one function is what makes that a one-line change instead of a hunt.
+ * When a token is linked to an actor, all tokens of that actor share the same
+ * identicon pattern when no image is set; unlinked tokens fall back to token.id.
  */
-export function tokenSeed(tokenId: string): string {
-  return tokenId;
+export function tokenSeed(tokenId: string, actorId?: string): string {
+  return actorId || tokenId;
 }
 
 /**

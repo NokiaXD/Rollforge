@@ -73,3 +73,17 @@ export async function gmDeleteUser(username: string): Promise<AuthError | null> 
   if (res.ok) return null;
   return readError(res);
 }
+
+export async function gmSetUserRole(
+  username: string,
+  role: CurrentUser["role"],
+): Promise<AuthError | null> {
+  const res = await fetch(`/api/auth/users/${encodeURIComponent(username)}/role`, {
+    method: "PATCH",
+    credentials: "include",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ role }),
+  });
+  if (res.ok) return null;
+  return readError(res);
+}

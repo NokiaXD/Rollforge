@@ -226,5 +226,56 @@ describe("DocumentStore", () => {
     expect(store.getByParent("hero-1", "Item").map((d) => d.id)).toEqual(["item-1"]);
     db.close();
   });
+
+  it("getByFolder returns non-scene documents whose system.folder matches", () => {
+    const db = openTestDb(dbPath);
+    const store = new DocumentStore(db);
+    store.save({
+      id: "actor-in-f1",
+      type: "Actor",
+      name: "Alice",
+      system: { folder: "folder-1" },
+      flags: {},
+      ownership: {},
+    });
+    store.save({
+      id: "cpr-in-f1",
+      type: "cpr-character",
+      name: "V",
+      system: { folder: "folder-1" },
+      flags: {},
+      ownership: {},
+    });
+    store.save({
+      id: "actor-in-f2",
+      type: "Actor",
+      name: "Bob",
+      system: { folder: "folder-2" },
+      flags: {},
+      ownership: {},
+    });
+    store.save({
+      id: "scene-in-f1",
+      type: "Scene",
+      name: "Street",
+      system: { folder: "folder-1" },
+      flags: {},
+      ownership: {},
+    });
+    store.save({
+      id: "folder-1",
+      type: "Folder",
+      name: "PNJs",
+      system: { scope: "Actor", folder: "folder-1" },
+      flags: {},
+      ownership: {},
+    });
+
+    expect(store.getByFolder("folder-1").map((d) => d.id)).toEqual([
+      "actor-in-f1",
+      "cpr-in-f1",
+    ]);
+    db.close();
+  });
 });
 
