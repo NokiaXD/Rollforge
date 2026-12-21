@@ -4,6 +4,7 @@ import { LuX } from "react-icons/lu";
 import { extensionsManagerOpen, settingsModalOpen } from "../state/ui";
 import { currentUser } from "../state/auth";
 import { addToast } from "../state/toasts";
+import { ThemePicker } from "./ThemePicker";
 
 export function SettingsModal() {
   const isGM = currentUser.value?.role === "GM";
@@ -32,6 +33,7 @@ export function SettingsModal() {
       setImporting(false);
     }
   };
+
   const close = useCallback(() => {
     settingsModalOpen.value = false;
   }, []);
@@ -49,115 +51,116 @@ export function SettingsModal() {
   }, [handleKey]);
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-lg border border-white/10 bg-[#181a1f] shadow-2xl text-xs text-[#e7e9ee]">
+    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm">
+      <div class="rf-modal-surface flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden text-xs">
+        <div class="rf-stripe-top" />
+
         {/* Header */}
-        <header class="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-[#14171c] rounded-t-lg">
-          <div class="flex items-center gap-2">
-            <FaGear className="h-4 w-4 text-accent" aria-hidden="true" />
-            <h2 class="text-sm font-semibold tracking-wide text-white">
-              Ajustes y Atajos de Teclado
-            </h2>
+        <header class="flex items-center justify-between px-5 pb-3 pt-4">
+          <div class="flex items-center gap-2.5">
+            <span class="grid h-8 w-8 place-items-center rounded-[var(--rf-r-pill)] bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)]">
+              <FaGear className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 class="rf-display-title text-base font-bold text-[var(--rf-on-surface)]">
+                Ajustes y apariencia
+              </h2>
+              <p class="text-[11px] text-[var(--rf-on-surface-variant)]">
+                Tema visual, atajos de teclado y herramientas del mundo
+              </p>
+            </div>
           </div>
           <button
             type="button"
             onClick={close}
-            class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
+            class="rf-icon-btn grid h-8 w-8 place-items-center cursor-pointer"
             title="Cerrar (Esc)"
           >
-            <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+            <LuX className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
 
         {/* Content */}
-        <div class="flex-1 overflow-y-auto p-5 space-y-5">
-          <section class="space-y-3">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-              Atajos de Teclado y Controles
+        <div class="flex-1 overflow-y-auto px-5 pb-5 space-y-5">
+          {/* Theme section */}
+          <section class="space-y-2.5">
+            <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
+              Apariencia y tema
             </h3>
-            <div class="space-y-2 rounded-lg border border-white/10 bg-black/30 p-3">
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Búsqueda global de documentos</span>
-                <kbd class="rounded border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-muted">
-                  Ctrl + K / ⌘ + K
+            <ThemePicker />
+          </section>
+
+          <section class="space-y-2.5">
+            <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
+              Atajos de teclado y controles
+            </h3>
+            <div class="space-y-2 rounded-[var(--rf-r-md)] bg-[var(--rf-surface-high)] p-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <span>Búsqueda global de documentos</span>
+                <kbd class="rounded-[var(--rf-r-xs)] bg-[var(--rf-surface-low)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--rf-on-surface-variant)]">
+                  Ctrl + K
                 </kbd>
               </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Colapsar / Expandir Sidebar</span>
-                <kbd class="rounded border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-muted">
-                  Ctrl + B / ⌘ + B
+              <div class="flex items-center justify-between gap-2 border-t border-[var(--rf-outline-variant)] pt-2">
+                <span>Colapsar / expandir barra lateral</span>
+                <kbd class="rounded-[var(--rf-r-xs)] bg-[var(--rf-surface-low)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--rf-on-surface-variant)]">
+                  Ctrl + B
                 </kbd>
               </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Mover el mapa (Pan)</span>
-                <span class="text-muted">Clic derecho / Rueda / Arrastrar</span>
+              <div class="flex items-center justify-between gap-2 border-t border-[var(--rf-outline-variant)] pt-2">
+                <span>Mover el mapa (Pan)</span>
+                <span class="text-[var(--rf-on-surface-variant)]">Clic derecho / Arrastrar</span>
               </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Zoom del mapa</span>
-                <span class="text-muted">Rueda del ratón (Scroll)</span>
+              <div class="flex items-center justify-between gap-2 border-t border-[var(--rf-outline-variant)] pt-2">
+                <span>Zoom del mapa</span>
+                <span class="text-[var(--rf-on-surface-variant)]">Rueda / Pellizcar</span>
               </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Mover token (Drag)</span>
-                <span class="text-muted">Clic izquierdo y arrastrar</span>
-              </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Regla de medición (extensión)</span>
-                <kbd class="rounded border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-muted">
-                  R
-                </kbd>
-              </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Ajuste de la regla a la cuadrícula</span>
-                <kbd class="rounded border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-muted">
-                  Shift + R
-                </kbd>
-              </div>
-              <div class="flex items-center justify-between border-t border-white/5 pt-2">
-                <span class="text-white">Borrar la línea de medición</span>
-                <kbd class="rounded border border-white/20 bg-white/5 px-2 py-0.5 font-mono text-[11px] text-muted">
-                  Esc
+              <div class="flex items-center justify-between gap-2 border-t border-[var(--rf-outline-variant)] pt-2">
+                <span>Regla de medición (extensión)</span>
+                <kbd class="rounded-[var(--rf-r-xs)] bg-[var(--rf-surface-low)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--rf-on-surface-variant)]">
+                  R / Shift + R
                 </kbd>
               </div>
             </div>
           </section>
 
-          <section class="space-y-3">
-            <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-              Comandos de Dados (Chat)
+          <section class="space-y-2.5">
+            <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
+              Comandos de dados (chat)
             </h3>
-            <div class="space-y-1.5 rounded-lg border border-white/10 bg-black/30 p-3 font-mono text-[11px]">
-              <p class="text-muted"><strong class="text-white">/roll 1d20+5</strong> — Tirada estándar con modificador</p>
-              <p class="text-muted"><strong class="text-white">/roll 4d6kh3</strong> — Tirar 4d6 y quedarse los 3 mejores</p>
-              <p class="text-muted"><strong class="text-white">/w [usuario] [mensaje]</strong> — Susurrar a un usuario en privado</p>
-              <p class="text-muted"><strong class="text-white">/table [nombre o id]</strong> — Tirar en una tabla aleatoria</p>
+            <div class="space-y-1.5 rounded-[var(--rf-r-md)] bg-[var(--rf-surface-high)] p-3.5 font-mono text-[11px] text-[var(--rf-on-surface-variant)]">
+              <p><strong class="text-[var(--rf-on-surface)]">/roll 1d20+5</strong> — Tirada estándar</p>
+              <p><strong class="text-[var(--rf-on-surface)]">/roll 4d6kh3</strong> — Quédate los 3 mejores</p>
+              <p><strong class="text-[var(--rf-on-surface)]">/w [usuario] [mensaje]</strong> — Susurro privado</p>
+              <p><strong class="text-[var(--rf-on-surface)]">/table [nombre]</strong> — Tirar en tabla aleatoria</p>
             </div>
           </section>
 
           {isGM && (
-            <section class="space-y-3">
-              <h3 class="text-xs font-semibold uppercase tracking-wider text-muted">
-                Mundo y Respaldos (GM)
+            <section class="space-y-2.5">
+              <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
+                Mundo y respaldos (GM)
               </h3>
-              <div class="flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-black/30 p-3">
+              <div class="flex flex-wrap items-center gap-2 rounded-[var(--rf-r-md)] bg-[var(--rf-surface-high)] p-3.5">
                 <button
                   type="button"
                   onClick={() => {
                     settingsModalOpen.value = false;
                     extensionsManagerOpen.value = true;
                   }}
-                  class="rounded border border-accent/40 bg-accent/15 px-3 py-1.5 font-semibold text-accent hover:bg-accent/25"
+                  class="rounded-[var(--rf-r-pill)] bg-[var(--rf-secondary-container)] px-3.5 py-2 font-bold text-[var(--rf-on-secondary-container)] hover:brightness-105 cursor-pointer"
                 >
                   Gestionar extensiones
                 </button>
                 <a
                   href="/api/world/export"
                   download="rollforge-world.tar.gz"
-                  class="rounded bg-accent px-3 py-1.5 font-semibold text-white hover:opacity-90"
+                  class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-3.5 py-2 font-bold text-[var(--rf-on-primary)] hover:brightness-105"
                 >
-                  Exportar mundo (.tar.gz)
+                  Exportar mundo
                 </a>
-                <label class="cursor-pointer rounded border border-white/15 bg-white/5 px-3 py-1.5 font-medium text-white hover:bg-white/10">
-                  {importing ? "Importando..." : "Importar mundo (.tar.gz)"}
+                <label class="cursor-pointer rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-highest)] px-3.5 py-2 font-bold text-[var(--rf-on-surface)] hover:brightness-105">
+                  {importing ? "Importando..." : "Importar mundo"}
                   <input
                     type="file"
                     accept=".tar.gz,.tgz,application/gzip"
@@ -169,10 +172,6 @@ export function SettingsModal() {
               </div>
             </section>
           )}
-
-          <section class="rounded-lg border border-white/5 bg-white/[0.02] p-3 text-[11px] text-muted">
-            <p><strong class="text-white">Rollforge Core:</strong> v0.1.0 </p>
-          </section>
         </div>
       </div>
     </div>

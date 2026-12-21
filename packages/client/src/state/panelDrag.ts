@@ -28,8 +28,8 @@ export const showCenterDropHint = computed(
     !floatingPanels.value.includes(draggedPanelId.value ?? ""),
 );
 
-// ponytail: mirrors ActivityBar's w-12. Reuse the class if the rail ever resizes.
-const ACTIVITY_BAR_PX = 48;
+// Floating rail island (60px) + outer margin (14px) + gap (10px) = ~84px.
+const ACTIVITY_BAR_PX = 84;
 const DRAG_THRESHOLD_PX = 6;
 
 /**

@@ -265,7 +265,7 @@ export function WindowFrame({
   if (backdrop === "dark") {
     return (
       <div
-        class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
         role="dialog"
         aria-modal="true"
         onPointerDown={onFocus}
@@ -274,27 +274,28 @@ export function WindowFrame({
           ref={frameRef}
           tabIndex={-1}
           onKeyDown={handleKeyDown}
-          class="flex max-h-[85vh] w-full max-w-lg flex-col rounded-lg border border-white/10 bg-[#181a1f] shadow-2xl text-xs text-[#e7e9ee] outline-none"
+          class="rf-modal-surface flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden text-xs outline-none"
         >
-          <header class="flex items-center justify-between border-b border-white/10 px-5 py-3.5 bg-[#14171c] rounded-t-lg select-none">
-            <div class="flex items-center gap-2">
-              {icon && <span class="text-base">{icon}</span>}
+          <div class="rf-stripe-top" />
+          <header class="flex items-center justify-between px-5 pb-3 pt-4 select-none">
+            <div class="flex items-center gap-2.5">
+              {icon && <span class="text-base text-[var(--rf-primary)]">{icon}</span>}
               <div class="flex flex-col">
                 {subtitle && (
-                  <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-[var(--rf-primary)]">
                     {subtitle}
                   </span>
                 )}
-                <h2 class="text-sm font-semibold tracking-wide text-white">{title}</h2>
+                <h2 class="rf-display-title text-base font-bold text-[var(--rf-on-surface)]">{title}</h2>
               </div>
             </div>
             <button
               type="button"
               onClick={onClose}
-              class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
+              class="rf-icon-btn grid h-8 w-8 place-items-center cursor-pointer"
               title="Cerrar (Esc)"
             >
-              <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+              <LuX className="h-4 w-4" aria-hidden="true" />
             </button>
           </header>
           {children}
@@ -310,7 +311,7 @@ export function WindowFrame({
         left: 0,
         top: 0,
         width: "100vw",
-        height: "100vh",
+        height: "100dvh",
         zIndex: zIndex ?? 30,
       }
     : {
@@ -349,31 +350,32 @@ export function WindowFrame({
         }}
         onKeyDown={handleKeyDown}
         style={windowStyle}
-        class={`pointer-events-auto flex flex-col bg-[#14171c] text-[#e7e9ee] shadow-2xl outline-none ${
+        class={`pointer-events-auto flex flex-col overflow-hidden bg-[var(--rf-surface-container)] text-[var(--rf-on-surface)] shadow-[var(--rf-elev-modal)] outline-none ${
           isMaximized
             ? "h-full w-full rounded-none border-0"
-            : "max-h-[90vh] max-w-[95vw] rounded-lg border border-white/10"
+            : "max-h-[90dvh] max-w-[95vw] rounded-[var(--rf-r-xl)] ring-1 ring-[var(--rf-outline-variant)]"
         }`}
       >
+        <div class="rf-stripe-top" />
         <header
           ref={headerRef}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
-          class={`flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-2.5 bg-[#181a1f] select-none ${
-            isMaximized ? "rounded-none" : "rounded-t-lg cursor-grab active:cursor-grabbing"
+          class={`flex shrink-0 items-center justify-between bg-[var(--rf-surface-low)] px-4 py-3 select-none ${
+            isMaximized ? "rounded-none" : "cursor-grab active:cursor-grabbing"
           }`}
           style={{ touchAction: "none" }}
         >
-          <div class="flex items-center gap-2 pointer-events-none">
-            {icon && <span class="text-base">{icon}</span>}
+          <div class="flex items-center gap-2.5 pointer-events-none">
+            {icon && <span class="text-base text-[var(--rf-primary)]">{icon}</span>}
             <div class="flex flex-col">
               {subtitle && (
-                <span class="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                <span class="text-[9.5px] font-bold uppercase tracking-wider text-[var(--rf-primary)]">
                   {subtitle}
                 </span>
               )}
-              <span class="text-sm font-semibold text-white">{title}</span>
+              <span class="rf-display-title text-[15px] font-bold text-[var(--rf-on-surface)]">{title}</span>
             </div>
           </div>
           <div class="flex items-center gap-1">
@@ -381,13 +383,13 @@ export function WindowFrame({
               <button
                 type="button"
                 onClick={onToggleCollapse}
-                class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
+                class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer"
                 title={collapsed ? "Expandir" : "Colapsar a la cabecera"}
               >
                 {collapsed ? (
-                  <LuChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
+                  <LuChevronUp className="h-4 w-4" aria-hidden="true" />
                 ) : (
-                  <LuChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
+                  <LuChevronDown className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
             )}
@@ -395,7 +397,7 @@ export function WindowFrame({
               <button
                 type="button"
                 onClick={toggleMaximize}
-                class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
+                class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer"
                 title={isMaximized ? "Restaurar" : "Maximizar"}
               >
                 {isMaximized ? (
@@ -408,10 +410,10 @@ export function WindowFrame({
             <button
               type="button"
               onClick={onClose}
-              class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors"
+              class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer"
               title="Cerrar (Esc)"
             >
-              <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+              <LuX className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </header>

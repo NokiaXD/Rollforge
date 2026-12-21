@@ -1,5 +1,7 @@
+import { LuX } from "react-icons/lu";
 import { panelEntries } from "../../extensions/clientPanels";
 import {
+  cleanMapMode,
   effectiveRightTab,
   isRightSidebarEffectiveOpen,
   effectiveSidebarWidths,
@@ -13,13 +15,11 @@ import {
 } from "../../state/layout";
 import { panelDropZone, startPanelDrag } from "../../state/panelDrag";
 import { SidebarResizeHandle } from "./SidebarResizeHandle";
-import { LuX } from "react-icons/lu";
 import { Icon } from "../Icon";
 
 export function RightSidebar() {
-  if (!isRightSidebarEffectiveOpen.value) return null;
+  if (!isRightSidebarEffectiveOpen.value || cleanMapMode.value) return null;
 
-  // Filter panels currently docked to "right" (not floating)
   const rightPanels = visiblePanels.value.filter(
     (p) =>
       (panelDocks.value[p.panel.id] ?? "left") === "right" &&
@@ -35,11 +35,14 @@ export function RightSidebar() {
 
   return (
     <aside
+      data-rf-shell="right-sidebar"
       style={{ width: `${width}px` }}
-      class={`pointer-events-auto relative flex shrink-0 flex-col border-l border-white/10 bg-[#181a1f]/95 backdrop-blur-md text-[#e7e9ee] shadow-2xl z-20 ${
-        panelDropZone.value === "right" ? "ring-2 ring-inset ring-accent" : ""
+      class={`rf-island-strong pointer-events-auto relative flex max-h-full shrink-0 flex-col overflow-hidden rounded-[var(--rf-r-xl)] z-20 ${
+        panelDropZone.value === "right" ? "ring-2 ring-inset ring-[var(--rf-primary)]" : ""
       }`}
     >
+      <div class="rf-stripe-top" />
+
       {/* Resizing Handle on Left Edge */}
       <SidebarResizeHandle
         side="right"
@@ -49,9 +52,9 @@ export function RightSidebar() {
         onReset={resetRightSidebarWidth}
       />
 
-      {/* Right Sidebar Header / Tab Bar — drag tabs to left / right / center */}
+      {/* Right Sidebar Header / Tab Bar */}
       <div
-        class="flex h-9 shrink-0 items-center justify-between gap-2 border-b border-white/10 px-2"
+        class="flex shrink-0 items-center justify-between gap-2 px-4 pb-2 pt-3.5"
         style={{ touchAction: "none" }}
       >
         {rightPanels.length > 1 ? (
@@ -65,10 +68,10 @@ export function RightSidebar() {
                   onClick={() => selectRightTab(p.panel.id)}
                   onPointerDown={(e) => startPanelDrag(p.panel.id, e, true)}
                   title={p.panel.title}
-                  class={`flex items-center gap-1.5 px-2 py-1 rounded text-[11px] font-medium transition-colors truncate ${
+                  class={`flex shrink-0 items-center gap-1.5 rounded-[var(--rf-r-pill)] px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
                     isActive
-                      ? "bg-white/10 text-white"
-                      : "text-muted hover:bg-white/5 hover:text-white"
+                      ? "bg-[var(--rf-secondary-container)] text-[var(--rf-on-secondary-container)]"
+                      : "text-[var(--rf-on-surface-variant)] hover:bg-[color-mix(in_srgb,var(--rf-on-surface)_8%,transparent)] hover:text-[var(--rf-on-surface)]"
                   }`}
                 >
                   <Icon icon={p.panel.icon ?? "nf-cod-window"} class="h-3.5 w-3.5 shrink-0" />
@@ -79,32 +82,28 @@ export function RightSidebar() {
           </div>
         ) : (
           <div
-            class="flex min-w-0 cursor-grab items-center gap-1.5 truncate px-1 text-[11px] font-semibold uppercase tracking-wider text-muted active:cursor-grabbing"
+            class="flex min-w-0 cursor-grab items-center gap-2 truncate active:cursor-grabbing"
             onPointerDown={(e) => startPanelDrag(entry.panel.id, e)}
           >
-            <Icon icon={entry.panel.icon ?? "nf-cod-window"} class="h-3.5 w-3.5 shrink-0" />
-            <span class="truncate">{entry.panel.title}</span>
+            <h2 class="rf-display-title truncate text-[15px] font-bold text-[var(--rf-on-surface)]">
+              {entry.panel.title}
+            </h2>
           </div>
         )}
 
-        <div class="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            onClick={() => toggleRightSidebar()}
-            title="Colapsar barra lateral"
-            class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors text-xs"
-          >
-            <LuX className="h-3.5 w-3.5" />
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={() => toggleRightSidebar()}
+          title="Ocultar panel derecho"
+          class="rf-icon-btn grid h-7 w-7 shrink-0 place-items-center cursor-pointer"
+        >
+          <LuX className="h-4 w-4" aria-hidden="true" />
+        </button>
       </div>
 
       {/* Right Sidebar Content View */}
       <div class="flex-1 min-h-0 overflow-hidden">
-        <PanelComponent
-          api={entry.api}
-          entries={panelEntries(entry.panel)}
-        />
+        <PanelComponent api={entry.api} entries={panelEntries(entry.panel)} />
       </div>
     </aside>
   );

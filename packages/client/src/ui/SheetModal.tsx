@@ -97,11 +97,11 @@ function DocumentWindow({ id }: { id: string }) {
       onClose={handleClose}
     >
       {isGM && (
-        <div class="flex items-center justify-end border-b border-white/10 px-3 py-1.5">
+        <div class="flex items-center justify-end border-b border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] px-3 py-1.5">
           <button
             type="button"
             onClick={() => openOwnershipModal({ kind: "document", documentId: doc.id })}
-            class="rounded border border-white/15 px-2 py-0.5 text-[11px] text-muted hover:text-white"
+            class="rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-3 py-1 text-[11px] font-semibold text-[var(--rf-on-surface-variant)] hover:bg-[var(--rf-surface-highest)] hover:text-[var(--rf-on-surface)] transition-colors cursor-pointer"
           >
             Permisos
           </button>
@@ -110,10 +110,10 @@ function DocumentWindow({ id }: { id: string }) {
       {level === "LIMITED" ? (
         <div class="space-y-2 p-4 text-xs">
           {doc.img && (
-            <img src={doc.img} alt={doc.name} class="h-24 w-24 rounded object-cover" />
+            <img src={doc.img} alt={doc.name} class="h-24 w-24 rounded-[var(--rf-r-md)] object-cover" />
           )}
-          <p class="font-semibold text-white">{doc.name}</p>
-          <p class="text-muted">
+          <p class="font-bold text-[var(--rf-on-surface)]">{doc.name}</p>
+          <p class="text-[var(--rf-on-surface-variant)]">
             Vista limitada: no tienes permiso para ver la ficha completa de este documento.
           </p>
         </div>

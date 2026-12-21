@@ -157,6 +157,28 @@ export interface DocumentDragPayload {
   importAs?: string;
 }
 
+export interface ClientThemePreview {
+  bg: string;
+  primary: string;
+  secondary?: string;
+}
+
+export interface ClientThemeRegistration {
+  id: string;
+  label: string;
+  description?: string;
+  colorScheme: "dark" | "light";
+  preview?: ClientThemePreview;
+  /** CSS custom properties applied on `:root` while this theme is active (e.g. `--rf-primary`). */
+  tokens?: Readonly<Record<string, string>>;
+  /** Optional external stylesheet URL injected while this theme is active. */
+  stylesheetUrl?: string;
+  /** Optional raw CSS injected while this theme is active (scoped to `html[data-rf-theme="<id>"]` recommended). */
+  cssText?: string;
+  /** Mark as preferred default for this world when the user hasn't picked a theme explicitly. */
+  defaultForSystem?: boolean;
+}
+
 export interface ClientUIAPI {
   registerSheet(opts: {
     documentType: string;
@@ -176,6 +198,8 @@ export interface ClientUIAPI {
   registerTokenHudButton?(opts: ClientTokenHudRegistration): () => void;
   registerHudOverlay?(opts: ClientHudOverlayRegistration): () => void;
   registerKeybinding?(opts: ClientKeybindingRegistration): () => void;
+  /** Register an application-wide visual theme (colors, typography, shape hooks, optional CSS). */
+  registerTheme?(opts: ClientThemeRegistration): () => void;
   notify(message: string): void;
   //  Paso 25 — open a document in the host's sheet modal, the same signal the
   //  core Actores view writes. Without it a panel could list a collection but

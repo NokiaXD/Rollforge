@@ -290,8 +290,8 @@ export function ScenesView() {
         class="custom-scroll flex h-full flex-col overflow-y-auto bg-transparent text-xs"
         onContextMenu={onRootContextMenu}
       >
-        <div class="mb-3 flex items-center justify-between gap-1 pt-3 px-3">
-          <span class="font-semibold uppercase tracking-wider text-muted text-[11px]">
+        <div class="mb-2.5 flex items-center justify-between gap-1 pt-1 px-3">
+          <span class="font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)] text-[10.5px]">
             Escenas ({allScenes.length})
           </span>
           {isGM && (
@@ -299,7 +299,7 @@ export function ScenesView() {
               <button
                 type="button"
                 onClick={createFolder}
-                class="inline-flex items-center justify-center rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
+                class="rf-icon-btn inline-flex h-7 w-7 items-center justify-center bg-[var(--rf-surface-high)] cursor-pointer"
                 title="Nueva carpeta"
               >
                 <FaFolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -307,22 +307,22 @@ export function ScenesView() {
               <button
                 type="button"
                 onClick={() => (sceneFormModal.value = { mode: "create" })}
-                class="inline-flex items-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-1 text-[11px] text-white hover:bg-white/10 transition-colors"
+                class="inline-flex h-7 items-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-2.5 text-[11px] font-bold text-[var(--rf-on-primary)] hover:brightness-105 transition-all cursor-pointer"
               >
-                <FaPlus className="h-3 w-3" aria-hidden="true" /> Escena
+                <FaPlus className="h-2.5 w-2.5" aria-hidden="true" /> Escena
               </button>
             </div>
           )}
         </div>
 
         {empty ? (
-          <div class="flex flex-1 flex-col items-center justify-center p-6 text-center text-muted">
-            <FaMap className="mb-3 h-14 w-14 text-muted/50" aria-hidden="true" />
-            <p class="font-medium">No hay escenas disponibles</p>
-            {isGM && <p class="mt-1 text-[11px]">Empieza creando una carpeta o escena.</p>}
+          <div class="flex flex-1 flex-col items-center justify-center p-6 text-center text-[var(--rf-on-surface-variant)]">
+            <FaMap className="mb-3 h-12 w-12 opacity-40" aria-hidden="true" />
+            <p class="font-bold text-[var(--rf-on-surface)]">No hay escenas disponibles</p>
+            {isGM && <p class="mt-1 text-[11px] opacity-80">Empieza creando una carpeta o escena.</p>}
           </div>
         ) : (
-          <div class="space-y-2">
+          <div class="space-y-2 px-2 pb-3">
             {allFolders.map((f) => {
               const list = scenesByFolder.get(f.id) ?? [];
               return (
@@ -496,10 +496,10 @@ function SceneIcon({ scene }: { scene: Scene }) {
           setGmCamera(scene.id);
         }}
         title={`${scene.name}\n${scene.id} · ${cols}×${rows} (${scene.system.width}×${scene.system.height}px)${isHex ? " · HEX" : ""}`}
-        class={`relative block w-full cursor-grab overflow-hidden rounded-lg border transition-all active:cursor-grabbing ${
+        class={`relative block w-full cursor-grab overflow-hidden rounded-[var(--rf-r-md)] transition-all active:cursor-grabbing ${
           isActive
-            ? "border-accent ring-2 ring-accent/40"
-            : "border-white/10 hover:border-white/30"
+            ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)] ring-2 ring-[var(--rf-primary)]"
+            : "bg-[var(--rf-surface-high)] text-[var(--rf-on-surface)] hover:bg-[var(--rf-surface-highest)]"
         }`}
       >
         <div
@@ -509,30 +509,30 @@ function SceneIcon({ scene }: { scene: Scene }) {
           {thumb ? (
             <img src={thumb} alt="" class="h-full w-full object-cover" />
           ) : (
-            <div class="flex h-full w-full items-center justify-center text-white/35">
+            <div class="flex h-full w-full items-center justify-center text-[var(--rf-on-surface-variant)]/45">
               <FaMap className="h-6 w-6" aria-hidden="true" />
             </div>
           )}
           {isHex && (
-            <span class="absolute left-1 bottom-1 rounded bg-black/70 px-1 py-px text-[8px] font-semibold tracking-wider text-sky-300">
+            <span class="absolute left-1 bottom-1 rounded-[var(--rf-r-pill)] bg-black/70 px-1.5 py-px text-[8px] font-bold tracking-wider text-sky-300">
               HEX
             </span>
           )}
         </div>
         <span
-          class={`block truncate px-1.5 py-1 text-[10px] text-center ${
-            isActive ? "bg-accent/20 text-white font-medium" : "bg-black/50 text-muted"
+          class={`block truncate px-1.5 py-1.5 text-[10px] text-center font-bold ${
+            isActive ? "text-[var(--rf-on-primary-container)]" : "text-[var(--rf-on-surface)]"
           }`}
         >
           {scene.name}
         </span>
         {isActive ? (
-          <span class="absolute left-1 top-1 rounded bg-accent/90 px-1 text-[8px] font-semibold text-white">
-            ACTIVA
+          <span class="absolute left-1 top-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-1.5 py-0.5 text-[8px] font-extrabold text-[var(--rf-on-primary)]">
+            VIVA
           </span>
         ) : (
           isCamera && (
-            <span class="absolute left-1 top-1 rounded bg-amber-500/35 px-1 text-[8px] font-semibold text-amber-100">
+            <span class="absolute left-1 top-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-secondary-container)] px-1.5 py-0.5 text-[8px] font-extrabold text-[var(--rf-on-secondary-container)]">
               VIEW
             </span>
           )

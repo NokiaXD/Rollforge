@@ -60,13 +60,14 @@ export function GlobalSearchModal() {
 
   return (
     <div
-      class="fixed inset-0 z-50 flex items-start justify-center bg-black/70 pt-20 p-4 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-start justify-center bg-black/55 pt-16 sm:pt-20 p-3 sm:p-4 backdrop-blur-sm"
       onClick={(e) => {
         if (e.target === e.currentTarget) globalSearchOpen.value = false;
       }}
     >
-      <div class="w-full max-w-md rounded-lg border border-white/15 bg-[#181a1f] shadow-2xl overflow-hidden text-xs text-[#e7e9ee]">
-        <div class="border-b border-white/10 p-2.5 bg-[#14171c]">
+      <div class="rf-modal-surface w-full max-w-md overflow-hidden text-xs">
+        <div class="rf-stripe-top" />
+        <div class="bg-[var(--rf-surface-low)] p-3">
           <input
             ref={inputRef}
             type="text"
@@ -90,28 +91,38 @@ export function GlobalSearchModal() {
                 activate(entries[selectedIdx]!);
               }
             }}
-            placeholder="Buscar escenas, actores, ítems, diarios, tablas... (Esc para cerrar)"
-            class="w-full rounded border border-white/10 bg-black/30 px-3 py-2 text-xs text-white placeholder:text-muted focus:border-accent focus:outline-none"
+            placeholder="Buscar escenas, actores, ítems, diarios… (Esc)"
+            class="h-10 w-full rounded-[var(--rf-r-pill)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-4 text-sm sm:text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)]/65 focus:border-[var(--rf-primary)] focus:outline-none"
           />
         </div>
-        <div class="max-h-72 overflow-y-auto p-1.5 space-y-0.5">
+        <div class="max-h-72 overflow-y-auto p-2 space-y-1">
           {entries.map((entry, idx) => (
             <button
               key={`${entry.kind}:${entry.id}`}
               type="button"
               onClick={() => activate(entry)}
-              class={`flex w-full items-center justify-between rounded px-2.5 py-2 text-left transition-colors ${
-                idx === selectedIdx ? "bg-accent/25 text-white" : "hover:bg-white/5 text-[#d7dbe4]"
+              class={`flex w-full items-center justify-between rounded-[var(--rf-r-md)] px-3 py-2 text-left transition-colors cursor-pointer ${
+                idx === selectedIdx
+                  ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)] font-bold"
+                  : "text-[var(--rf-on-surface)] hover:bg-[var(--rf-surface-high)]"
               }`}
             >
-              <span class="truncate font-medium">{entry.name}</span>
-              <span class="ml-2 shrink-0 rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-muted">
+              <span class="truncate font-semibold">{entry.name}</span>
+              <span
+                class={`ml-2 shrink-0 rounded-[var(--rf-r-pill)] px-2 py-0.5 text-[10px] font-bold ${
+                  idx === selectedIdx
+                    ? "bg-[var(--rf-on-primary-container)]/15 text-[var(--rf-on-primary-container)]"
+                    : "bg-[var(--rf-surface-low)] text-[var(--rf-on-surface-variant)]"
+                }`}
+              >
                 {entry.type}
               </span>
             </button>
           ))}
           {entries.length === 0 && (
-            <p class="py-6 text-center text-muted">Sin resultados para "{query}".</p>
+            <p class="py-6 text-center text-[var(--rf-on-surface-variant)]">
+              Sin resultados para "{query}".
+            </p>
           )}
         </div>
       </div>

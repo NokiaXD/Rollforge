@@ -25,8 +25,14 @@ import { ActivityBar } from "./layout/ActivityBar";
 import { Sidebar } from "./layout/Sidebar";
 import { RightSidebar } from "./layout/RightSidebar";
 import { StatusBar } from "./layout/StatusBar";
-import { toggleChat } from "../state/chat";
-import { toggleLeftSidebar, toggleRightSidebar } from "../state/layout";
+import { MobileShell } from "./layout/MobileShell";
+import { QuickActionsFab } from "./layout/QuickActionsFab";
+import {
+  isMobileViewport,
+  toggleLeftSidebar,
+  toggleRightSidebar,
+} from "../state/layout";
+import { readThemeCanvasColors, themeRevision } from "../extensions/clientThemes";
 import { showCenterDropHint } from "../state/panelDrag";
 import {
   DOCUMENT_DRAG_MIME,
@@ -134,9 +140,18 @@ export function App() {
       const layers = createCanvasLayers(ctx.viewport);
       disposers.push(() => layers.destroy());
 
+      // Reactive Pixi background + default grid tint synchronized with active theme
+      const offTheme = effect(() => {
+        void themeRevision.value;
+        const colors = readThemeCanvasColors();
+        ctx.setBackground(colors.background);
+      });
+      disposers.push(offTheme);
+
       // Reactive grid + viewport size. Re-draws whenever the rendered scene's grid/world changes
       // or when the GM adjusts alignment live inside SceneFormModal.
       const offGrid = effect(() => {
+        void themeRevision.value;
         const scene = viewedScene.value;
         const preview = sceneAlignmentPreview.value;
         const usePreview = Boolean(scene && preview && preview.sceneId === scene.id);
@@ -144,7 +159,8 @@ export function App() {
         const size = usePreview ? preview!.gridSize : (scene?.system.grid.size ?? 50);
         const width = usePreview ? preview!.width : (scene?.system.width ?? 4000);
         const height = usePreview ? preview!.height : (scene?.system.height ?? 4000);
-        const color = usePreview ? preview!.gridColor : (scene?.system.grid.color ?? 0x2c313a);
+        const themeGrid = readThemeCanvasColors().grid;
+        const color = usePreview ? preview!.gridColor : (scene?.system.grid.color ?? themeGrid);
         const offsetX = usePreview ? preview!.gridOffsetX : (scene?.system.grid.offsetX ?? 0);
         const offsetY = usePreview ? preview!.gridOffsetY : (scene?.system.grid.offsetY ?? 0);
         const alpha = usePreview ? preview!.gridAlpha : (scene?.system.grid.alpha ?? 0.6);
@@ -403,9 +419,11 @@ export function App() {
   if (status === "loading") return null;
   if (status === "anon") return <LoginForm />;
 
+  const isMobile = isMobileViewport.value;
+
   return (
-    <div class="relative h-screen w-screen overflow-hidden bg-[#0a0c0e] text-[#e7e9ee] select-none">
-      {/* 1. Canvas Layer (Plano base / fondo completo) */}
+    <div class="relative h-dvh w-screen overflow-hidden bg-[var(--rf-map-void)] text-[var(--rf-on-surface)] select-none">
+      {/* 1. Canvas Layer (100% edge-to-edge) */}
       <div
         id="canvas-host"
         class="absolute inset-0 z-0"
@@ -435,79 +453,96 @@ export function App() {
       />
       <TokenHud />
 
-      {/* 2. UI Overlay Layer (Plano superior por encima del canvas) */}
-      <div class="relative z-10 flex h-full w-full flex-col pointer-events-none">
+      {/* 2. Floating UI Overlay Layer */}
+      <div class="relative z-10 h-full w-full pointer-events-none">
         <TopBar />
 
-        <div class="flex flex-1 min-h-0 relative">
-          <ActivityBar />
-          <Sidebar />
-
-          {/* Área central transparente passthrough para interactuar directamente con el canvas */}
-          <div class="flex-1 h-full pointer-events-none relative">
-            <div class="pointer-events-none absolute inset-0 z-10">
-              <HudOverlays slot="viewport" />
-            </div>
-            <div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
-              <HudOverlays slot="center-overlay" />
-            </div>
-            <div class="absolute left-3 top-3 z-20 flex flex-col items-start gap-2">
-              <CanvasToolbar />
-              <TileHud />
-              <HudOverlays slot="left" />
-            </div>
-            <div class="absolute left-1/2 top-3 -translate-x-1/2 z-20 flex flex-col items-center gap-2">
-              <HudOverlays slot="top-center" />
-            </div>
-            <div class="absolute right-3 top-3 z-20 flex flex-col items-end gap-2">
-              <HudOverlays slot="top-right" />
-              <HudOverlays slot="right" />
-            </div>
-            <div class="absolute bottom-3 left-3 z-20 flex flex-col items-start gap-2">
-              <HudOverlays slot="bottom-left" />
-            </div>
-            <div class="absolute bottom-3 right-3 z-20 flex flex-col items-end gap-2">
-              <HudOverlays slot="bottom-right" />
-            </div>
-            <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20">
-              <MacroHotbar />
-            </div>
-            {showTileDropHint && (
-              <div class="pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border-2 border-dashed border-sky-400/70 bg-sky-400/10">
-                <span class="rounded bg-sky-500/90 px-3 py-1 text-xs font-semibold text-white shadow">
-                  Soltar imagen como tile en el mapa
-                </span>
-              </div>
-            )}
-            {showCenterDropHint.value && (
-              <div class="pointer-events-none absolute inset-3 flex items-center justify-center rounded-xl border-2 border-dashed border-accent/70 bg-accent/5">
-                <span class="rounded bg-accent/90 px-3 py-1 text-xs font-semibold text-white">
-                  Soltar para abrir como ventana
-                </span>
-              </div>
-            )}
-            {lastError.value && (
-              <div
-                role="alert"
-                class="pointer-events-auto fixed left-1/2 top-12 z-40 -translate-x-1/2 rounded border border-red-500/40 bg-red-500/20 px-3 py-1.5 text-xs text-red-200 shadow-lg backdrop-blur-md"
-              >
-                {lastError.value}{" "}
-                <button
-                  type="button"
-                  onClick={() => (lastError.value = null)}
-                  class="ml-2 inline-flex items-center text-red-300/70 hover:text-white"
-                  title="Cerrar"
-                >
-                  <LuX className="h-3 w-3" aria-hidden="true" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          <RightSidebar />
+        {/* HUD overlay slots */}
+        <div class="pointer-events-none absolute inset-0 z-10">
+          <HudOverlays slot="viewport" />
+        </div>
+        <div class="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+          <HudOverlays slot="center-overlay" />
+        </div>
+        <div class="pointer-events-none absolute left-1/2 top-[70px] -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+          <HudOverlays slot="top-center" />
         </div>
 
-        <StatusBar />
+        {!isMobile ? (
+          <>
+            {/* Desktop floating left dock: Navigation Rail + Collapsible Drawer */}
+            <div class="pointer-events-none fixed left-3.5 top-[72px] bottom-3.5 z-20 flex items-stretch gap-2.5">
+              <ActivityBar />
+              <Sidebar />
+              <div class="pointer-events-none flex flex-col items-start justify-between gap-2 py-0.5">
+                <div class="flex flex-col items-start gap-2">
+                  <TileHud />
+                  <HudOverlays slot="left" />
+                </div>
+                <div class="flex flex-col items-start gap-2">
+                  <HudOverlays slot="bottom-left" />
+                  <StatusBar />
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop floating right dock: Chat / Right Sidebar (leaves room for bottom toolbar on <=1535px) */}
+            <div class="pointer-events-none fixed right-3.5 top-[72px] bottom-[84px] 2xl:bottom-3.5 z-20 flex items-stretch gap-2.5">
+              <div class="pointer-events-none flex flex-col items-end justify-between gap-2 py-0.5">
+                <div class="flex flex-col items-end gap-2">
+                  <HudOverlays slot="top-right" />
+                  <HudOverlays slot="right" />
+                </div>
+                <HudOverlays slot="bottom-right" />
+              </div>
+              <RightSidebar />
+            </div>
+
+            {/* Desktop bottom floating toolbar + paired Expressive FAB */}
+            <div class="pointer-events-none fixed bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2 rf-safe-bottom">
+              <div class="hidden xl:block">
+                <MacroHotbar />
+              </div>
+              <div class="flex items-center gap-2.5">
+                <CanvasToolbar />
+                <QuickActionsFab />
+              </div>
+            </div>
+          </>
+        ) : (
+          <MobileShell />
+        )}
+
+        {showTileDropHint && (
+          <div class="pointer-events-none fixed inset-4 z-40 flex items-center justify-center rounded-[var(--rf-r-xl)] border-2 border-dashed border-[var(--rf-primary)]/70 bg-[var(--rf-primary)]/10">
+            <span class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-4 py-1.5 text-xs font-bold text-[var(--rf-on-primary)] shadow-lg">
+              Soltar imagen como tile en el mapa
+            </span>
+          </div>
+        )}
+        {showCenterDropHint.value && (
+          <div class="pointer-events-none fixed inset-4 z-40 flex items-center justify-center rounded-[var(--rf-r-xl)] border-2 border-dashed border-[var(--rf-primary)]/70 bg-[var(--rf-primary)]/10">
+            <span class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-4 py-1.5 text-xs font-bold text-[var(--rf-on-primary)] shadow-lg">
+              Soltar para abrir como ventana
+            </span>
+          </div>
+        )}
+        {lastError.value && (
+          <div
+            role="alert"
+            class="pointer-events-auto fixed left-1/2 top-[68px] z-40 -translate-x-1/2 flex items-center gap-2 rounded-[var(--rf-r-pill)] bg-[var(--rf-error-container)] px-4 py-1.5 text-xs font-semibold text-[var(--rf-on-error-container)] shadow-[var(--rf-elev-island)]"
+          >
+            <span>{lastError.value}</span>
+            <button
+              type="button"
+              onClick={() => (lastError.value = null)}
+              class="inline-flex items-center opacity-75 hover:opacity-100 cursor-pointer"
+              title="Cerrar"
+            >
+              <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Modales, diálogos y menú contextual */}

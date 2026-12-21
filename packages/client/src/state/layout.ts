@@ -44,9 +44,19 @@ export const collapsedPanels = signal<string[]>([]);
 export const activeLeftTab = signal<string | null>("scenes");
 export const activeRightTab = signal<string | null>("chat");
 
+export const MOBILE_BREAKPOINT = 768;
+
 export const viewportWidth = signal<number>(
   typeof window !== "undefined" ? window.innerWidth : 1200,
 );
+
+export const isMobileViewport = computed(() => viewportWidth.value < MOBILE_BREAKPOINT);
+
+/** Clean-map focus mode hides docked islands temporarily without forgetting preferred open state. */
+export const cleanMapMode = signal<boolean>(false);
+
+/** Active bottom-sheet panel on mobile viewports (`< 768px`). */
+export const mobileSheetTab = signal<string | null>(null);
 
 if (typeof window !== "undefined") {
   window.addEventListener("resize", () => {
@@ -127,11 +137,14 @@ export const isRightSidebarEffectiveOpen = computed(() => {
   return rightSidebarOpen.value && effectiveRightTab.value !== null;
 });
 
+// Account for the floating navigation rail (60px) + outer margins (14px * 2) + rail gap (10px).
+const FLOATING_CHROME_INSET_PX = 98;
+
 export const effectiveSidebarWidths = computed(() => {
   return computeEffectiveSidebarWidths({
     preferredLeft: preferredLeftSidebarWidth.value,
     preferredRight: preferredRightSidebarWidth.value,
-    viewportWidth: viewportWidth.value,
+    viewportWidth: Math.max(0, viewportWidth.value - FLOATING_CHROME_INSET_PX),
     leftOpen: isLeftSidebarEffectiveOpen.value,
     rightOpen: isRightSidebarEffectiveOpen.value,
   });
@@ -347,4 +360,16 @@ export function dockFloating(panelId: string, targetDock: PanelDock): void {
 export function closeFloatingPanel(panelId: string): void {
   const origin = panelDocks.value[panelId] ?? "left";
   dockFloating(panelId, origin);
+}
+
+export function toggleCleanMapMode(): void {
+  cleanMapMode.value = !cleanMapMode.value;
+}
+
+export function openMobileSheet(tab: string): void {
+  mobileSheetTab.value = mobileSheetTab.value === tab ? null : tab;
+}
+
+export function closeMobileSheet(): void {
+  mobileSheetTab.value = null;
 }

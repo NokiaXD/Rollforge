@@ -13,6 +13,7 @@ import { registerTokenHudButton } from "./clientTokenHud";
 import { registerHudOverlay } from "./clientHudOverlays";
 import { subscribeExtensionEvent, unsubscribeExtensionEvent } from "./clientEvents";
 import { registerKeybinding } from "./clientKeybindings";
+import { initThemeSystem, registerTheme } from "./clientThemes";
 import { clientHooks } from "./clientHooks";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
 import { CustomActorSheet } from "./builtins/customActorSheet";
@@ -202,6 +203,7 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
         registerHudOverlay(extensionId, opts, api),
       registerKeybinding: (opts: ClientKeybindingRegistration) =>
         registerKeybinding(opts),
+      registerTheme: (opts) => registerTheme(extensionId, opts),
       notify: (msg) => {
         addToast({ text: msg, kind: "info" });
       },
@@ -673,6 +675,7 @@ function loadExtensionHost(): Promise<void> {
 }
 
 export async function bootstrapClient(): Promise<void> {
+  initThemeSystem();
   await waitForApi();
   await fetchMe();
   // /api/document-types and /api/extension-sources are behind requireAuth, so

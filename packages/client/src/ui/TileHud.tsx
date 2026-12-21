@@ -88,7 +88,7 @@ export function TileHud() {
   };
 
   return (
-    <div class="pointer-events-auto flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#181a1f]/90 px-2 py-1 text-xs text-[#e7e9ee] shadow-xl backdrop-blur-md">
+    <div class="rf-island-strong pointer-events-auto flex items-center gap-1 rounded-[var(--rf-r-pill)] p-1.5 text-xs">
       <input
         ref={fileRef}
         type="file"
@@ -101,7 +101,7 @@ export function TileHud() {
         type="button"
         disabled={uploading}
         onClick={() => fileRef.current?.click()}
-        class="flex items-center gap-1 rounded bg-accent/90 px-2 py-1 text-[11px] font-medium text-white hover:bg-accent disabled:opacity-50"
+        class="flex h-8 items-center gap-1.5 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-3 text-[11px] font-bold text-[var(--rf-on-primary)] hover:brightness-105 disabled:opacity-50 cursor-pointer"
         title="Subir imagen como tile en el centro de la vista"
       >
         <LuImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -110,16 +110,16 @@ export function TileHud() {
 
       {tile ? (
         <>
-          <div class="mx-0.5 h-4 w-px bg-white/10" />
-          <span class="px-1 font-mono text-[11px] text-muted">
+          <div class="mx-0.5 h-4 w-px bg-[var(--rf-outline-variant)]" />
+          <span class="px-1.5 font-mono text-[10.5px] font-semibold text-[var(--rf-on-surface-variant)] tabular-nums">
             {Math.round(tile.w)}×{Math.round(tile.h)}
           </span>
-          <div class="mx-0.5 h-4 w-px bg-white/10" />
+          <div class="mx-0.5 h-4 w-px bg-[var(--rf-outline-variant)]" />
           <button
             type="button"
             onClick={() => handleOrder("front")}
             title="Traer al frente"
-            class="flex h-6 w-6 items-center justify-center rounded text-[#c8cdd6] hover:bg-white/10 hover:text-white"
+            class="rf-icon-btn flex h-7 w-7 items-center justify-center cursor-pointer"
           >
             <LuArrowUpToLine className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -127,7 +127,7 @@ export function TileHud() {
             type="button"
             onClick={() => handleOrder("forward")}
             title="Subir una capa"
-            class="flex h-6 w-6 items-center justify-center rounded text-[#c8cdd6] hover:bg-white/10 hover:text-white"
+            class="rf-icon-btn flex h-7 w-7 items-center justify-center cursor-pointer"
           >
             <LuArrowUp className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -135,7 +135,7 @@ export function TileHud() {
             type="button"
             onClick={() => handleOrder("backward")}
             title="Bajar una capa"
-            class="flex h-6 w-6 items-center justify-center rounded text-[#c8cdd6] hover:bg-white/10 hover:text-white"
+            class="rf-icon-btn flex h-7 w-7 items-center justify-center cursor-pointer"
           >
             <LuArrowDown className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
@@ -143,19 +143,19 @@ export function TileHud() {
             type="button"
             onClick={() => handleOrder("back")}
             title="Enviar al fondo"
-            class="flex h-6 w-6 items-center justify-center rounded text-[#c8cdd6] hover:bg-white/10 hover:text-white"
+            class="rf-icon-btn flex h-7 w-7 items-center justify-center cursor-pointer"
           >
             <LuArrowDownToLine className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-          <div class="mx-0.5 h-4 w-px bg-white/10" />
+          <div class="mx-0.5 h-4 w-px bg-[var(--rf-outline-variant)]" />
           <button
             type="button"
             onClick={handleToggleHidden}
             title={tile.hidden ? "Mostrar a jugadores" : "Ocultar a jugadores"}
-            class={`flex h-6 w-6 items-center justify-center rounded transition-colors ${
+            class={`flex h-7 w-7 items-center justify-center rounded-[var(--rf-r-pill)] transition-colors cursor-pointer ${
               tile.hidden
-                ? "bg-amber-500/20 text-amber-300 hover:bg-amber-500/30"
-                : "text-[#c8cdd6] hover:bg-white/10 hover:text-white"
+                ? "bg-[color-mix(in_srgb,var(--rf-warning)_22%,transparent)] text-[var(--rf-warning)]"
+                : "rf-icon-btn"
             }`}
           >
             {tile.hidden ? (
@@ -168,14 +168,14 @@ export function TileHud() {
             type="button"
             onClick={handleDelete}
             title="Eliminar tile (Supr)"
-            class="flex h-6 w-6 items-center justify-center rounded text-[#c8cdd6] hover:bg-red-500/20 hover:text-red-400"
+            class="rf-icon-btn flex h-7 w-7 items-center justify-center hover:text-[var(--rf-error)] cursor-pointer"
           >
             <LuTrash2 className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </>
       ) : (
-        <span class="px-1 text-[11px] text-muted">
-          Arrastra imágenes al mapa o selecciona un tile
+        <span class="px-2 text-[11px] text-[var(--rf-on-surface-variant)]">
+          Arrastra imágenes o selecciona un tile
         </span>
       )}
     </div>

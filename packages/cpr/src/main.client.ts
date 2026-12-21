@@ -10,6 +10,7 @@ import { CprDamageAppliedChatCard, CprRollChatCard } from "./ui/chat/CprChatCard
 import { DvHudWidget } from "./ui/hud/DvHudWidget";
 import { ItemSheet } from "./ui/items/ItemSheet";
 import { CprSettingsPanel } from "./ui/settings/CprSettingsPanel";
+import { CPR_THEME } from "./ui/theme/cprTheme";
 
 const CPR_STYLE_LINK_ID = "cpr-styles";
 const CPR_SCOPE_LINK_ID = "cpr-scope-styles";
@@ -35,6 +36,8 @@ export function activate(api: ClientExtensionAPI): void {
   const cacheBust = `?v=${Date.now()}`;
   injectStylesheet(CPR_STYLE_LINK_ID, `${api.assets.url("css/main.css")}${cacheBust}`);
   injectStylesheet(CPR_SCOPE_LINK_ID, `${api.assets.url("css/rollforge-scope.css")}${cacheBust}`);
+
+  api.ui.registerTheme?.(CPR_THEME);
 
   api.ui.registerSheet({
     documentType: "cpr-character",

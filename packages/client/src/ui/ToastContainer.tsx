@@ -2,33 +2,19 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { FaComments, FaDiceD20, FaTriangleExclamation } from "react-icons/fa6";
 import { LuX } from "react-icons/lu";
 import { toasts, removeToast, type ToastItem } from "../state/toasts";
-import {
-  effectiveSidebarWidths,
-  isLeftSidebarEffectiveOpen,
-  isRightSidebarEffectiveOpen,
-} from "../state/layout";
 
 export function ToastContainer() {
   const list = toasts.value;
   if (list.length === 0) return null;
 
-  // ActivityBar width is 48px (w-12).
-  // When left sidebar is collapsed or empty, effectiveLeft is 0, so left margin is 48px.
-  // When right sidebar is collapsed or empty, effectiveRight is 0, so right margin is 0px.
-  const leftMargin = (isLeftSidebarEffectiveOpen.value ? effectiveSidebarWidths.value.left : 0) + 48;
-  const rightMargin = isRightSidebarEffectiveOpen.value ? effectiveSidebarWidths.value.right : 0;
-
   return (
     <div
-      class="fixed top-12 z-[49] pointer-events-none flex justify-center"
-      style={{ left: `${leftMargin}px`, right: `${rightMargin}px` }}
+      class="pointer-events-none fixed left-1/2 top-[68px] z-[55] flex w-full max-w-md -translate-x-1/2 flex-col items-center gap-1.5 px-3"
       aria-live="polite"
     >
-      <div class="flex flex-col items-center gap-1.5 max-w-md w-full px-2">
-        {list.map((t) => (
-          <ToastCard key={t.id} toast={t} />
-        ))}
-      </div>
+      {list.map((t) => (
+        <ToastCard key={t.id} toast={t} />
+      ))}
     </div>
   );
 }
@@ -42,7 +28,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
 
     timerRef.current = window.setTimeout(() => {
       removeToast(toast.id);
-    }, 4000);
+    }, 3600);
 
     return () => {
       if (timerRef.current !== null) {
@@ -57,15 +43,15 @@ function ToastCard({ toast }: { toast: ToastItem }) {
       onPointerEnter={() => setIsPaused(true)}
       onPointerLeave={() => setIsPaused(false)}
       onClick={() => removeToast(toast.id)}
-      class="pointer-events-auto flex items-center gap-2 rounded-md border border-white/15 bg-[#14171c]/95 px-3 py-1.5 text-xs text-white shadow-xl backdrop-blur-md transition-all hover:border-white/30 cursor-pointer max-w-md select-none animate-in fade-in slide-in-from-top-1"
+      class="pointer-events-auto flex max-w-full cursor-pointer select-none items-center gap-2 rounded-[var(--rf-r-pill)] bg-[var(--rf-on-surface)] px-4 py-2 text-xs font-bold text-[var(--rf-surface)] shadow-[var(--rf-elev-island)] transition-transform hover:scale-[1.02]"
     >
-      <span class="flex items-center">
+      <span class="flex shrink-0 items-center">
         {toast.kind === "chat" ? (
-          <FaDiceD20 className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+          <FaDiceD20 className="h-3.5 w-3.5 opacity-85" aria-hidden="true" />
         ) : toast.kind === "warn" ? (
-          <FaTriangleExclamation className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+          <FaTriangleExclamation className="h-3.5 w-3.5 text-[var(--rf-warning)]" aria-hidden="true" />
         ) : (
-          <FaComments className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <FaComments className="h-3.5 w-3.5 opacity-85" aria-hidden="true" />
         )}
       </span>
       <span class="truncate">{toast.text}</span>
@@ -75,10 +61,10 @@ function ToastCard({ toast }: { toast: ToastItem }) {
           e.stopPropagation();
           removeToast(toast.id);
         }}
-        class="ml-1 text-muted hover:text-white transition-colors"
+        class="ml-1 opacity-65 hover:opacity-100 transition-opacity cursor-pointer"
         title="Cerrar"
       >
-        <LuX className="h-3 w-3" aria-hidden="true" />
+        <LuX className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
     </div>
   );

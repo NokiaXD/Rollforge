@@ -1,6 +1,7 @@
 import { LuX } from "react-icons/lu";
 import { panelEntries, listPanels } from "../../extensions/clientPanels";
 import {
+  cleanMapMode,
   effectiveLeftTab,
   isLeftSidebarEffectiveOpen,
   effectiveSidebarWidths,
@@ -12,7 +13,7 @@ import { panelDropZone, startPanelDrag } from "../../state/panelDrag";
 import { SidebarResizeHandle } from "./SidebarResizeHandle";
 
 export function Sidebar() {
-  if (!isLeftSidebarEffectiveOpen.value) return null;
+  if (!isLeftSidebarEffectiveOpen.value || cleanMapMode.value) return null;
 
   const tab = effectiveLeftTab.value;
   if (!tab) return null;
@@ -25,36 +26,36 @@ export function Sidebar() {
 
   return (
     <aside
+      data-rf-shell="sidebar"
       style={{ width: `${width}px` }}
-      class={`pointer-events-auto relative flex shrink-0 flex-col border-r border-white/10 bg-[#181a1f]/95 backdrop-blur-md text-[#e7e9ee] shadow-2xl z-20 ${
-        panelDropZone.value === "left" ? "ring-2 ring-inset ring-accent" : ""
+      class={`rf-island-strong pointer-events-auto relative flex max-h-full shrink-0 flex-col overflow-hidden rounded-[var(--rf-r-xl)] z-20 ${
+        panelDropZone.value === "left" ? "ring-2 ring-inset ring-[var(--rf-primary)]" : ""
       }`}
     >
-      {/* Sidebar Header — drag to left / right / center is the only way to move it */}
+      <div class="rf-stripe-top" />
+
+      {/* Sidebar Header — drag to left / right / center */}
       <div
-        class="flex h-9 shrink-0 cursor-grab items-center justify-between border-b border-white/10 px-3 active:cursor-grabbing"
+        class="flex shrink-0 cursor-grab items-center justify-between px-4 pb-2 pt-3.5 active:cursor-grabbing"
         style={{ touchAction: "none" }}
         onPointerDown={(e) => startPanelDrag(entry.panel.id, e)}
       >
-        <span class="text-[11px] font-semibold uppercase tracking-wider text-muted truncate">
+        <h2 class="rf-display-title truncate text-[15px] font-bold text-[var(--rf-on-surface)]">
           {entry.panel.title}
-        </span>
+        </h2>
         <button
           type="button"
           onClick={() => toggleLeftSidebar()}
-          title="Colapsar barra lateral"
-          class="rounded p-1 text-muted hover:bg-white/10 hover:text-white transition-colors text-xs"
+          title="Ocultar panel (Ctrl+B)"
+          class="rf-icon-btn grid h-7 w-7 shrink-0 place-items-center cursor-pointer"
         >
-          <LuX className="h-3.5 w-3.5" />
+          <LuX className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {/* Sidebar Content View */}
       <div class="flex-1 min-h-0 overflow-hidden">
-        <PanelComponent
-          api={entry.api}
-          entries={panelEntries(entry.panel)}
-        />
+        <PanelComponent api={entry.api} entries={panelEntries(entry.panel)} />
       </div>
 
       {/* Resizing Handle on Right Edge */}

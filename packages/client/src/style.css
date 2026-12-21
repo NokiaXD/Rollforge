@@ -18,16 +18,241 @@
   font-display: swap;
 }
 
+/* ==========================================================================
+   MATERIAL 3 EXPRESSIVE — SEMANTIC DESIGN TOKENS (--rf-*)
+   5 tonal surface roles, floating island glass, shape/motion, and system
+   expressiveness hooks (--rf-accent-stripe, --rf-card-notch, display font).
+   ========================================================================== */
+:root {
+  color-scheme: dark;
+
+  --rf-font-sans: "Plus Jakarta Sans", "Nunito Sans", system-ui, -apple-system, sans-serif;
+  --rf-font-display: "Plus Jakarta Sans", "Nunito Sans", system-ui, -apple-system, sans-serif;
+  --rf-font-mono: "JetBrains Mono", "JetBrains Mono NerdFont", ui-monospace, monospace;
+
+  /* M3 Dark — Rollforge Indigo/Periwinkle */
+  --rf-primary: #b0c6ff;
+  --rf-on-primary: #0b2a66;
+  --rf-primary-container: #244482;
+  --rf-on-primary-container: #dce5ff;
+
+  --rf-secondary: #c0c6dc;
+  --rf-on-secondary: #2a3042;
+  --rf-secondary-container: #384056;
+  --rf-on-secondary-container: #dce2f9;
+
+  --rf-tertiary: #e0b9e5;
+  --rf-on-tertiary: #402646;
+  --rf-tertiary-container: #583b5d;
+  --rf-on-tertiary-container: #fdd8ff;
+
+  --rf-error: #ffb4ab;
+  --rf-on-error: #690005;
+  --rf-error-container: #7c1f20;
+  --rf-on-error-container: #ffdad6;
+
+  --rf-success: #79dba3;
+  --rf-warning: #f7c76b;
+
+  /* 5 Surface Container Roles */
+  --rf-surface: #0f1217;
+  --rf-surface-lowest: #0a0c10;
+  --rf-surface-low: #151921;
+  --rf-surface-container: #1a1f29;
+  --rf-surface-high: #232936;
+  --rf-surface-highest: #2d3444;
+
+  --rf-on-surface: #e6e9f2;
+  --rf-on-surface-variant: #9ca5b8;
+  --rf-outline: #6c758a;
+  --rf-outline-variant: rgba(230, 233, 242, 0.085);
+
+  /* Floating glass over live battlemap */
+  --rf-glass: rgba(21, 25, 33, 0.8);
+  --rf-glass-strong: rgba(26, 31, 41, 0.92);
+  --rf-backdrop-blur: blur(18px) saturate(140%);
+
+  /* Canvas defaults (read reactively by Pixi) */
+  --rf-map-void: #0d1016;
+  --rf-map-grid: #2c313a;
+
+  /* Shape & Motion */
+  --rf-r-xs: 6px;
+  --rf-r-sm: 10px;
+  --rf-r-md: 16px;
+  --rf-r-lg: 22px;
+  --rf-r-xl: 28px;
+  --rf-r-pill: 9999px;
+  --rf-spring: cubic-bezier(0.2, 0, 0, 1);
+  --rf-spring-bounce: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  /* Elevation shadows */
+  --rf-elev-island: 0 10px 30px rgba(0, 0, 0, 0.42), 0 2px 6px rgba(0, 0, 0, 0.28);
+  --rf-elev-modal: 0 24px 64px rgba(0, 0, 0, 0.62), 0 4px 12px rgba(0, 0, 0, 0.32);
+
+  /* Theme expressiveness hooks */
+  --rf-head-transform: none;
+  --rf-head-tracking: -0.015em;
+  --rf-accent-stripe: none;
+  --rf-card-notch: none;
+  --rf-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23e6e9f2' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  --rf-scrollbar-thumb: rgba(230, 233, 242, 0.16);
+  --rf-scrollbar-thumb-hover: rgba(230, 233, 242, 0.3);
+}
+
+/* ==========================================================================
+   BUILTIN THEME: Rollforge M3 Claro
+   ========================================================================== */
+html[data-rf-theme="m3-light"] {
+  color-scheme: light;
+
+  --rf-primary: #2d59a8;
+  --rf-on-primary: #ffffff;
+  --rf-primary-container: #d8e3ff;
+  --rf-on-primary-container: #07265c;
+
+  --rf-secondary: #545d72;
+  --rf-on-secondary: #ffffff;
+  --rf-secondary-container: #dce2f7;
+  --rf-on-secondary-container: #151e2f;
+
+  --rf-tertiary: #75537b;
+  --rf-on-tertiary: #ffffff;
+  --rf-tertiary-container: #f9d8fe;
+  --rf-on-tertiary-container: #2c1031;
+
+  --rf-error: #b3261e;
+  --rf-on-error: #ffffff;
+  --rf-error-container: #ffdad6;
+  --rf-on-error-container: #410002;
+
+  --rf-success: #166c3e;
+  --rf-warning: #8f5600;
+
+  --rf-surface: #f4f6fb;
+  --rf-surface-lowest: #ffffff;
+  --rf-surface-low: #edf0f7;
+  --rf-surface-container: #e6ebf4;
+  --rf-surface-high: #dde3ef;
+  --rf-surface-highest: #d3dbea;
+
+  --rf-on-surface: #171c26;
+  --rf-on-surface-variant: #515a6e;
+  --rf-outline: #737d92;
+  --rf-outline-variant: rgba(23, 28, 38, 0.1);
+
+  --rf-glass: rgba(255, 255, 255, 0.8);
+  --rf-glass-strong: rgba(244, 246, 251, 0.94);
+
+  --rf-map-void: #d9e0ec;
+  --rf-map-grid: #94a3b8;
+
+  --rf-elev-island: 0 10px 28px rgba(17, 24, 39, 0.12), 0 2px 6px rgba(17, 24, 39, 0.06);
+  --rf-elev-modal: 0 24px 60px rgba(17, 24, 39, 0.22), 0 4px 14px rgba(17, 24, 39, 0.1);
+  --rf-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23171c26' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  --rf-scrollbar-thumb: rgba(23, 28, 38, 0.18);
+  --rf-scrollbar-thumb-hover: rgba(23, 28, 38, 0.34);
+}
+
+/* ==========================================================================
+   BUILTIN THEME: Arcano (Bosque & Pergamino Dorado — Fraunces)
+   ========================================================================== */
+html[data-rf-theme="arcane"] {
+  color-scheme: dark;
+
+  --rf-font-display: "Fraunces", Georgia, serif;
+
+  --rf-primary: #e8c77f;
+  --rf-on-primary: #2b2004;
+  --rf-primary-container: #4a3a14;
+  --rf-on-primary-container: #ffebc0;
+
+  --rf-secondary: #98cfb0;
+  --rf-on-secondary: #06311d;
+  --rf-secondary-container: #1f3c2f;
+  --rf-on-secondary-container: #c7f0d7;
+
+  --rf-tertiary: #f1a79d;
+  --rf-on-tertiary: #3f130f;
+  --rf-tertiary-container: #5c2722;
+  --rf-on-tertiary-container: #ffd9d4;
+
+  --rf-success: #8ce0ad;
+  --rf-warning: #f4be5f;
+
+  --rf-surface: #0e1411;
+  --rf-surface-lowest: #090d0b;
+  --rf-surface-low: #131b17;
+  --rf-surface-container: #18221d;
+  --rf-surface-high: #202d26;
+  --rf-surface-highest: #293930;
+
+  --rf-on-surface: #edf0ea;
+  --rf-on-surface-variant: #a2b2a7;
+  --rf-outline: #6c7d72;
+  --rf-outline-variant: rgba(232, 199, 127, 0.14);
+
+  --rf-glass: rgba(16, 23, 19, 0.82);
+  --rf-glass-strong: rgba(22, 31, 26, 0.94);
+
+  --rf-map-void: #0d130f;
+  --rf-map-grid: #3b4f40;
+
+  --rf-r-xs: 6px;
+  --rf-r-sm: 12px;
+  --rf-r-md: 18px;
+  --rf-r-lg: 24px;
+  --rf-r-xl: 30px;
+  --rf-r-pill: 9999px;
+  --rf-head-tracking: -0.01em;
+}
+
 @theme {
-  --color-bg: #0f1115;
-  --color-fg: #e7e9ee;
-  --color-muted: #aab;
-  --color-panel: rgba(15, 17, 21, 0.7);
-  --color-accent: #4f8cff;
-  --font-sans:
-    "Nunito Sans", system-ui, sans-serif;
-  --font-mono:
-    "JetBrains Mono NerdFont", ui-monospace, monospace;
+  /* Legacy aliases stay reactive to the active --rf-* theme */
+  --color-bg: var(--rf-surface);
+  --color-fg: var(--rf-on-surface);
+  --color-muted: var(--rf-on-surface-variant);
+  --color-panel: var(--rf-glass);
+  --color-accent: var(--rf-primary);
+
+  --color-rf-primary: var(--rf-primary);
+  --color-rf-on-primary: var(--rf-on-primary);
+  --color-rf-primary-container: var(--rf-primary-container);
+  --color-rf-on-primary-container: var(--rf-on-primary-container);
+
+  --color-rf-secondary: var(--rf-secondary);
+  --color-rf-on-secondary: var(--rf-on-secondary);
+  --color-rf-secondary-container: var(--rf-secondary-container);
+  --color-rf-on-secondary-container: var(--rf-on-secondary-container);
+
+  --color-rf-tertiary: var(--rf-tertiary);
+  --color-rf-on-tertiary: var(--rf-on-tertiary);
+  --color-rf-tertiary-container: var(--rf-tertiary-container);
+  --color-rf-on-tertiary-container: var(--rf-on-tertiary-container);
+
+  --color-rf-error: var(--rf-error);
+  --color-rf-on-error: var(--rf-on-error);
+  --color-rf-error-container: var(--rf-error-container);
+  --color-rf-on-error-container: var(--rf-on-error-container);
+
+  --color-rf-success: var(--rf-success);
+  --color-rf-warning: var(--rf-warning);
+
+  --color-rf-surface: var(--rf-surface);
+  --color-rf-surface-lowest: var(--rf-surface-lowest);
+  --color-rf-surface-low: var(--rf-surface-low);
+  --color-rf-surface-container: var(--rf-surface-container);
+  --color-rf-surface-high: var(--rf-surface-high);
+  --color-rf-surface-highest: var(--rf-surface-highest);
+
+  --color-rf-on-surface: var(--rf-on-surface);
+  --color-rf-on-surface-variant: var(--rf-on-surface-variant);
+  --color-rf-outline: var(--rf-outline);
+  --color-rf-outline-variant: var(--rf-outline-variant);
+
+  --font-sans: var(--rf-font-sans);
+  --font-display: var(--rf-font-display);
+  --font-mono: var(--rf-font-mono);
 }
 
 html,
@@ -39,9 +264,12 @@ body,
 }
 
 body {
-  background: var(--color-bg);
-  color: var(--color-fg);
-  font-family: var(--font-sans);
+  background: var(--rf-map-void);
+  color: var(--rf-on-surface);
+  font-family: var(--rf-font-sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+  transition: background-color 240ms var(--rf-spring), color 200ms var(--rf-spring);
 }
 
 #canvas-host {
@@ -49,12 +277,103 @@ body {
   inset: 0;
   width: 100%;
   height: 100%;
+  touch-action: none;
+}
+
+/* ==========================================================================
+   SHARED M3 EXPRESSIVE SHELL CLASSES (for core & extension theming hooks)
+   ========================================================================== */
+.rf-island {
+  background: var(--rf-glass);
+  backdrop-filter: var(--rf-backdrop-blur);
+  -webkit-backdrop-filter: var(--rf-backdrop-blur);
+  box-shadow: var(--rf-elev-island), 0 0 0 1px var(--rf-outline-variant);
+  color: var(--rf-on-surface);
+  transition: background-color 220ms var(--rf-spring), border-radius 220ms var(--rf-spring),
+    opacity 220ms var(--rf-spring), transform 260ms var(--rf-spring);
+}
+
+.rf-island-strong {
+  background: var(--rf-glass-strong);
+  backdrop-filter: var(--rf-backdrop-blur);
+  -webkit-backdrop-filter: var(--rf-backdrop-blur);
+  box-shadow: var(--rf-elev-island), 0 0 0 1px var(--rf-outline-variant);
+  color: var(--rf-on-surface);
+  clip-path: var(--rf-card-notch);
+  transition: background-color 220ms var(--rf-spring), border-radius 220ms var(--rf-spring),
+    opacity 220ms var(--rf-spring), transform 260ms var(--rf-spring);
+}
+
+.rf-modal-surface {
+  background: var(--rf-surface-container);
+  box-shadow: var(--rf-elev-modal), 0 0 0 1px var(--rf-outline-variant);
+  color: var(--rf-on-surface);
+  border-radius: var(--rf-r-xl);
+  clip-path: var(--rf-card-notch);
+}
+
+.rf-stripe-top {
+  height: 2px;
+  background: var(--rf-accent-stripe);
+  flex-shrink: 0;
+}
+
+.rf-display-title {
+  font-family: var(--rf-font-display);
+  letter-spacing: var(--rf-head-tracking);
+  text-transform: var(--rf-head-transform);
+}
+
+.rf-tonal-card {
+  background: var(--rf-surface-high);
+  border-radius: var(--rf-r-md);
+  color: var(--rf-on-surface);
+  clip-path: var(--rf-card-notch);
+  transition: background-color 160ms var(--rf-spring), transform 160ms var(--rf-spring);
+}
+
+.rf-tonal-card:hover {
+  background: var(--rf-surface-highest);
+}
+
+.rf-tonal-card-active {
+  background: var(--rf-primary-container);
+  color: var(--rf-on-primary-container);
+}
+
+.rf-tonal-card-active:hover {
+  background: color-mix(in srgb, var(--rf-primary-container) 92%, var(--rf-primary));
+}
+
+.rf-icon-btn {
+  border-radius: var(--rf-r-pill);
+  color: var(--rf-on-surface-variant);
+  transition: background-color 150ms var(--rf-spring), color 150ms var(--rf-spring),
+    transform 130ms var(--rf-spring);
+}
+
+.rf-icon-btn:hover {
+  background: color-mix(in srgb, var(--rf-on-surface) 9%, transparent);
+  color: var(--rf-on-surface);
+}
+
+.rf-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.rf-icon-btn-active {
+  background: var(--rf-secondary-container);
+  color: var(--rf-on-secondary-container);
+}
+
+.rf-safe-bottom {
+  padding-bottom: max(0px, env(safe-area-inset-bottom));
 }
 
 /* Custom scrollbars */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: var(--rf-scrollbar-thumb) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -67,18 +386,18 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--rf-scrollbar-thumb);
   border-radius: 9999px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--rf-scrollbar-thumb-hover);
 }
 
 .custom-scroll,
 .chat-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+  scrollbar-color: var(--rf-scrollbar-thumb) transparent;
 }
 .custom-scroll::-webkit-scrollbar,
 .chat-scroll::-webkit-scrollbar {
@@ -91,21 +410,22 @@ body {
 }
 .custom-scroll::-webkit-scrollbar-thumb,
 .chat-scroll::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.18);
+  background: var(--rf-scrollbar-thumb);
   border-radius: 9999px;
 }
 .custom-scroll::-webkit-scrollbar-thumb:hover,
 .chat-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--rf-scrollbar-thumb-hover);
 }
+
 /* Subtle transparency checkerboard for the image cropper stage and previews. */
 .image-checkerboard {
-  background-color: #11141a;
+  background-color: var(--rf-surface-low);
   background-image:
-    linear-gradient(45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
-    linear-gradient(-45deg, rgba(255, 255, 255, 0.045) 25%, transparent 25%),
-    linear-gradient(45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%),
-    linear-gradient(-45deg, transparent 75%, rgba(255, 255, 255, 0.045) 75%);
+    linear-gradient(45deg, color-mix(in srgb, var(--rf-on-surface) 5%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--rf-on-surface) 5%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--rf-on-surface) 5%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--rf-on-surface) 5%, transparent) 75%);
   background-size: 16px 16px;
   background-position:
     0 0,
@@ -114,66 +434,59 @@ body {
     -8px 0;
 }
 
-/*  Native, stylable <select>. base-select hands both the closed control and the
-    open picker over to us, so a themed chevron and a themed dropdown are CSS,
-    not a wrapper div with a listbox bolted on top.
-    ponytail: `appearance: base-select` is unknown outside Chrome 135+, where
-    the declaration is dropped and the UA control comes back — that is why the
-    arrow is a background-image and NOT the native one being covered. Browsers
-    without it show two arrows; gate the whole block on @supports when that
-    starts to matter. */
+/* Native, stylable <select>. */
 .custom-select,
 .custom-select::picker(select) {
   appearance: base-select;
 }
 
 .custom-select {
-  color-scheme: dark;
+  color-scheme: inherit;
   padding-inline-end: 1.75rem;
   cursor: pointer;
-  /* chevron, inline so there is no extra request */
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23e7e9ee' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  background-color: var(--rf-surface-high);
+  color: var(--rf-on-surface);
+  border-color: var(--rf-outline-variant);
+  background-image: var(--rf-select-chevron);
   background-repeat: no-repeat;
   background-position: right 0.55rem center;
   background-size: 0.625rem;
 }
 .custom-select:hover:not(:disabled) {
-  border-color: rgb(255 255 255 / 0.2);
+  border-color: var(--rf-outline);
 }
 .custom-select:disabled {
   opacity: 0.4;
   cursor: not-allowed;
 }
 
-/* The open dropdown is a top-layer box: it does NOT inherit the select's
-   background, so both it and every option are painted or they come out white. */
 .custom-select::picker(select) {
-  background: #181a1f;
-  color: #e7e9ee;
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 0.5rem;
+  background: var(--rf-surface-high);
+  color: var(--rf-on-surface);
+  border: 1px solid var(--rf-outline-variant);
+  border-radius: var(--rf-r-md);
   padding: 0.25rem;
   margin-block-start: 0.25rem;
-  box-shadow: 0 18px 40px rgb(0 0 0 / 0.55);
+  box-shadow: var(--rf-elev-modal);
 }
 .custom-select option {
-  background: #181a1f;
-  color: #e7e9ee;
+  background: var(--rf-surface-high);
+  color: var(--rf-on-surface);
   padding: 0.35rem 0.6rem;
-  border-radius: 0.3rem;
+  border-radius: var(--rf-r-xs);
   font-size: 0.75rem;
   line-height: 1.4;
 }
 .custom-select option:hover,
 .custom-select option:focus-visible {
-  background: #262a33;
-  color: #fff;
+  background: var(--rf-surface-highest);
+  color: var(--rf-on-surface);
 }
 .custom-select option:checked {
-  background: var(--color-accent);
-  color: #0a0c0e;
+  background: var(--rf-primary);
+  color: var(--rf-on-primary);
   font-weight: 600;
 }
 .custom-select option:disabled {
-  color: rgb(231 233 238 / 0.35);
+  color: color-mix(in srgb, var(--rf-on-surface) 35%, transparent);
 }

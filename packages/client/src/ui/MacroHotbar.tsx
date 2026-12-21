@@ -149,7 +149,7 @@ export function MacroHotbar() {
   };
 
   return (
-    <div class="pointer-events-auto relative flex items-center gap-1 rounded-lg border border-white/10 bg-[#14171c]/95 px-2 py-1.5 shadow-xl backdrop-blur-xs">
+    <div class="rf-island pointer-events-auto relative flex items-center gap-1 rounded-[var(--rf-r-pill)] px-2 py-1.5">
       {SLOTS.map((slot) => {
         const m = bySlot.get(slot);
         return (
@@ -162,33 +162,41 @@ export function MacroHotbar() {
               openEditor(slot);
             }}
             title={m ? `${m.name}: ${m.system.command} (clic derecho para editar)` : `Slot ${slot} (vacío)`}
-            class={`relative flex h-9 w-10 flex-col items-center justify-center rounded border text-[10px] transition-colors ${
+            class={`relative flex h-8 w-9 flex-col items-center justify-center rounded-[var(--rf-r-sm)] text-[10px] transition-all cursor-pointer ${
               m
-                ? "border-accent/40 bg-accent/15 text-white hover:bg-accent/25"
-                : "border-white/10 bg-black/30 text-muted hover:border-white/25 hover:text-white"
+                ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)] font-bold hover:brightness-110"
+                : "bg-[color-mix(in_srgb,var(--rf-on-surface)_5%,transparent)] text-[var(--rf-on-surface-variant)] hover:bg-[var(--rf-surface-highest)] hover:text-[var(--rf-on-surface)]"
             }`}
           >
-            <span class="absolute left-1 top-0.5 text-[8px] font-mono opacity-60">{slot}</span>
-            <span class="truncate max-w-[34px] px-0.5 font-medium">{m ? m.name : "+"}</span>
+            <span class="absolute left-1 top-0.5 text-[7.5px] font-mono opacity-60">{slot}</span>
+            <span class="truncate max-w-[30px] px-0.5 font-semibold">{m ? m.name : "+"}</span>
           </button>
         );
       })}
 
       {editingSlot !== null && (
-        <div class="absolute bottom-12 left-1/2 -translate-x-1/2 w-72 rounded-lg border border-white/15 bg-[#181a1f] p-3 shadow-2xl text-xs text-[#e7e9ee] space-y-2">
-          <div class="font-semibold text-white">Macro — Slot {editingSlot}</div>
+        <div class="rf-island-strong absolute bottom-12 left-1/2 -translate-x-1/2 w-72 rounded-[var(--rf-r-lg)] p-3.5 text-xs space-y-2.5">
+          <div class="rf-display-title font-bold text-[var(--rf-on-surface)]">Macro — Slot {editingSlot}</div>
           <div class="flex gap-1.5">
             <button
               type="button"
               onClick={() => setKind("chat")}
-              class={`flex-1 rounded px-2 py-1 text-[10px] ${kind === "chat" ? "bg-accent text-white font-semibold" : "bg-white/5 text-muted"}`}
+              class={`flex-1 rounded-[var(--rf-r-pill)] px-2 py-1.5 text-[10.5px] font-bold cursor-pointer ${
+                kind === "chat"
+                  ? "bg-[var(--rf-primary)] text-[var(--rf-on-primary)]"
+                  : "bg-[var(--rf-surface-high)] text-[var(--rf-on-surface-variant)]"
+              }`}
             >
               Chat / Comando
             </button>
             <button
               type="button"
               onClick={() => setKind("script")}
-              class={`flex-1 rounded px-2 py-1 text-[10px] ${kind === "script" ? "bg-accent text-white font-semibold" : "bg-white/5 text-muted"}`}
+              class={`flex-1 rounded-[var(--rf-r-pill)] px-2 py-1.5 text-[10.5px] font-bold cursor-pointer ${
+                kind === "script"
+                  ? "bg-[var(--rf-primary)] text-[var(--rf-on-primary)]"
+                  : "bg-[var(--rf-surface-high)] text-[var(--rf-on-surface-variant)]"
+              }`}
             >
               Script (JS)
             </button>

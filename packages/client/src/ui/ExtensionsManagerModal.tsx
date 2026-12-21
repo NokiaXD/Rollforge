@@ -104,68 +104,80 @@ export function ExtensionsManagerModal() {
 
   return (
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg border border-white/10 bg-[#181a1f] shadow-2xl text-xs text-[#e7e9ee]">
-        <header class="flex items-center justify-between border-b border-white/10 bg-[#14171c] px-5 py-3.5 rounded-t-lg">
+      <div class="rf-modal-surface flex max-h-[86dvh] w-full max-w-2xl flex-col overflow-hidden text-xs">
+        <div class="rf-stripe-top" />
+        <header class="flex items-center justify-between px-5 pb-3 pt-4">
           <div>
-            <h2 class="text-sm font-semibold text-white">Gestor de Extensiones</h2>
-            <p class="text-[11px] text-muted">Sistemas y módulos cargados en el servidor</p>
+            <h2 class="rf-display-title text-base font-bold text-[var(--rf-on-surface)]">
+              Gestor de Extensiones
+            </h2>
+            <p class="text-[11px] text-[var(--rf-on-surface-variant)]">
+              Sistemas y módulos cargados en el servidor
+            </p>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1">
             <button
               type="button"
               onClick={() => void refresh()}
-              class="rounded border border-white/10 p-1.5 text-muted hover:bg-white/10 hover:text-white"
+              class="rf-icon-btn grid h-8 w-8 place-items-center cursor-pointer"
               title="Actualizar lista"
             >
-              <LuRefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+              <LuRefreshCw className="h-4 w-4" aria-hidden="true" />
             </button>
             <button
               type="button"
               onClick={close}
-              class="rounded p-1.5 text-muted hover:bg-white/10 hover:text-white"
+              class="rf-icon-btn grid h-8 w-8 place-items-center cursor-pointer"
               title="Cerrar (Esc)"
             >
-              <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+              <LuX className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </header>
 
-        <div class="flex-1 overflow-y-auto p-4 space-y-2">
+        <div class="flex-1 overflow-y-auto px-5 pb-5 space-y-2">
           {loading ? (
-            <p class="py-8 text-center text-muted">Cargando extensiones…</p>
+            <p class="py-8 text-center text-[var(--rf-on-surface-variant)]">Cargando extensiones…</p>
           ) : list.length === 0 ? (
-            <p class="py-8 text-center text-muted">No hay extensiones registradas.</p>
+            <p class="py-8 text-center text-[var(--rf-on-surface-variant)]">No hay extensiones registradas.</p>
           ) : (
             list.map((ext) => {
-              const badge = STATE_BADGE[ext.state] ?? "bg-white/10 text-muted";
+              const badge =
+                ext.state === "Active"
+                  ? "bg-[color-mix(in_srgb,var(--rf-success)_18%,transparent)] text-[var(--rf-success)]"
+                  : ext.state === "Errored"
+                    ? "bg-[var(--rf-error-container)] text-[var(--rf-on-error-container)]"
+                    : ext.state === "Incompatible"
+                      ? "bg-[color-mix(in_srgb,var(--rf-warning)_20%,transparent)] text-[var(--rf-warning)]"
+                      : "bg-[var(--rf-surface-low)] text-[var(--rf-on-surface-variant)]";
               const isBusy = busyId === ext.id;
               return (
                 <div
                   key={ext.id}
-                  class="flex items-start justify-between gap-3 rounded-lg border border-white/10 bg-black/25 p-3"
+                  class="rf-tonal-card flex items-start justify-between gap-3 p-3.5"
                 >
                   <div class="min-w-0 flex-1 space-y-1">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-semibold text-white">{ext.name}</span>
-                      <span class="font-mono text-[10px] text-muted">v{ext.version}</span>
-                      <span class="rounded bg-white/5 px-1.5 py-0.5 text-[10px] uppercase text-muted">
+                      <span class="font-bold text-[var(--rf-on-surface)]">{ext.name}</span>
+                      <span class="font-mono text-[10px] text-[var(--rf-on-surface-variant)]">v{ext.version}</span>
+                      <span class="rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-low)] px-2 py-0.5 text-[9.5px] font-bold uppercase text-[var(--rf-on-surface-variant)]">
                         {ext.builtin ? "core" : ext.kind}
                       </span>
-                      <span class={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${badge}`}>
+                      <span class={`rounded-[var(--rf-r-pill)] px-2 py-0.5 text-[10px] font-bold ${badge}`}>
                         {ext.state}
                       </span>
                     </div>
                     {ext.description && (
-                      <p class="text-[11px] text-muted">{ext.description}</p>
+                      <p class="text-[11px] text-[var(--rf-on-surface-variant)]">{ext.description}</p>
                     )}
-                    <p class="font-mono text-[10px] text-muted/70">{ext.id}</p>
+                    <p class="font-mono text-[10px] text-[var(--rf-on-surface-variant)]/70">{ext.id}</p>
                     {ext.error && (
-                      <p class="rounded bg-red-500/10 px-2 py-1 font-mono text-[10px] text-red-300">
+                      <p class="rounded-[var(--rf-r-sm)] bg-[var(--rf-error-container)] px-2.5 py-1.5 font-mono text-[10px] text-[var(--rf-on-error-container)]">
                         {ext.error}
                       </p>
                     )}
@@ -176,7 +188,7 @@ export function ExtensionsManagerModal() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => void reload(ext)}
-                        class="rounded border border-white/15 bg-white/5 px-2 py-1 text-[11px] hover:bg-white/10 disabled:opacity-40"
+                        class="rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-low)] px-3 py-1.5 text-[11px] font-bold text-[var(--rf-on-surface)] hover:bg-[var(--rf-surface-highest)] disabled:opacity-40 cursor-pointer"
                       >
                         Recargar
                       </button>
@@ -185,10 +197,10 @@ export function ExtensionsManagerModal() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void toggle(ext)}
-                          class={`rounded px-2.5 py-1 text-[11px] font-medium disabled:opacity-40 ${
+                          class={`rounded-[var(--rf-r-pill)] px-3 py-1.5 text-[11px] font-bold disabled:opacity-40 cursor-pointer ${
                             ext.state === "Active"
-                              ? "border border-red-500/30 text-red-300 hover:bg-red-500/10"
-                              : "bg-accent text-white hover:opacity-90"
+                              ? "bg-[var(--rf-error-container)] text-[var(--rf-on-error-container)]"
+                              : "bg-[var(--rf-primary)] text-[var(--rf-on-primary)]"
                           }`}
                         >
                           {ext.state === "Active" ? "Desactivar" : "Activar"}

@@ -1,15 +1,15 @@
 import { useState } from "preact/hooks";
+import { LuBox } from "react-icons/lu";
 import { login, register, type AuthError } from "../net/auth";
 
 type Mode = "login" | "register";
 
 const ERROR_MESSAGES: Record<string, string> = {
-  "invalid-username":
-    "Username must be 3-32 chars: letters, digits, _ or -.",
-  "weak-password": "Password must be at least 8 characters.",
-  "username-taken": "That username is already taken.",
-  "invalid-credentials": "Wrong username or password.",
-  "rate-limited": "Too many attempts. Wait and try again.",
+  "invalid-username": "El usuario debe tener 3-32 caracteres: letras, dígitos, _ o -.",
+  "weak-password": "La contraseña debe tener al menos 8 caracteres.",
+  "username-taken": "Ese nombre de usuario ya está en uso.",
+  "invalid-credentials": "Usuario o contraseña incorrectos.",
+  "rate-limited": "Demasiados intentos. Espera e inténtalo de nuevo.",
 };
 
 function describeError(err: AuthError | null): string | null {
@@ -17,7 +17,7 @@ function describeError(err: AuthError | null): string | null {
   if (err.code === "rate-limited" && err.retryAfterSeconds !== undefined) {
     return `${ERROR_MESSAGES["rate-limited"]} (${err.retryAfterSeconds}s)`;
   }
-  return ERROR_MESSAGES[err.code] ?? `Request failed (${err.status}).`;
+  return ERROR_MESSAGES[err.code] ?? `Error en la solicitud (${err.status}).`;
 }
 
 export function LoginForm() {
@@ -44,83 +44,103 @@ export function LoginForm() {
   };
 
   return (
-    <div class="fixed inset-0 grid place-items-center bg-[var(--color-bg)]">
+    <div
+      class="fixed inset-0 grid place-items-center bg-[var(--rf-map-void)] p-4"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse at 50% -10%, color-mix(in srgb, var(--rf-primary) 14%, transparent) 0%, transparent 60%)",
+      }}
+    >
       <form
         onSubmit={submit}
-        class="w-80 rounded-xl border border-white/10 bg-white/5 p-6 backdrop-blur"
+        class="rf-modal-surface w-full max-w-sm overflow-hidden"
       >
-        <h1 class="mb-1 text-lg font-semibold">RollForge</h1>
-        <p class="mb-4 text-xs text-muted">
-          {mode === "login"
-            ? "Sign in to your account."
-            : "First account becomes GM; everyone else is Player."}
-        </p>
+        <div class="rf-stripe-top" />
+        <div class="p-6 sm:p-7">
+          <div class="mb-5 flex items-center gap-3">
+            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-[var(--rf-r-lg)] bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)]">
+              <LuBox className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <div>
+              <h1 class="rf-display-title text-xl font-bold text-[var(--rf-on-surface)]">
+                RollForge
+              </h1>
+              <p class="text-xs text-[var(--rf-on-surface-variant)]">
+                {mode === "login"
+                  ? "Inicia sesión para entrar a la mesa."
+                  : "La primera cuenta será GM; el resto, Jugadores."}
+              </p>
+            </div>
+          </div>
 
-        <label class="mb-2 block text-xs uppercase tracking-wide text-muted">
-          Username
-          <input
-            type="text"
-            value={username}
-            onInput={(e) => setUsername((e.target as HTMLInputElement).value)}
-            autocomplete="username"
-            autocapitalize="off"
-            spellcheck={false}
-            disabled={busy}
-            class="mt-1 block w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-accent"
-          />
-        </label>
+          <div class="space-y-3">
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
+              Usuario
+              <input
+                type="text"
+                value={username}
+                onInput={(e) => setUsername((e.target as HTMLInputElement).value)}
+                autocomplete="username"
+                autocapitalize="off"
+                spellcheck={false}
+                disabled={busy}
+                class="mt-1.5 block h-11 w-full rounded-[var(--rf-r-md)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3.5 text-sm font-normal normal-case tracking-normal text-[var(--rf-on-surface)] outline-none transition-colors focus:border-[var(--rf-primary)]"
+              />
+            </label>
 
-        <label class="mb-3 block text-xs uppercase tracking-wide text-muted">
-          Password
-          <input
-            type="password"
-            value={password}
-            onInput={(e) => setPassword((e.target as HTMLInputElement).value)}
-            autocomplete={mode === "login" ? "current-password" : "new-password"}
-            disabled={busy}
-            class="mt-1 block w-full rounded-md border border-white/10 bg-black/30 px-3 py-2 text-sm text-white outline-none focus:border-accent"
-          />
-        </label>
+            <label class="block text-[11px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
+              Contraseña
+              <input
+                type="password"
+                value={password}
+                onInput={(e) => setPassword((e.target as HTMLInputElement).value)}
+                autocomplete={mode === "login" ? "current-password" : "new-password"}
+                disabled={busy}
+                class="mt-1.5 block h-11 w-full rounded-[var(--rf-r-md)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3.5 text-sm font-normal normal-case tracking-normal text-[var(--rf-on-surface)] outline-none transition-colors focus:border-[var(--rf-primary)]"
+              />
+            </label>
+          </div>
 
-        {error && (
-          <p class="mb-3 rounded border border-red-500/30 bg-red-500/10 px-2 py-1 text-xs text-red-300">
-            {describeError(error)}
-          </p>
-        )}
-
-        <button
-          type="submit"
-          disabled={busy || !username || !password}
-          class="block w-full rounded-md bg-accent py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:opacity-50"
-        >
-          {busy ? "..." : mode === "login" ? "Sign in" : "Create account"}
-        </button>
-
-        <p class="mt-4 text-center text-xs text-muted">
-          {mode === "login" ? (
-            <>
-              No account?{" "}
-              <button
-                type="button"
-                onClick={() => switchMode("register")}
-                class="text-[var(--color-accent)] hover:underline"
-              >
-                Register
-              </button>
-            </>
-          ) : (
-            <>
-              Already have one?{" "}
-              <button
-                type="button"
-                onClick={() => switchMode("login")}
-                class="text-[var(--color-accent)] hover:underline"
-              >
-                Sign in
-              </button>
-            </>
+          {error && (
+            <p class="mt-3 rounded-[var(--rf-r-sm)] bg-[var(--rf-error-container)] px-3 py-2 text-xs font-medium text-[var(--rf-on-error-container)]">
+              {describeError(error)}
+            </p>
           )}
-        </p>
+
+          <button
+            type="submit"
+            disabled={busy || !username || !password}
+            class="mt-5 block h-11 w-full rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] text-sm font-bold text-[var(--rf-on-primary)] transition-all hover:brightness-105 active:scale-[0.98] disabled:opacity-45 cursor-pointer"
+          >
+            {busy ? "Entrando…" : mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
+          </button>
+
+          <p class="mt-4 text-center text-xs text-[var(--rf-on-surface-variant)]">
+            {mode === "login" ? (
+              <>
+                ¿Sin cuenta?{" "}
+                <button
+                  type="button"
+                  onClick={() => switchMode("register")}
+                  class="font-bold text-[var(--rf-primary)] hover:underline cursor-pointer"
+                >
+                  Registrarse
+                </button>
+              </>
+            ) : (
+              <>
+                ¿Ya tienes cuenta?{" "}
+                <button
+                  type="button"
+                  onClick={() => switchMode("login")}
+                  class="font-bold text-[var(--rf-primary)] hover:underline cursor-pointer"
+                >
+                  Iniciar sesión
+                </button>
+              </>
+            )}
+          </p>
+        </div>
       </form>
     </div>
   );

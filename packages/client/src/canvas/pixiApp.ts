@@ -1,23 +1,26 @@
 import { Application } from "pixi.js";
 import { Viewport } from "pixi-viewport";
+import { readThemeCanvasColors } from "../extensions/clientThemes";
 
 export interface PixiCtx {
   app: Application;
   viewport: Viewport;
   width: number;
   height: number;
+  setBackground: (color: number) => void;
   destroy: () => void;
 }
 
 export async function createPixi(host: HTMLElement): Promise<PixiCtx> {
   const width = host.clientWidth || window.innerWidth;
   const height = host.clientHeight || window.innerHeight;
+  const themeColors = readThemeCanvasColors();
 
   const app = new Application();
   await app.init({
     width,
     height,
-    background: 0x1c1f24,
+    background: themeColors.background,
     antialias: true,
     resolution: window.devicePixelRatio || 1,
     autoDensity: true,
@@ -39,8 +42,16 @@ export async function createPixi(host: HTMLElement): Promise<PixiCtx> {
   //  the press happens.
   viewport.eventMode = "static";
 
-  // wheel = zoom centered on cursor; right-mouse / middle = pan. Default Pixi-viewport presets.
-  viewport.drag({ mouseButtons: "right-middle" }).wheel({ smooth: 6 }).clampZoom({ minScale: 0.1, maxScale: 3 });
+  // wheel = zoom centered on cursor; right-mouse / middle = pan; pinch = mobile touch zoom.
+  viewport
+    .drag({ mouseButtons: "right-middle" })
+    .pinch()
+    .wheel({ smooth: 6 })
+    .clampZoom({ minScale: 0.1, maxScale: 3 });
+
+  const setBackground = (color: number) => {
+    app.renderer.background.color = color;
+  };
 
   const resizeCanvas = () => {
     const w = host.clientWidth || window.innerWidth;
@@ -62,6 +73,6 @@ export async function createPixi(host: HTMLElement): Promise<PixiCtx> {
     app.destroy(true, { children: true });
   };
 
-  return { app, viewport, width, height, destroy };
+  return { app, viewport, width, height, setBackground, destroy };
 }
 

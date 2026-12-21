@@ -28,14 +28,16 @@ export function CombatView() {
 
   if (!combat) {
     return (
-      <div class="flex h-full flex-col gap-3 p-3 text-xs text-[#e7e9ee]">
-        <div class="rounded-lg border border-white/10 bg-white/[0.03] p-4 text-center">
-          <p class="text-muted mb-3">No hay ningún combate activo en esta escena.</p>
+      <div class="flex h-full flex-col gap-3 px-3 pb-3 pt-1 text-xs text-[var(--rf-on-surface)]">
+        <div class="rf-tonal-card p-5 text-center">
+          <p class="mb-3 text-[var(--rf-on-surface-variant)]">
+            No hay ningún combate activo en esta escena.
+          </p>
           {isGM && (
             <button
               type="button"
               onClick={() => startCombat(currentSceneId.value)}
-              class="rounded bg-accent px-3 py-1.5 font-medium text-white hover:bg-accent/90 transition-colors"
+              class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-4 py-2 font-bold text-[var(--rf-on-primary)] hover:brightness-105 transition-all cursor-pointer"
             >
               Iniciar combate
             </button>
@@ -58,15 +60,15 @@ export function CombatView() {
   };
 
   return (
-    <div class="flex h-full flex-col text-xs text-[#e7e9ee]">
+    <div class="flex h-full flex-col text-xs text-[var(--rf-on-surface)]">
       {/* Header: Round & Turn Controls */}
-      <div class="flex flex-col gap-2 border-b border-white/10 p-3">
+      <div class="flex flex-col gap-2.5 px-3 pb-3 pt-1">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
-            <span class="rounded bg-accent/20 px-2 py-0.5 font-semibold text-accent">
-              Ronda {combat.system.round}
+            <span class="rounded-[var(--rf-r-pill)] bg-[var(--rf-secondary-container)] px-2.5 py-1 text-[11px] font-bold text-[var(--rf-on-secondary-container)]">
+              Asalto {combat.system.round}
             </span>
-            <span class="text-muted">
+            <span class="text-[var(--rf-on-surface-variant)]">
               {visibleCombatants.length} combatientes
             </span>
           </div>
@@ -74,7 +76,7 @@ export function CombatView() {
             <button
               type="button"
               onClick={() => endCombat(combat.id)}
-              class="rounded border border-red-500/30 px-2 py-1 text-[11px] text-red-400 hover:bg-red-500/15 transition-colors"
+              class="rounded-[var(--rf-r-pill)] bg-[var(--rf-error-container)] px-2.5 py-1 text-[10.5px] font-bold text-[var(--rf-on-error-container)] hover:brightness-110 transition-all cursor-pointer"
             >
               Finalizar
             </button>
@@ -87,15 +89,15 @@ export function CombatView() {
               <button
                 type="button"
                 onClick={() => prevTurn(combat.id)}
-                class="flex-1 inline-flex items-center justify-center gap-1 rounded border border-white/10 bg-white/5 px-2 py-1.5 hover:bg-white/10 transition-colors"
+                class="flex-1 inline-flex h-9 items-center justify-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-2 font-bold hover:bg-[var(--rf-surface-highest)] transition-colors cursor-pointer"
                 title="Turno anterior"
               >
-                <FaCaretLeft className="h-3 w-3" aria-hidden="true" /> Anterior
+                <FaCaretLeft className="h-3 w-3" aria-hidden="true" /> Ant.
               </button>
               <button
                 type="button"
                 onClick={() => nextTurn(combat.id)}
-                class="flex-1 inline-flex items-center justify-center gap-1 rounded bg-accent px-2 py-1.5 font-medium text-white hover:bg-accent/90 transition-colors"
+                class="flex-1 inline-flex h-9 items-center justify-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-2 font-bold text-[var(--rf-on-primary)] hover:brightness-105 transition-all cursor-pointer"
                 title="Siguiente turno"
               >
                 Siguiente <FaCaretRight className="h-3 w-3" aria-hidden="true" />
@@ -103,10 +105,10 @@ export function CombatView() {
               <button
                 type="button"
                 onClick={() => nextRound(combat.id)}
-                class="rounded border border-white/10 bg-white/5 px-2 py-1.5 hover:bg-white/10 transition-colors"
+                class="h-9 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-3 font-bold hover:bg-[var(--rf-surface-highest)] transition-colors cursor-pointer"
                 title="Avanzar ronda"
               >
-                +Ronda
+                +R
               </button>
             </div>
 
@@ -118,7 +120,7 @@ export function CombatView() {
                   initiativeFormula.value = (e.target as HTMLInputElement).value;
                 }}
                 placeholder="1d20"
-                class="w-20 rounded border border-white/10 bg-black/30 px-2 py-1 text-[11px] text-white outline-none focus:border-accent"
+                class="h-8 w-20 rounded-[var(--rf-r-pill)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-2.5 text-center font-mono text-[11px] text-[var(--rf-on-surface)] outline-none focus:border-[var(--rf-primary)]"
                 title="Fórmula de iniciativa por defecto"
               />
               <button
@@ -129,14 +131,14 @@ export function CombatView() {
                     combat.system.combatants.map((c) => c.id),
                   )
                 }
-                class="flex-1 inline-flex items-center justify-center gap-1.5 rounded border border-white/10 bg-white/5 px-2 py-1 hover:bg-white/10 transition-colors"
+                class="flex-1 inline-flex h-8 items-center justify-center gap-1.5 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-2 font-bold hover:bg-[var(--rf-surface-highest)] transition-colors cursor-pointer"
               >
                 <FaDiceD20 className="h-3 w-3" aria-hidden="true" /> Tirar todos
               </button>
               <button
                 type="button"
                 onClick={() => addSceneTokensToCombat(combat.id)}
-                class="rounded border border-white/10 bg-white/5 px-2 py-1 hover:bg-white/10 transition-colors"
+                class="h-8 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-2.5 font-bold hover:bg-[var(--rf-surface-highest)] transition-colors cursor-pointer"
                 title="Añadir todos los tokens de la escena"
               >
                 + Tokens
@@ -147,9 +149,9 @@ export function CombatView() {
       </div>
 
       {/* Combatant List */}
-      <div class="flex-1 overflow-y-auto p-2 space-y-1">
+      <div class="flex-1 overflow-y-auto px-3 pb-3 space-y-2">
         {visibleCombatants.length === 0 ? (
-          <p class="p-4 text-center text-muted">
+          <p class="p-4 text-center text-[var(--rf-on-surface-variant)]">
             Sin combatientes. {isGM ? 'Pulsa "+ Tokens" para añadir los tokens de la escena.' : ""}
           </p>
         ) : (
@@ -162,13 +164,17 @@ export function CombatView() {
                 onClick={() => {
                   if (c.tokenId) focusedTokenId.value = c.tokenId;
                 }}
-                class={`flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors ${
-                  isCurrent
-                    ? "border-accent bg-accent/15"
-                    : "border-white/10 bg-white/[0.02] hover:bg-white/[0.05]"
-                } ${c.hidden ? "opacity-60" : ""}`}
+                class={`rf-tonal-card flex cursor-pointer items-center gap-2.5 px-3 py-2.5 ${
+                  isCurrent ? "rf-tonal-card-active" : ""
+                } ${c.hidden ? "opacity-65" : ""}`}
               >
-                <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-bold overflow-hidden">
+                <div
+                  class={`flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-[var(--rf-r-sm)] font-bold text-xs ${
+                    isCurrent
+                      ? "bg-[var(--rf-primary)] text-[var(--rf-on-primary)]"
+                      : "bg-[var(--rf-surface-low)] text-[var(--rf-primary)]"
+                  }`}
+                >
                   {c.img ? (
                     <img src={c.img} alt={c.name} class="h-full w-full object-cover" />
                   ) : (
@@ -178,10 +184,12 @@ export function CombatView() {
 
                 <div class="min-w-0 flex-1">
                   <div class="flex items-center gap-1.5">
-                    {isCurrent && <FaPlay className="h-2.5 w-2.5 shrink-0 text-accent" aria-hidden="true" />}
-                    <span class="truncate font-medium">{c.name}</span>
-                    {c.hidden && <span class="text-[10px] text-muted">(Oculto)</span>}
+                    {isCurrent && <FaPlay className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />}
+                    <span class="truncate font-bold">{c.name}</span>
                   </div>
+                  {c.hidden && (
+                    <span class="text-[10px] opacity-75">Oculto a jugadores</span>
+                  )}
                 </div>
 
                 <div class="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
@@ -189,7 +197,7 @@ export function CombatView() {
                     <button
                       type="button"
                       onClick={() => rollInitiative(combat.id, [c.id])}
-                      class="rounded p-1 text-muted hover:bg-white/10 hover:text-white"
+                      class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer"
                       title="Tirar iniciativa"
                     >
                       <FaDiceD20 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -207,13 +215,13 @@ export function CombatView() {
                         setInitiative(combat.id, c.id, val);
                       }
                     }}
-                    class="w-12 rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-center text-xs text-white outline-none focus:border-accent disabled:opacity-60"
+                    class="h-7 w-12 rounded-[var(--rf-r-sm)] bg-[var(--rf-surface-low)] px-1.5 text-center font-mono text-xs font-bold text-[var(--rf-on-surface)] outline-none focus:ring-1 focus:ring-[var(--rf-primary)] disabled:opacity-60 tabular-nums"
                   />
                   {isGM && (
                     <button
                       type="button"
                       onClick={() => removeCombatant(combat.id, c.id)}
-                      class="rounded p-1 text-muted hover:bg-red-500/20 hover:text-red-400"
+                      class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer hover:text-[var(--rf-error)]"
                       title="Quitar del combate"
                     >
                       <LuX className="h-3.5 w-3.5" aria-hidden="true" />
