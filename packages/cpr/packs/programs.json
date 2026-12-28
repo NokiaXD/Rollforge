@@ -181,7 +181,28 @@
         "spd": 0,
         "usage": "rezzed"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/programs/eraser.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/programs/eraser.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "h5JhQnfTj36k69th",
+              "name": "Eraser",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.cloak",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/programs/eraser.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-programs-PDYabXG1H9XbpAWS",
@@ -406,7 +427,28 @@
         "spd": 0,
         "usage": "rezzed"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/programs/see_ya.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/programs/see_ya.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "kN8ZSjESSuKrUSfU",
+              "name": "See Ya",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.pathfinder",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/programs/see_ya.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-programs-XIIBLQw8yb3DSnHv",
@@ -496,7 +538,28 @@
         "spd": 0,
         "usage": "rezzed"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/programs/speedy_gonzalvez.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/programs/speedy_gonzalvez.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "0iwdEfCEWGdYvMv0",
+              "name": "Speedy Gonzalvez",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.speed",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/programs/speedy_gonzalvez.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-programs-HLOBpJRg7sZRZWTO",
@@ -676,7 +739,28 @@
         "spd": 0,
         "usage": "rezzed"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/programs/worm.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/programs/worm.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "klHyNd5SaW5gjLO7",
+              "name": "Worm",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.backdoor",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/programs/worm.svg"
+            }
+          ]
+        }
+      }
     }
   ]
 }

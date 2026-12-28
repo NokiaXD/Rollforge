@@ -79,7 +79,28 @@
         "weaponSkill": "",
         "weaponType": ""
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/amplified_hearing.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/amplified_hearing.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "Ff2OQuhgLa7Fy7dj",
+              "name": "Amplified Hearing",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.perceptionHearing",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/amplified_hearing.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-3JmrxH1mrD592Hxa",
@@ -235,7 +256,28 @@
         "weaponSkill": "",
         "weaponType": ""
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/artificial_shoulder_mount.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/artificial_shoulder_mount.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "3eNNo0rk2AzidtmS",
+              "name": "Artificial Shoulder Mount",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.hands",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/artificial_shoulder_mount.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-oSCkXo6VZXIwjWhL",
@@ -313,7 +355,43 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/audiovox.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/audiovox.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "74gFz2rJ7G0uBkgx",
+              "name": "AudioVox Acting",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.acting",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/audiovox.svg"
+            },
+            {
+              "id": "dqjjjMsDuHu1WoiE",
+              "name": "AudioVox Singing (Play Instrument)",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.playInstrument(Singing)",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/audiovox.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-3LDuErXOiN3nkRl2",
@@ -859,7 +937,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/chemskin.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/chemskin.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "CTDjkh6v3bPEa7ZW",
+              "name": "Chemskin & Techhair",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.personalGrooming",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/chemskin.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-IJarQGKk5rPayoLT",
@@ -2034,7 +2133,28 @@
         "usesType": "magazine",
         "weaponSkill": "Handgun"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/exotic_bodysculpt.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/exotic_bodysculpt.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "IjZT0JB5maErYGcL",
+              "name": "Exotic Bodyscupt",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.derivedStats.humanity.max",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/exotic_bodysculpt.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-SbWFgD5rlVtQoadd",
@@ -2346,7 +2466,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/grafted_muscle_and_bone_lace.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/grafted_muscle_and_bone_lace.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "JoQ7dlYgAuJCSQr5",
+              "name": "Grafted Muscle & Bone Lace",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.body.value",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/grafted_muscle_and_bone_lace.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-v69jYqL7RMbs9PW4",
@@ -2892,7 +3033,42 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/image_enhance.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/image_enhance.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "tWHTQ0n84oq6mENt",
+              "name": "Image Enhance",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.lipReading",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": true,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.concealOrRevealObject",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": true,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.perceptionSight",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/image_enhance.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-6JMYrnxIsTgSmbFi",
@@ -2970,7 +3146,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/implanted_linearframe_beta.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/implanted_linearframe_beta.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "t0JjeJeKhRUf3IUz",
+              "name": "Implanted Linear Frame Beta",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.body.value",
+                  "mode": "OVERRIDE",
+                  "value": 14,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/implanted_linearframe_beta.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-2XhNJ80rCSvxAenP",
@@ -3048,7 +3245,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/implanted_linearframe_sigma.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/implanted_linearframe_sigma.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "sate0Jnbsdj9xuX7",
+              "name": "Implanted Linear Frame Sigma",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.body.value",
+                  "mode": "OVERRIDE",
+                  "value": 12,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/implanted_linearframe_sigma.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-FAeFRF71yjUlR3nk",
@@ -3282,7 +3500,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/internal_agent.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/internal_agent.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "B7AClIITge5cYBso",
+              "name": "Internal Agent",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.librarySearch",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/internal_agent.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-MVTHnEFMD7S3d1D9",
@@ -3438,7 +3677,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/kerenzikov.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/kerenzikov.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "ZbdcjKVufBX80pFO",
+              "name": "Kerenzikov",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.initiative",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/kerenzikov.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-yAqg8qVDiAc1ysYa",
@@ -3594,7 +3854,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/light_tattoo.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/light_tattoo.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "hl1PHc6f7gRFz2gx",
+              "name": "Light Tattoo",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "bonuses.wardrobeAndStyle",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/light_tattoo.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-Iqa0DXFWJji0JRHl",
@@ -4222,7 +4503,35 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/medscanner.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/medscanner.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "1UxCurX6zaToNbUY",
+              "name": "Medscanner",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.firstAid",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.paramedic",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/medscanner.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-gAfBLrpJzkKVtr8o",
@@ -5002,7 +5311,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/pain_editor.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/pain_editor.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "TeYMucOf1sfsns1r",
+              "name": "Pain Editor",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.hasPainSuppression",
+                  "mode": "OVERRIDE",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/pain_editor.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-IwI8Ii32mqpaYeyA",
@@ -6256,7 +6586,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/sandevistan.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/sandevistan.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "MPX4bqIlawLKgHIC",
+              "name": "Sandevistan",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.initiative",
+                  "mode": "ADD",
+                  "value": 3,
+                  "isSituational": true,
+                  "onByDefault": true
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/sandevistan.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-Iwa8bEog21Kccvmc",
@@ -6724,7 +7075,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/skate_foot.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/skate_foot.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "fxIH2SP3zbjPTRg3",
+              "name": "Skate Foot",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.run",
+                  "mode": "ADD",
+                  "value": 6,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/skate_foot.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-RJLEe558aeef5kHr",
@@ -7578,7 +7950,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/superchrome_covering.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/superchrome_covering.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "LQDd5nho7VGc0hgJ",
+              "name": "Superchrome® Covering (Arm)",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.wardrobeAndStyle",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/superchrome_covering.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-qpLAhi08ZCgbukzn",
@@ -7656,7 +8049,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/superchrome_covering.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/superchrome_covering.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "ujXxhKinOIlZe3vI",
+              "name": "Superchrome® Covering (Leg)",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.wardrobeAndStyle",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/superchrome_covering.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-zoj5iyIV1bVrMxzW",
@@ -7890,7 +8304,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/targeting_scope.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/targeting_scope.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "pZWEbI2ZttpRsUPj",
+              "name": "Targeting Scope",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.aimedShot",
+                  "mode": "ADD",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/targeting_scope.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-opzHe5mz24EwqNCM",
@@ -7968,7 +8403,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/techhair.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/techhair.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "XfIu5sS4q3YguQ2O",
+              "name": "Chemskin & Techhair",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.personalGrooming",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/chemskin.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-2EvWIW0HXwoBK6xq",
@@ -8046,7 +8502,70 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/techscanner.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/techscanner.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "tVc7bM54Ej63Yv2E",
+              "name": "Techscanner",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.airVehicleTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.basicTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.cybertech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.electronicsAndSecurityTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.landVehicleTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.seaVehicleTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.weaponstech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/techscanner.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-uApwuxpuIJMe47Vn",
@@ -8124,7 +8643,35 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/teleoptics.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/teleoptics.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "CMDlHoVTmNq5MRwZ",
+              "name": "TeleOptics",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.aimedShot",
+                  "mode": "ADD",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.singleShot",
+                  "mode": "ADD",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/teleoptics.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-hAx2MqVm4JuwXsSV",
@@ -8280,7 +8827,28 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/toxin_binders.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/toxin_binders.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "nTFDCUhwOYZ6aNA9",
+              "name": "Toxin Binders",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.resistTortureOrDrugs",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/toxin_binders.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-JkQflgLDMmgLBZbc",
@@ -8514,7 +9082,35 @@
         "weaponSkill": "Archery",
         "weaponType": "assaultRifle"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/voice_stress_analyzer.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/cyberware/voice_stress_analyzer.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "teuelimTBgI5OKAx",
+              "name": "Voice Stress Analyzer",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.humanPerception",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.interrogation",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/cyberware/voice_stress_analyzer.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-cyberware-dMiVrdVIK0ERAUYB",

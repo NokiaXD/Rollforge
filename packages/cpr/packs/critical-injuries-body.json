@@ -69,7 +69,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/broken_leg.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/broken_leg.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "eHYkX8X9NklKx02I",
+              "name": "Broken Leg",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.move.value",
+                  "mode": "ADD",
+                  "value": -4,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/broken_leg.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-body-MQpiPgEtPaIe6MJ6",
@@ -137,7 +158,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/collapsed_lung.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/collapsed_lung.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "K5VZo8azU8QYk46R",
+              "name": "Collapsed Lung",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.move.value",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/collapsed_lung.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-body-IKKcCgHU1lBJ4wVd",
@@ -171,7 +213,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/crushed_fingers.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/crushed_fingers.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "ioMOVsyk9FRbs9EI",
+              "name": "Crushed Fingers",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.allActionsHands",
+                  "mode": "ADD",
+                  "value": -4,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/crushed_fingers.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-body-9N6yHeVwiGg2MkeL",
@@ -273,7 +336,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/dismembered_leg.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/dismembered_leg.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "U0Fa02tmBe9Gjly5",
+              "name": "Dismembered Leg",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.move.value",
+                  "mode": "ADD",
+                  "value": -6,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/dismembered_leg.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-body-xTQ2T50UGNY8DrHl",
@@ -375,7 +459,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/torn_muscle.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/torn_muscle.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "KkhtjtxpPv03U2Km",
+              "name": "Torn Muscle",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.melee",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/torn_muscle.svg"
+            }
+          ]
+        }
+      }
     }
   ]
 }

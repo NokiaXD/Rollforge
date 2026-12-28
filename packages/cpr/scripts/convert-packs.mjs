@@ -237,6 +237,80 @@ async function resolveIcon(rawImg, iconsSourceDir, iconsOutDir, copiedIcons, cop
   return `${ASSET_ICON_PREFIX}${relPath}`;
 }
 
+const FOUNDRY_EFFECT_MODE_MAP = {
+  0: "ADD",
+  1: "MULTIPLY",
+  2: "ADD",
+  3: "DOWNGRADE",
+  4: "UPGRADE",
+  5: "OVERRIDE",
+};
+
+function coerceEffectValue(rawVal) {
+  if (typeof rawVal === "number" || typeof rawVal === "boolean") return rawVal;
+  if (typeof rawVal === "string") {
+    const trimmed = rawVal.trim();
+    if (trimmed === "true") return true;
+    if (trimmed === "false") return false;
+    if (/^-?\d+(\.\d+)?$/.test(trimmed)) return Number(trimmed);
+    return trimmed;
+  }
+  return 0;
+}
+
+async function convertEffects(rawEffects, iconOpts) {
+  if (!Array.isArray(rawEffects) || rawEffects.length === 0) return [];
+  const converted = [];
+  for (let idx = 0; idx < rawEffects.length; idx += 1) {
+    const ef = rawEffects[idx];
+    if (!ef || typeof ef !== "object") continue;
+    const rawChanges = Array.isArray(ef.changes) ? ef.changes : [];
+    const sitMap = ef.flags?.["cyberpunk-red-core"]?.changes?.situational;
+    const changes = [];
+    for (let cIdx = 0; cIdx < rawChanges.length; cIdx += 1) {
+      const ch = rawChanges[cIdx];
+      if (!ch || typeof ch !== "object" || typeof ch.key !== "string" || !ch.key.trim()) {
+        continue;
+      }
+      const modeNum = typeof ch.mode === "number" ? ch.mode : Number(ch.mode);
+      const mode = FOUNDRY_EFFECT_MODE_MAP[modeNum] || "ADD";
+      const changeObj = {
+        key: ch.key.trim(),
+        mode,
+        value: coerceEffectValue(ch.value),
+      };
+      const sit = sitMap && typeof sitMap === "object" ? sitMap[String(cIdx)] : undefined;
+      if (sit && typeof sit === "object") {
+        if (typeof sit.isSituational === "boolean") {
+          changeObj.isSituational = sit.isSituational;
+        }
+        if (typeof sit.onByDefault === "boolean") {
+          changeObj.onByDefault = sit.onByDefault;
+        }
+      }
+      changes.push(changeObj);
+    }
+    const efImg = await resolveIcon(
+      ef.img,
+      iconOpts.iconsSourceDir,
+      iconOpts.iconsOutDir,
+      iconOpts.copiedIcons,
+      iconOpts.copyIcons,
+    );
+    const effectObj = {
+      id: sanitizeId(ef._id || `ef-${idx}`),
+      name: String(ef.name || `Effect ${idx + 1}`),
+      disabled: Boolean(ef.disabled),
+      changes,
+    };
+    if (efImg) {
+      effectObj.img = efImg;
+    }
+    converted.push(effectObj);
+  }
+  return converted;
+}
+
 async function convertPackDir(packId, dirPath, outDir, iconOpts) {
   const entries = await fs.readdir(dirPath, { withFileTypes: true });
   const docs = [];
@@ -259,6 +333,7 @@ async function convertPackDir(packId, dirPath, outDir, iconOpts) {
       iconOpts.copiedIcons,
       iconOpts.copyIcons,
     );
+    const effects = await convertEffects(parsed.effects, iconOpts);
     const doc = {
       id,
       type: rfType,
@@ -268,6 +343,9 @@ async function convertPackDir(packId, dirPath, outDir, iconOpts) {
     };
     if (img) {
       doc.img = img;
+    }
+    if (effects.length > 0) {
+      doc.flags = { cpr: { effects } };
     }
     docs.push(doc);
   }

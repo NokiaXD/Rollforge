@@ -67,7 +67,43 @@
         ],
         "usage": "snorted"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/drugs/black_lace.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/black_lace.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "aNvneLolAXX4F6Rs",
+              "name": "Black Lace Primary",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "bonuses.hasPainSuppression",
+                  "mode": "OVERRIDE",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/black_lace.svg"
+            },
+            {
+              "id": "L4P56fOWGjVT82ES",
+              "name": "Black Lace Addiction",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "system.stats.ref.value",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/black_lace_addiction.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-drugs-UrKzMiFp4xFOLNIC",
@@ -133,7 +169,43 @@
         ],
         "usage": "snorted"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/drugs/boost.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/boost.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "HkOd5iFmWn6v0bKK",
+              "name": "Boost Primary",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "system.stats.int.value",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/boost.svg"
+            },
+            {
+              "id": "ptnwPRaryJxNVOQf",
+              "name": "Boost Addiction",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "system.stats.int.value",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/boost_addiction.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-drugs-fRtXPlBcWvtgtNTf",
@@ -199,7 +271,113 @@
         ],
         "usage": "snorted"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/drugs/smash.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/smash.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "v688v2AQZUpGXV7t",
+              "name": "Smash Primary",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "bonuses.acting",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.contortionist",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.conversation",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.dance",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.humanPerception",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.persuasion",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/smash.svg"
+            },
+            {
+              "id": "R7hdY2qZux5j9oVJ",
+              "name": "Smash Addiction",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "bonuses.acting",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.contortionist",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.conversation",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.dance",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.humanPerception",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.persuasion",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/smash_addiciton.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-drugs-3xF0I3J9RnSxf4Ux",
@@ -265,7 +443,28 @@
         ],
         "usage": "snorted"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/drugs/stim.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/stim.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "Tdev2grXyvKJvIhr",
+              "name": "Stim",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "bonuses.hasPainSuppression",
+                  "mode": "OVERRIDE",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/drugs/stim.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-drugs-82sXoExwFlRIWesU",
@@ -331,7 +530,58 @@
         ],
         "usage": "snorted"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/drugs/synthcoke.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/drugs/synthcoke.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "maW3KSp6yjC85oUn",
+              "name": "Synthcoke Primary",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "system.stats.ref.value",
+                  "mode": "ADD",
+                  "value": 1,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/synthcoke.svg"
+            },
+            {
+              "id": "9fYAbvg99knLYj9T",
+              "name": "Synthcoke Addiction",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "system.stats.ref.value",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/synthcoke_addiciton.svg"
+            },
+            {
+              "id": "rw9YMhZaP2AQcYJw",
+              "name": "Synthcoke Addicted Primary",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "system.stats.ref.value",
+                  "mode": "ADD",
+                  "value": 3,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/status/synthcoke_addiciton.svg"
+            }
+          ]
+        }
+      }
     }
   ]
 }

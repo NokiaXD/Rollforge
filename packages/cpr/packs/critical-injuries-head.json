@@ -35,7 +35,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/brain_injury.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/brain_injury.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "OnONUXyMY8mOquf7",
+              "name": "Brain Injury",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.allActions",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/brain_injury.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-VWmTqmsW6S5v51FO",
@@ -69,7 +90,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/broken_jaw.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/broken_jaw.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "fuvMhn0ZVMzPG1d8",
+              "name": "Broken Jaw",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.allActionsSpeech",
+                  "mode": "ADD",
+                  "value": -4,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/broken_jaw.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-yyVVirrpH1O0DMYB",
@@ -103,7 +145,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/concussion.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/concussion.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "OnONUXyMY8mOquf7",
+              "name": "Concussion",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.allActions",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/concussion.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-jcOCxBFrKo5oBmOy",
@@ -205,7 +268,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/damaged_ear.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/damaged_ear.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "Z1UtRgahC2BAOxh5",
+              "name": "Damaged Ear",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.perceptionHearing",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/damaged_ear.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-qoegLCfpEOQifeZq",
@@ -239,7 +323,35 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/damaged_eye.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/damaged_eye.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "exv56SDpa0UW3rxp",
+              "name": "Damaged Eye",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.ranged",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.perceptionSight",
+                  "mode": "ADD",
+                  "value": -2,
+                  "isSituational": true,
+                  "onByDefault": true
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/damaged_eye.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-xfzYp9N5c6jEKiBR",
@@ -307,7 +419,28 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/lost_ear.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/lost_ear.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "ioMOVsyk9FRbs9EI",
+              "name": "Lost Ear",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.perceptionHearing",
+                  "mode": "ADD",
+                  "value": -4,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/lost_ear.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-vysFvuTpuG2aDDIz",
@@ -341,7 +474,35 @@
         },
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/lost_eye.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/lost_eye.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "nQeh4cCSn7qDzjYj",
+              "name": "Lost Eye",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.ranged",
+                  "mode": "ADD",
+                  "value": -4,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.perceptionSight",
+                  "mode": "ADD",
+                  "value": -4,
+                  "isSituational": true,
+                  "onByDefault": true
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/critical_injuries/lost_eye.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-critical-injuries-head-e5wyX6r4Tem6bNwQ",

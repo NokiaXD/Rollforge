@@ -333,7 +333,35 @@
         ],
         "usage": "equipped"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/agent.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/agent.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "OnONUXyMY8mOquf7",
+              "name": "Agent",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.librarySearch",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.wardrobeAndStyle",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": true,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/agent.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-Th74cfC87RqEJKAb",
@@ -1064,7 +1092,28 @@
         ],
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/flashlight.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/flashlight.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "WtdgeCRYXV3Mslji",
+              "name": "Flashlight",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "ATL.light.bright",
+                  "mode": "ADD",
+                  "value": 50,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/flashlight.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-j71ouZVOvc7xEfke",
@@ -1193,7 +1242,28 @@
         ],
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/glowstick.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/glowstick.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "AGKnpiEshwvZDOrK",
+              "name": "Glow Stick",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "ATL.light.bright",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/glowstick.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-VrwVUEHuMCGjp8Fi",
@@ -1451,7 +1521,28 @@
         ],
         "usage": "equipped"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/linearframe_beta.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/linearframe_beta.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "fby6eAZaHGBFcK1v",
+              "name": "Linear Frame Beta",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.body.value",
+                  "mode": "OVERRIDE",
+                  "value": 14,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/linearframe_beta.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-0begTrdCOQcRyLMN",
@@ -1494,7 +1585,28 @@
         ],
         "usage": "equipped"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/linearframe_sigma.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/linearframe_sigma.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "tdnkWa1CRu3vQO0N",
+              "name": "Linear Frame Sigma",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "system.stats.body.value",
+                  "mode": "OVERRIDE",
+                  "value": 12,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/linearframe_sigma.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-vlhGpguIMioeA8fe",
@@ -1580,7 +1692,35 @@
         ],
         "usage": "equipped"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/medscanner.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/medscanner.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "bkUvyHxyT3K8vq1c",
+              "name": "Medscanner",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.firstAid",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.paramedic",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/medscanner.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-klPfcM59dHl4lvWS",
@@ -2010,7 +2150,28 @@
         ],
         "usage": "toggled"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/roadflare.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/roadflare.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "NVm2e26fprlysF2t",
+              "name": "Road Flare",
+              "disabled": true,
+              "changes": [
+                {
+                  "key": "ATL.light.bright",
+                  "mode": "ADD",
+                  "value": 50,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/roadflare.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-i0xmIJjhcMKIWJ0M",
@@ -2182,7 +2343,70 @@
         ],
         "usage": "equipped"
       },
-      "img": "/api/extension-assets/cpr/icons/compendium/gear/tech_scanner.svg"
+      "img": "/api/extension-assets/cpr/icons/compendium/gear/tech_scanner.svg",
+      "flags": {
+        "cpr": {
+          "effects": [
+            {
+              "id": "tvqakDnmQ3P9ncWm",
+              "name": "Techscanner",
+              "disabled": false,
+              "changes": [
+                {
+                  "key": "bonuses.airVehicleTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.basicTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.cybertech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.electronicsAndSecurityTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.landVehicleTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.seaVehicleTech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                },
+                {
+                  "key": "bonuses.weaponstech",
+                  "mode": "ADD",
+                  "value": 2,
+                  "isSituational": false,
+                  "onByDefault": false
+                }
+              ],
+              "img": "/api/extension-assets/cpr/icons/compendium/gear/tech_scanner.svg"
+            }
+          ]
+        }
+      }
     },
     {
       "id": "cpr-gear-GPgc2QczR4H1rYPj",
