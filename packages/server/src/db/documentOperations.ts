@@ -1,5 +1,5 @@
 import type { Server as SocketIOServer } from "socket.io";
-import type { Document, ChangeOrigin, CombatDoc, CombatSystem, CombatTurnPayload } from "@rollforge/protocol";
+import { isGmRole, type Document, type ChangeOrigin, type CombatDoc, type CombatSystem, type CombatTurnPayload } from "@rollforge/protocol";
 import type { HooksEngine } from "@rollforge/extension-api";
 import type { DocumentStore } from "./documentStore";
 import type { SceneState } from "../sync/sceneState";
@@ -19,7 +19,7 @@ export function emitDocumentEvent(
     const sock = io.sockets.sockets.get(sid);
     if (!sock) continue;
     const userId = (sock.data.userId as string | undefined) ?? `user-${sock.id}`;
-    const isGM = sock.data.role === "GM";
+    const isGM = isGmRole(sock.data.role);
     const afterLevel = effectiveOwnershipLevel(userId, doc, isGM, getParent);
 
     if (kind === "deleted") {

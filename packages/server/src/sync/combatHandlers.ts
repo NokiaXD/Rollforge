@@ -318,7 +318,7 @@ export async function handleCombatIntent(intent: Intent, deps: CombatHandlerDeps
             rolls: result.rolls,
             result,
           });
-          io.to("world").emit("event", { type: "ChatMessage", ...msg });
+          io.to("world").emit("chatMessage", { type: "ChatMessage", ...msg });
         }
       }
 

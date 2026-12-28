@@ -407,4 +407,52 @@ describe("SceneState scenes", () => {
     state.updateToken("tok-npc", { bars: [{ value: 25, max: 30 }] });
     expect(state.getToken("tok-npc")?.bars).toEqual([{ value: 25, max: 30 }]);
   });
+
+  it("token config fields (rotation, elevation, disposition, aura, locked, flipX) survive moveToken and restart", () => {
+    const db1 = openDb();
+    const store1 = new DocumentStore(db1);
+    const state1 = new SceneState({ store: store1 });
+    state1.createToken("tok-cfg", "scene-1", 0, 0);
+
+    const updated = state1.updateToken("tok-cfg", {
+      rotation: 450,
+      elevation: 15,
+      disposition: "hostile",
+      aura: { radius: 20, color: "#ff5500", alpha: 0.25 },
+      locked: true,
+      flipX: true,
+    });
+    expect(updated?.rotation).toBe(90);
+    expect(updated?.elevation).toBe(15);
+    expect(updated?.disposition).toBe("hostile");
+    expect(updated?.aura).toEqual({ radius: 20, color: "#ff5500", alpha: 0.25 });
+    expect(updated?.locked).toBe(true);
+    expect(updated?.flipX).toBe(true);
+
+    // An unrelated MoveToken must not erase any of the 6 fields
+    const moved = state1.moveToken("tok-cfg", "user-1", 100, 200, updated!._rev);
+    expect(moved).not.toBeNull();
+    db1.close();
+    openDbs.length = 0;
+
+    const db2 = openDb();
+    const store2 = new DocumentStore(db2);
+    const state2 = new SceneState({ store: store2 });
+    const hydrated = state2.getToken("tok-cfg");
+    expect(hydrated?.x).toBe(100);
+    expect(hydrated?.y).toBe(200);
+    expect(hydrated?.rotation).toBe(90);
+    expect(hydrated?.elevation).toBe(15);
+    expect(hydrated?.disposition).toBe("hostile");
+    expect(hydrated?.aura).toEqual({ radius: 20, color: "#ff5500", alpha: 0.25 });
+    expect(hydrated?.locked).toBe(true);
+    expect(hydrated?.flipX).toBe(true);
+
+    // Clearing aura, locked, and flipX removes them
+    state2.updateToken("tok-cfg", { aura: null, locked: false, flipX: false });
+    const cleared = state2.getToken("tok-cfg");
+    expect(cleared?.aura).toBeUndefined();
+    expect(cleared?.locked).toBeUndefined();
+    expect(cleared?.flipX).toBeUndefined();
+  });
 });

@@ -1,4 +1,4 @@
-import type { Document, Folder, FolderSystem, OwnershipLevel, SceneSystem, TokenBar, TokenRecord, TokenVision } from "@rollforge/protocol";
+import type { Document, Folder, FolderSystem, OwnershipLevel, SceneSystem, TokenAura, TokenBar, TokenDisposition, TokenRecord, TokenVision } from "@rollforge/protocol";
 import type { DocumentStore } from "../db/documentStore";
 
 export type TokenOwnership = Record<string, OwnershipLevel> & { default?: OwnershipLevel };
@@ -16,6 +16,12 @@ export interface TokenSystem {
   hidden?: boolean;
   conditions?: string[];
   vision?: TokenVision;
+  rotation?: number;
+  elevation?: number;
+  disposition?: TokenDisposition;
+  aura?: TokenAura;
+  locked?: boolean;
+  flipX?: boolean;
 }
 
 export type { TokenRecord };
@@ -121,6 +127,12 @@ export class SceneState {
         ...(doc.system.hidden !== undefined ? { hidden: doc.system.hidden } : {}),
         ...(doc.system.conditions !== undefined ? { conditions: doc.system.conditions } : {}),
         ...(doc.system.vision !== undefined ? { vision: doc.system.vision } : {}),
+        ...(doc.system.rotation !== undefined ? { rotation: doc.system.rotation } : {}),
+        ...(doc.system.elevation !== undefined ? { elevation: doc.system.elevation } : {}),
+        ...(doc.system.disposition !== undefined ? { disposition: doc.system.disposition } : {}),
+        ...(doc.system.aura !== undefined && doc.system.aura !== null ? { aura: doc.system.aura } : {}),
+        ...(doc.system.locked !== undefined ? { locked: doc.system.locked } : {}),
+        ...(doc.system.flipX !== undefined ? { flipX: doc.system.flipX } : {}),
         ...(doc.flags && Object.keys(doc.flags).length > 0 ? { flags: doc.flags } : {}),
       });
     }
@@ -524,6 +536,12 @@ export class SceneState {
       hidden?: boolean;
       conditions?: string[];
       vision?: TokenVision | null;
+      rotation?: number;
+      elevation?: number;
+      disposition?: TokenDisposition;
+      aura?: TokenAura | null;
+      locked?: boolean;
+      flipX?: boolean;
       flags?: Record<string, Record<string, unknown>>;
     },
   ): TokenRecord | null {
@@ -566,6 +584,27 @@ export class SceneState {
       if (patch.vision === null || patch.vision === undefined) delete token.vision;
       else token.vision = patch.vision;
     }
+    if ("rotation" in patch && typeof patch.rotation === "number" && Number.isFinite(patch.rotation)) {
+      token.rotation = ((patch.rotation % 360) + 360) % 360;
+    }
+    if ("elevation" in patch && typeof patch.elevation === "number" && Number.isFinite(patch.elevation)) {
+      token.elevation = patch.elevation;
+    }
+    if ("disposition" in patch && patch.disposition !== undefined) {
+      token.disposition = patch.disposition;
+    }
+    if ("aura" in patch) {
+      if (patch.aura === null || patch.aura === undefined) delete token.aura;
+      else token.aura = patch.aura;
+    }
+    if ("locked" in patch) {
+      if (patch.locked) token.locked = true;
+      else delete token.locked;
+    }
+    if ("flipX" in patch) {
+      if (patch.flipX) token.flipX = true;
+      else delete token.flipX;
+    }
     if ("flags" in patch) {
       if (!patch.flags || Object.keys(patch.flags).length === 0) delete token.flags;
       else token.flags = patch.flags;
@@ -605,6 +644,12 @@ export class SceneState {
     if (token.hidden !== undefined) system.hidden = token.hidden;
     if (token.conditions !== undefined) system.conditions = token.conditions;
     if (token.vision !== undefined) system.vision = token.vision;
+    if (token.rotation !== undefined) system.rotation = token.rotation;
+    if (token.elevation !== undefined) system.elevation = token.elevation;
+    if (token.disposition !== undefined) system.disposition = token.disposition;
+    if (token.aura !== undefined && token.aura !== null) system.aura = token.aura;
+    if (token.locked !== undefined) system.locked = token.locked;
+    if (token.flipX !== undefined) system.flipX = token.flipX;
 
     const doc: Document<TokenSystem> = {
       id: token.id,

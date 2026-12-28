@@ -16,6 +16,7 @@ import { authMiddleware, parseCookies, requireAuth, requireGm } from "./auth/mid
 import { createAuthRouter } from "./auth/routes";
 import { createAssetsRouter, createUploadsRouter, rejectOversizedUpload } from "./uploads";
 import { createDocumentRouter } from "./db/documentRoutes";
+import { emitDocumentEvent } from "./db/documentOperations";
 import { createDocumentTypesRouter } from "./db/documentTypesRoute";
 import { createExtensionSourcesRouter } from "./db/extensionSourcesRouter";
 import { createExtensionAssetsRouter } from "./db/extensionAssetsRouter";
@@ -265,7 +266,7 @@ const staticUploads = express.static(uploadsDir, {
       create: async <T extends Document>(input: Omit<T, "_rev">) => {
         if (!store) throw new Error("DocumentStore unavailable");
         const doc = store.save(input as any) as any;
-        io.to("world").emit("documentUpdated", { type: "DocumentUpdated", document: doc });
+        emitDocumentEvent(io, "created", doc, undefined, (pid) => store.getById(pid));
         return doc;
       },
       update: async <T extends Document>(id: string, patch: Partial<T>) => {
@@ -273,13 +274,16 @@ const staticUploads = express.static(uploadsDir, {
         const existing = store.getById(id);
         if (!existing) throw new Error(`Document ${id} not found`);
         const doc = store.update({ ...existing, ...patch } as any, existing._rev) as any;
-        io.to("world").emit("documentUpdated", { type: "DocumentUpdated", document: doc });
+        emitDocumentEvent(io, "updated", doc, existing, (pid) => store.getById(pid));
         return doc;
       },
       delete: async (id: string) => {
         if (!store) throw new Error("DocumentStore unavailable");
+        const existing = store.getById(id);
         store.delete(id);
-        io.to("world").emit("documentDeleted", { type: "DocumentDeleted", id });
+        if (existing) {
+          emitDocumentEvent(io, "deleted", existing, existing, (pid) => store.getById(pid));
+        }
       },
     }),
     getDocumentStore: () => store,

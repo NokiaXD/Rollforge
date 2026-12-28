@@ -804,7 +804,10 @@ export function handleIntent(
           return;
         }
       }
-      if (moveHzCap > 0 && !consumeBucket(buckets, userId, moveHzCap)) return;
+      if (moveHzCap > 0 && !consumeBucket(buckets, userId, moveHzCap)) {
+        socket.emit("intentRejected", { intent, reason: "rate-limited" });
+        return;
+      }
       const updated = state.moveToken(intent.tokenId, userId, intent.x, intent.y, intent._rev);
       if (!updated) {
         socket.emit("intentRejected", { intent, reason: "stale-or-locked" });
@@ -953,7 +956,23 @@ export function handleIntent(
       }
 
       const rawPatch = intent.patch as Record<string, unknown>;
-      const allowedKeys = new Set(["name", "img", "w", "h", "bars", "ownership", "hidden", "conditions", "vision"]);
+      const allowedKeys = new Set([
+        "name",
+        "img",
+        "w",
+        "h",
+        "bars",
+        "ownership",
+        "hidden",
+        "conditions",
+        "vision",
+        "rotation",
+        "elevation",
+        "disposition",
+        "aura",
+        "locked",
+        "flipX",
+      ]);
       for (const key of Object.keys(rawPatch)) {
         if (!allowedKeys.has(key)) {
           socket.emit("intentRejected", { intent, reason: "invalid" });
@@ -1270,7 +1289,7 @@ export function handleIntent(
         if (room) {
           for (const sid of room) {
             const sock = io.sockets.sockets.get(sid);
-            if (sock?.data.role === "GM" && typeof sock.data.userId === "string") {
+            if (isGmRole(sock?.data.role) && typeof sock?.data.userId === "string") {
               gmUserIds.add(sock.data.userId);
             }
           }
@@ -1337,7 +1356,7 @@ function emitTargetsToScene(
   for (const sid of room) {
     const sock = io.sockets.sockets.get(sid);
     if (!sock) continue;
-    sock.emit("event", sock.data.role === "GM" ? gmEv : playerEv);
+    sock.emit("event", isGmRole(sock.data.role) ? gmEv : playerEv);
   }
 }
 
@@ -1358,7 +1377,7 @@ function emitToScene(
   for (const sid of room) {
     const sock = io.sockets.sockets.get(sid);
     if (!sock) continue;
-    const isGM = sock.data.role === "GM";
+    const isGM = isGmRole(sock.data.role);
     if (gmOnly && !isGM) continue;
     if (playersOnly && isGM) continue;
     sock.emit(eventName, payload);

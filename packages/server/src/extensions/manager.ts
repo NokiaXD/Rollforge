@@ -929,7 +929,20 @@ export class ExtensionManager {
             patch: patch as TokenUpdatedEvent["patch"],
             _rev: updated._rev,
           };
-          io.to(`scene:${updated.sceneId}`).emit("event", ev);
+          const sceneKey = `scene:${updated.sceneId}`;
+          if (updated.hidden) {
+            const room = io.sockets.adapter.rooms.get(sceneKey);
+            if (room) {
+              for (const sid of room) {
+                const sock = io.sockets.sockets.get(sid);
+                if (sock && isGmRole(sock.data.role)) {
+                  sock.emit("event", ev);
+                }
+              }
+            }
+          } else {
+            io.to(sceneKey).emit("event", ev);
+          }
         }
         return updated;
       },
