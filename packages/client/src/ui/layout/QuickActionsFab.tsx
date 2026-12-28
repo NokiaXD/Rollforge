@@ -21,7 +21,7 @@ import {
   toggleCleanMapMode,
   toggleRightSidebar,
 } from "../../state/layout";
-import { settingsModalOpen } from "../../state/ui";
+import { openSettings } from "../../state/ui";
 import { addToast } from "../../state/toasts";
 
 export function QuickActionsFab() {
@@ -134,7 +134,7 @@ export function QuickActionsFab() {
           type="button"
           onClick={() =>
             closeAnd(() => {
-              settingsModalOpen.value = true;
+              openSettings();
             })
           }
           class="flex h-11 items-center gap-2 whitespace-nowrap rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-highest)] px-4 text-xs font-bold text-[var(--rf-on-surface)] shadow-[var(--rf-elev-island)] transition-transform hover:-translate-x-1 cursor-pointer"

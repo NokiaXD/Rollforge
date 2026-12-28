@@ -1,9 +1,8 @@
 import { useMemo } from "preact/hooks";
 import { minidenticon } from "minidenticons";
 import {
-  gmUsersModalOpen,
-  settingsModalOpen,
   openContextMenu,
+  openSettings,
 } from "../../state/ui";
 import { currentUser } from "../../state/auth";
 import { logout } from "../../net/auth";
@@ -50,6 +49,11 @@ export function ActivityBar() {
         label: user.username,
         hint: `Rol: ${user.role}`,
         disabled: true,
+      },
+      { divider: true },
+      {
+        label: "Ajustes de usuario",
+        onClick: () => openSettings("account"),
       },
       { divider: true },
       {
@@ -107,7 +111,7 @@ export function ActivityBar() {
         {isGM && (
           <button
             type="button"
-            onClick={() => (gmUsersModalOpen.value = true)}
+            onClick={() => openSettings("users")}
             title="Gestión de Cuentas GM"
             class="rf-icon-btn grid h-9 w-9 place-items-center cursor-pointer"
           >
@@ -116,8 +120,8 @@ export function ActivityBar() {
         )}
         <button
           type="button"
-          onClick={() => (settingsModalOpen.value = true)}
-          title="Ajustes, Temas y Atajos"
+          onClick={() => openSettings()}
+          title="Ajustes"
           class="rf-icon-btn grid h-9 w-9 place-items-center cursor-pointer"
         >
           <Icon icon="nf-cod-gear" class="h-4 w-4" />

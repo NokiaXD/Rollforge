@@ -9,10 +9,7 @@ import { runClientFilter } from "../extensions/clientHooks";
 import {
   activeSidebarTab,
   toggleSidebar,
-  gmUsersModalOpen,
-  extensionsManagerOpen,
   settingsModalOpen,
-  worldsModalOpen,
   openContextMenu,
   openOwnershipModal,
   openTokenConfigModal,
@@ -41,10 +38,7 @@ import {
   hasImageFileDrag,
 } from "../state/dragDrop";
 import { ToastContainer } from "./ToastContainer";
-import { GmUsersModal } from "./GmUsersModal";
 import { SettingsModal } from "./SettingsModal";
-import { ExtensionsManagerModal } from "./ExtensionsManagerModal";
-import { WorldsModal } from "./WorldsModal";
 import { ShownJournalModal } from "./ShownJournalModal";
 import { JournalModal } from "./JournalModal";
 import { JournalShareModal } from "./JournalShareModal";
@@ -546,10 +540,7 @@ export function App() {
       </div>
 
       {/* Modales, diálogos y menú contextual */}
-      {gmUsersModalOpen.value && <GmUsersModal />}
       {settingsModalOpen.value && <SettingsModal />}
-      {extensionsManagerOpen.value && <ExtensionsManagerModal />}
-      {worldsModalOpen.value && <WorldsModal />}
       <ShownJournalModal />
       <JournalModal />
       <JournalShareModal />

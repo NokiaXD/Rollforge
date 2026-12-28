@@ -1,4 +1,4 @@
-import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientHudOverlayRegistration, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientSceneToken, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
+import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientHudOverlayRegistration, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientSceneToken, type ClientSettingsTabRegistration, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
 import { effect } from "@preact/signals";
 import { Fragment, createContext, h } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -14,6 +14,7 @@ import { registerHudOverlay } from "./clientHudOverlays";
 import { subscribeExtensionEvent, unsubscribeExtensionEvent } from "./clientEvents";
 import { registerKeybinding } from "./clientKeybindings";
 import { initThemeSystem, registerTheme } from "./clientThemes";
+import { registerSettingsTab } from "./clientSettings";
 import { clientHooks } from "./clientHooks";
 import { openModal as hostOpenModal, closeModal as hostCloseModal } from "./clientModals";
 import { CustomActorSheet } from "./builtins/customActorSheet";
@@ -204,6 +205,8 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       registerKeybinding: (opts: ClientKeybindingRegistration) =>
         registerKeybinding(opts),
       registerTheme: (opts) => registerTheme(extensionId, opts),
+      registerSettingsTab: (opts: ClientSettingsTabRegistration) =>
+        registerSettingsTab(extensionId, opts, api),
       notify: (msg) => {
         addToast({ text: msg, kind: "info" });
       },

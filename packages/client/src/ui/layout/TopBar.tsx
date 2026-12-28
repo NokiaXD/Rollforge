@@ -14,7 +14,7 @@ import { scenes } from "../../state/scenes";
 import { currentUser, authStatus } from "../../state/auth";
 import { globalSearchOpen } from "../../state/campaign";
 import { activeCombat, nextTurn } from "../../state/combat";
-import { openContextMenu, worldsModalOpen } from "../../state/ui";
+import { openContextMenu, openSettings } from "../../state/ui";
 import { logout } from "../../net/auth";
 import { setActiveSceneAsGM, setGmCamera } from "../../net/socket";
 import {
@@ -74,6 +74,11 @@ export function TopBar() {
 
     openContextMenu(pos, [
       { label: user.username, hint: `Rol: ${user.role}`, disabled: true },
+      { divider: true },
+      { label: "Ajustes de usuario", onClick: () => openSettings("account") },
+      ...(isGM
+        ? [{ label: "Administración del mundo", onClick: () => openSettings("worlds") }]
+        : []),
       { divider: true },
       { label: "Cerrar sesión", danger: true, onClick: () => void logout() },
     ]);
@@ -240,7 +245,7 @@ export function TopBar() {
         {isGM && !isMobile && (
           <button
             type="button"
-            onClick={() => (worldsModalOpen.value = true)}
+            onClick={() => openSettings("worlds")}
             title="Mundos y Sistemas"
             class="rf-icon-btn grid h-8 w-8 place-items-center cursor-pointer"
           >

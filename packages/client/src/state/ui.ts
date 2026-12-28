@@ -62,10 +62,29 @@ export function focusWindow(key: string): void {
   windowFocusOrder.value = focusWindowState(windowFocusOrder.value, key);
 }
 
-export const gmUsersModalOpen = signal<boolean>(false);
 export const settingsModalOpen = signal<boolean>(false);
-export const extensionsManagerOpen = signal<boolean>(false);
-export const worldsModalOpen = signal<boolean>(false);
+export const activeSettingsTab = signal<string>("account");
+export const settingsMobileContentOpen = signal<boolean>(false);
+
+/**
+ * Opens the full-screen Settings modal.
+ * - Without `tabId`: opens on mobile sidebar menu first (`settingsMobileContentOpen = false`).
+ * - With `tabId`: jumps directly to that tab (`settingsMobileContentOpen = true`).
+ */
+export function openSettings(tabId?: string): void {
+  if (tabId !== undefined) {
+    activeSettingsTab.value = tabId;
+    settingsMobileContentOpen.value = true;
+  } else {
+    settingsMobileContentOpen.value = false;
+  }
+  settingsModalOpen.value = true;
+}
+
+export function closeSettings(): void {
+  settingsModalOpen.value = false;
+  settingsMobileContentOpen.value = false;
+}
 
 export type OwnershipModalTarget =
   | { kind: "document"; documentId: string }

@@ -366,6 +366,23 @@ export function toggleCleanMapMode(): void {
   cleanMapMode.value = !cleanMapMode.value;
 }
 
+export function resetWorkspaceLayout(): void {
+  for (const id of floatingPanels.value) {
+    closeWindow(`panel:${id}`);
+  }
+  preferredLeftSidebarWidth.value = DEFAULT_SIDEBAR_WIDTH;
+  preferredRightSidebarWidth.value = DEFAULT_SIDEBAR_WIDTH;
+  leftSidebarOpen.value = true;
+  rightSidebarOpen.value = true;
+  panelDocks.value = { ...DEFAULT_PANEL_DOCKS };
+  floatingPanels.value = [];
+  collapsedPanels.value = [];
+  activeLeftTab.value = "scenes";
+  activeRightTab.value = "chat";
+  cleanMapMode.value = false;
+  persistCurrentLayout();
+}
+
 export function openMobileSheet(tab: string): void {
   mobileSheetTab.value = mobileSheetTab.value === tab ? null : tab;
 }

@@ -15,7 +15,7 @@ import {
   openMobileSheet,
   visiblePanels,
 } from "../../state/layout";
-import { settingsModalOpen, gmUsersModalOpen, worldsModalOpen } from "../../state/ui";
+import { openSettings } from "../../state/ui";
 import { currentUser } from "../../state/auth";
 import { Icon } from "../Icon";
 import { ThemePicker } from "../ThemePicker";
@@ -154,7 +154,7 @@ export function MobileShell() {
                   type="button"
                   onClick={() => {
                     closeMobileSheet();
-                    settingsModalOpen.value = true;
+                    openSettings();
                   }}
                   class="min-h-[40px] flex-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-3 text-xs font-bold text-[var(--rf-on-surface)] cursor-pointer"
                 >
@@ -166,7 +166,7 @@ export function MobileShell() {
                       type="button"
                       onClick={() => {
                         closeMobileSheet();
-                        worldsModalOpen.value = true;
+                        openSettings("worlds");
                       }}
                       class="min-h-[40px] flex-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-3 text-xs font-bold text-[var(--rf-on-surface)] cursor-pointer"
                     >
@@ -176,7 +176,7 @@ export function MobileShell() {
                       type="button"
                       onClick={() => {
                         closeMobileSheet();
-                        gmUsersModalOpen.value = true;
+                        openSettings("users");
                       }}
                       class="min-h-[40px] flex-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-3 text-xs font-bold text-[var(--rf-on-surface)] cursor-pointer"
                     >
