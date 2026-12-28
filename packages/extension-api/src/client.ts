@@ -179,6 +179,89 @@ export interface ClientThemeRegistration {
   defaultForSystem?: boolean;
 }
 
+export type ClientSettingsCategory = "user" | "modules" | "world";
+export type ClientSettingScope = "user" | "world";
+
+export interface ClientSettingFieldBase<TValue> {
+  key: string;
+  label: string;
+  description?: string;
+  /** Optional sub-header grouping related fields inside the tab. */
+  group?: string;
+  /** "user" persists via api.storage (default); "world" persists via api.worldSettings (GM-writable). */
+  scope?: ClientSettingScope;
+  /** Hide completely from non-GM users. */
+  gmOnly?: boolean;
+  defaultValue: TValue;
+  onChange?: (value: TValue, api: ClientExtensionAPI) => void;
+}
+
+export interface ClientBooleanSettingField extends ClientSettingFieldBase<boolean> {
+  type: "boolean";
+}
+
+export interface ClientSelectSettingField extends ClientSettingFieldBase<string> {
+  type: "select";
+  options: readonly { value: string; label: string }[];
+}
+
+export interface ClientRangeSettingField extends ClientSettingFieldBase<number> {
+  type: "range";
+  min: number;
+  max: number;
+  step?: number;
+  unit?: string;
+}
+
+export interface ClientNumberSettingField extends ClientSettingFieldBase<number> {
+  type: "number";
+  min?: number;
+  max?: number;
+  step?: number;
+}
+
+export interface ClientTextSettingField extends ClientSettingFieldBase<string> {
+  type: "text";
+  placeholder?: string;
+}
+
+export interface ClientColorSettingField extends ClientSettingFieldBase<string> {
+  type: "color";
+}
+
+export type ClientSettingField =
+  | ClientBooleanSettingField
+  | ClientSelectSettingField
+  | ClientRangeSettingField
+  | ClientNumberSettingField
+  | ClientTextSettingField
+  | ClientColorSettingField;
+
+export interface ClientSettingsTabProps {
+  api: ClientExtensionAPI;
+}
+
+export interface ClientSettingsTabRegistration {
+  /** Unique tab id (cannot collide with core tab ids). */
+  id: string;
+  /** Label shown in the settings sidebar and header. */
+  title: string;
+  /** Optional subtitle shown at the top of the tab content pane. */
+  description?: string;
+  /** Icon key (nf-* / Icon map) or glyph/emoji. */
+  icon?: string;
+  /** Sidebar group; defaults to "modules". */
+  category?: ClientSettingsCategory;
+  /** Restrict visibility to GMs only. */
+  requiresGm?: boolean;
+  /** Sort priority within its category (lower first, defaults to 100). */
+  order?: number;
+  /** Declarative fields auto-rendered and persisted in storage / worldSettings. */
+  fields?: readonly ClientSettingField[];
+  /** Custom Preact component for rich settings UIs (can be used alone or alongside fields). */
+  component?: ComponentType<ClientSettingsTabProps>;
+}
+
 export interface ClientUIAPI {
   registerSheet(opts: {
     documentType: string;
@@ -200,6 +283,8 @@ export interface ClientUIAPI {
   registerKeybinding?(opts: ClientKeybindingRegistration): () => void;
   /** Register an application-wide visual theme (colors, typography, shape hooks, optional CSS). */
   registerTheme?(opts: ClientThemeRegistration): () => void;
+  /** Register a tab in the full-screen Settings modal (declarative fields, custom component, or both). */
+  registerSettingsTab?(opts: ClientSettingsTabRegistration): () => void;
   notify(message: string): void;
   //  Paso 25 — open a document in the host's sheet modal, the same signal the
   //  core Actores view writes. Without it a panel could list a collection but

@@ -190,7 +190,7 @@ describe("freezeClientAPI", () => {
     expect(freezeClientAPI(makeApi()).context.role).toBe("GM");
   });
 
-  it("freezes optional combat, tokenHud, keybinding, and selectedTokenIds surfaces", () => {
+  it("freezes optional combat, tokenHud, keybinding, settingsTab, and selectedTokenIds surfaces", () => {
     const base = makeApi();
     const frozen = freezeClientAPI({
       ...base,
@@ -198,6 +198,7 @@ describe("freezeClientAPI", () => {
         ...base.ui,
         registerTokenHudButton: () => () => {},
         registerKeybinding: () => () => {},
+        registerSettingsTab: () => () => {},
       },
       scene: {
         ...base.scene,
@@ -220,6 +221,8 @@ describe("freezeClientAPI", () => {
     expect(frozen.scene.selectedTokenIds?.()).toEqual(["t1"]);
     expect(typeof frozen.ui.registerTokenHudButton).toBe("function");
     expect(typeof frozen.ui.registerKeybinding).toBe("function");
+    expect(typeof frozen.ui.registerSettingsTab).toBe("function");
+    expect(Object.isFrozen(frozen.ui.registerSettingsTab)).toBe(true);
   });
 
   it("hooks surface is restricted to { filter, off, on } and does not leak HooksEngine", () => {
