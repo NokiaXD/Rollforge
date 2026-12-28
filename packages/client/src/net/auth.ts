@@ -46,6 +46,20 @@ export async function logout(): Promise<void> {
   users.value = [];
 }
 
+export async function changeOwnPassword(
+  currentPassword: string,
+  newPassword: string,
+): Promise<AuthError | null> {
+  const res = await fetch("/api/auth/change-password", {
+    method: "POST",
+    credentials: "include",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ currentPassword, newPassword }),
+  });
+  if (res.ok) return null;
+  return readError(res);
+}
+
 export async function listUsers(): Promise<PublicUser[] | null> {
   const res = await fetch("/api/auth/users", { credentials: "include" });
   if (!res.ok) return null;

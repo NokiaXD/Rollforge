@@ -302,4 +302,67 @@ describe("auth HTTP integration", () => {
     // but our auth model only promotes the first user. So we cannot easily test "last GM" path here.
     // The endpoint does check countByRole("GM") <= 1 internally; trust the unit logic.
   });
+
+  it("allows an authenticated user to change their own password and rotates their session", async () => {
+    const reg = await request(port, "POST", "/api/auth/register", {
+      username: "alice",
+      password: "oldpassword",
+    });
+    const oldCookie = extractCookie(reg.setCookie, "rf_session")!;
+
+    // Unauthenticated rejected
+    const unauth = await request(port, "POST", "/api/auth/change-password", {
+      currentPassword: "oldpassword",
+      newPassword: "newpassword",
+    });
+    expect(unauth.status).toBe(401);
+
+    // Wrong current password rejected
+    const wrongCurrent = await request(
+      port,
+      "POST",
+      "/api/auth/change-password",
+      { currentPassword: "wrongpassword", newPassword: "newpassword" },
+      oldCookie,
+    );
+    expect(wrongCurrent.status).toBe(401);
+    expect(JSON.parse(wrongCurrent.body).error).toBe("invalid-credentials");
+
+    // Weak new password rejected
+    const weakNew = await request(
+      port,
+      "POST",
+      "/api/auth/change-password",
+      { currentPassword: "oldpassword", newPassword: "short" },
+      oldCookie,
+    );
+    expect(weakNew.status).toBe(400);
+
+    // Valid password change rotates session and updates hash
+    const okResp = await request(
+      port,
+      "POST",
+      "/api/auth/change-password",
+      { currentPassword: "oldpassword", newPassword: "newpassword" },
+      oldCookie,
+    );
+    expect(okResp.status).toBe(200);
+    const newCookie = extractCookie(okResp.setCookie, "rf_session")!;
+    expect(newCookie).toBeTruthy();
+    expect(newCookie).not.toBe(oldCookie);
+
+    // Old cookie is revoked; new cookie works
+    expect((await request(port, "GET", "/api/auth/me", undefined, oldCookie)).status).toBe(401);
+    expect((await request(port, "GET", "/api/auth/me", undefined, newCookie)).status).toBe(200);
+
+    // Login uses the new password
+    expect(
+      (await request(port, "POST", "/api/auth/login", { username: "alice", password: "oldpassword" }))
+        .status,
+    ).toBe(401);
+    expect(
+      (await request(port, "POST", "/api/auth/login", { username: "alice", password: "newpassword" }))
+        .status,
+    ).toBe(200);
+  });
 });

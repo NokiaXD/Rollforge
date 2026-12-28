@@ -109,6 +109,43 @@ export function createAuthRouter(deps: AuthDeps): Router {
     res.json({ username: req.user!.sub, role: req.user!.role });
   });
 
+  // Authenticated user changes their own password. Revokes prior sessions and issues a fresh cookie.
+  router.post("/change-password", requireAuth, async (req: Request, res: Response) => {
+    const { currentPassword, newPassword } = (req.body ?? {}) as {
+      currentPassword?: unknown;
+      newPassword?: unknown;
+    };
+    if (
+      typeof currentPassword !== "string" ||
+      typeof newPassword !== "string" ||
+      newPassword.length < MIN_PASSWORD_LEN
+    ) {
+      res.status(400).json({ error: "weak-password" });
+      return;
+    }
+    const username = req.user!.sub;
+    const user = users.getByUsername(username);
+    if (!user) {
+      res.status(404).json({ error: "not-found" });
+      return;
+    }
+    let ok = false;
+    try {
+      ok = await verifyPassword(currentPassword, user.passwordHash);
+    } catch {
+      ok = false;
+    }
+    if (!ok) {
+      res.status(401).json({ error: "invalid-credentials" });
+      return;
+    }
+    const newHash = await hashPassword(newPassword);
+    users.setPasswordHash(username, newHash);
+    sessions.deleteAllFor(username);
+    issueSession(res, username, user.role);
+    res.json({ ok: true });
+  });
+
   // GM lists all users (no password hashes). Used by the GM panel.
   router.get("/users", requireAuth, requireGm, (_req: Request, res: Response) => {
     res.json(users.listUsers());
