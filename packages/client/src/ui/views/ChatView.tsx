@@ -117,6 +117,9 @@ export function ChatView() {
         ) : (
           list.map((m) => {
             const isRoll = m.kind === "roll";
+            const cardReg = m.card
+              ? getChatCardRenderer(m.card.extensionId, m.card.kind)
+              : undefined;
             const cardTone = m.whisperTo
               ? "bg-[color-mix(in_srgb,var(--rf-tertiary-container)_48%,var(--rf-surface-high))]"
               : isRoll
@@ -185,16 +188,19 @@ export function ChatView() {
                   </div>
                 )}
 
-                {isRoll && !m.blinded && m.result && <RollHero result={m.result} />}
+                {/*
+                  A registered card (e.g. CPR's rollcard) already renders the
+                  dice and the total — the raw RollHero would just duplicate it
+                  as a bare "result with nothing" box on top.
+                */}
+                {isRoll && !m.blinded && m.result && !cardReg && <RollHero result={m.result} />}
 
-                {m.card &&
+                {cardReg &&
                   (() => {
-                    const reg = getChatCardRenderer(m.card.extensionId, m.card.kind);
-                    if (!reg) return null;
-                    const Card = reg.component;
+                    const Card = cardReg.component;
                     return (
                       <div class="mt-2 pt-2 border-t border-[var(--rf-outline-variant)]">
-                        <Card api={reg.api} message={m} />
+                        <Card api={cardReg.api} message={m} />
                       </div>
                     );
                   })()}

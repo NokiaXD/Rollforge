@@ -22,6 +22,7 @@ import {
   gmCameraSceneId,
   lastError,
   myUserId,
+  requestTokenResync,
   resetScene,
   setUserTargets,
   targetedTokenIds,
@@ -61,27 +62,33 @@ export function disconnectSocket(): void {
   initialActiveSync = true;
 }
 
+function emitJoinScene(s: Socket, sceneId: string): void {
+  s.emit(
+    "joinScene",
+    sceneId,
+    (payload: { tokens: Token[]; targets?: Record<string, string[]> }) => {
+      resetScene(
+        payload.tokens.map((t) => ({
+          ...t,
+          sceneId,
+        })),
+        payload.targets,
+      );
+    },
+  );
+  lastJoinedScene = sceneId;
+}
+
 export function connectSocket(): Socket {
   if (socket) return socket;
   socket = io({ path: "/socket.io", transports: ["websocket"] });
 
-  const currentId = currentSceneId.value;
-  if (currentId) {
-    socket.emit(
-      "joinScene",
-      currentId,
-      (payload: { tokens: Token[]; targets?: Record<string, string[]> }) => {
-        resetScene(
-          payload.tokens.map((t) => ({
-            ...t,
-            sceneId: currentId,
-          })),
-          payload.targets,
-        );
-      },
-    );
-    lastJoinedScene = currentId;
-  }
+  socket.on("connect", () => {
+    const id = currentSceneId.value;
+    if (id && socket) {
+      emitJoinScene(socket, id);
+    }
+  });
 
   socket.on("you", (payload: { userId: string }) => {
     myUserId.value = payload.userId;
@@ -198,6 +205,10 @@ export function connectSocket(): Socket {
   // surface server rejections — the GmPanel needs to know when a CreateScene
   // bounces so it can show an error instead of a fake "Scene created" success.
   socket.on("intentRejected", (r: { intent: Intent; reason: string }) => {
+    if (r.intent.type === "MoveToken") {
+      requestTokenResync(r.intent.tokenId);
+      if (r.reason === "rate-limited") return;
+    }
     lastError.value = `${r.intent.type}: ${r.reason}`;
     setTimeout(() => {
       if (lastError.value === `${r.intent.type}: ${r.reason}`) lastError.value = null;
@@ -282,20 +293,7 @@ export function connectSocket(): Socket {
       if (id === lastJoinedScene) return;
       const s = socket;
       if (lastJoinedScene !== null) s.emit("leaveScene", lastJoinedScene);
-      s.emit(
-        "joinScene",
-        id,
-        (payload: { tokens: Token[]; targets?: Record<string, string[]> }) => {
-          resetScene(
-            payload.tokens.map((t) => ({
-              ...t,
-              sceneId: id,
-            })),
-            payload.targets,
-          );
-        },
-      );
-      lastJoinedScene = id;
+      emitJoinScene(s, id);
     });
   }
 

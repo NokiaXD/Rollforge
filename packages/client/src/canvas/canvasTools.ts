@@ -3,6 +3,7 @@ import type { Viewport } from "pixi-viewport";
 import {
   activeCanvasTool,
   currentSceneId,
+  isTokenPointerDown,
   selectedTokenIds,
   tokens,
 } from "../state/scene";
@@ -108,6 +109,7 @@ export class CanvasToolsController {
     }
 
     if (tool === "select") {
+      if (isTokenPointerDown(e)) return;
       if (!e.shiftKey) {
         selectedTokenIds.value = new Set();
         return;

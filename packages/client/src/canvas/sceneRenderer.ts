@@ -7,6 +7,7 @@ import {
   currentSceneId,
   focusedTokenId,
   hoveredTokenId,
+  onTokenResync,
   selectedTokenIds,
   targetedTokenIds,
   tokens,
@@ -14,6 +15,7 @@ import {
 } from "../state/scene";
 import { clearTargetsRequest, setTargetsRequest, toggleTargetRequest } from "../net/socket";
 import { TokenSprite, snapToGrid } from "./tokens";
+import { TargetLinesOverlay } from "./targetLines";
 
 export class SceneRenderer {
   private sprites = new Map<string, TokenSprite>();
@@ -21,14 +23,33 @@ export class SceneRenderer {
   private viewport: Viewport;
   private tokensLayer: Container;
 
-  constructor(viewport: Viewport, tokensLayer: Container, sendIntent: (i: Intent) => void) {
+  constructor(
+    viewport: Viewport,
+    tokensLayer: Container,
+    sendIntent: (i: Intent) => void,
+    targetLinesLayer: Container = tokensLayer,
+  ) {
     this.viewport = viewport;
     this.tokensLayer = tokensLayer;
     this.tokensLayer.sortableChildren = true;
+
+    const targetLines = new TargetLinesOverlay(targetLinesLayer, (tokenId) => {
+      const sprite = this.sprites.get(tokenId);
+      if (!sprite) return null;
+      return { x: sprite.container.position.x, y: sprite.container.position.y };
+    });
+    this.disposers.push(() => targetLines.destroy());
     const off = effect(() => {
       this.reconcile(tokens.value, sendIntent);
     });
     this.disposers.push(off);
+
+    const offResync = onTokenResync((tokenId) => {
+      const authoritative = tokens.value.get(tokenId);
+      if (!authoritative) return;
+      this.sprites.get(tokenId)?.resyncFromServer(authoritative);
+    });
+    this.disposers.push(offResync);
 
     // Escape clears selection; arrow keys nudge selected tokens on the grid.
     const onKey = (e: KeyboardEvent) => {
@@ -97,7 +118,8 @@ export class SceneRenderer {
       const mult = e.shiftKey ? 5 : 1;
       const cell = cellSize.value;
       for (const tokenId of selected) {
-        const tok = tokens.value.get(tokenId);
+        const sprite = this.sprites.get(tokenId);
+        const tok = sprite ? sprite.getExpectedToken() : tokens.value.get(tokenId);
         if (!tok) continue;
         const next = snapToGrid(
           tok.x + dxCells * cell * mult,
@@ -106,14 +128,18 @@ export class SceneRenderer {
           tok.w,
           tok.h,
         );
-        sendIntent({
-          type: "MoveToken",
-          sceneId: tok.sceneId,
-          tokenId: tok.id,
-          x: next.x,
-          y: next.y,
-          _rev: tok._rev,
-        });
+        if (sprite) {
+          sprite.nudgeTo(next.x, next.y);
+        } else {
+          sendIntent({
+            type: "MoveToken",
+            sceneId: tok.sceneId,
+            tokenId: tok.id,
+            x: next.x,
+            y: next.y,
+            _rev: tok._rev,
+          });
+        }
       }
     };
     window.addEventListener("keydown", onKey);

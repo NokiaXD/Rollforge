@@ -220,7 +220,7 @@ export function App() {
       disposers.push(() => annotationsRenderer.destroy());
       const notesRenderer = new NotesRenderer(layers.notes);
       disposers.push(() => notesRenderer.destroy());
-      const renderer = new SceneRenderer(ctx.viewport, layers.tokens, sendIntent);
+      const renderer = new SceneRenderer(ctx.viewport, layers.tokens, sendIntent, layers.templates);
       disposers.push(() => renderer.destroy());
       const fogRenderer = new FogRenderer(layers.fog);
       disposers.push(() => fogRenderer.destroy());

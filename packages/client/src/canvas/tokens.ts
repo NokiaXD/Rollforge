@@ -12,10 +12,13 @@ import { effect } from "@preact/signals";
 import { measureGridDistance, type Intent } from "@rollforge/protocol";
 import type { Token } from "../state/scene";
 import {
+  activeCanvasTool,
   cellSize,
+  draggedTokenPosition,
   focusedTokenId,
   hoveredTokenId,
   locks,
+  markTokenPointerDown,
   myUserId,
   selectedTokenIds,
   selectToken,
@@ -102,6 +105,10 @@ export class TokenSprite {
   private hovered = false;
   private dragging = false;
   private pendingDrag = false;
+  private groupDragActive = false;
+  private hasSentMoveInDrag = false;
+  private lastSentX = 0;
+  private lastSentY = 0;
   private pausedViewportDrag = false;
   private dragStartX = 0;
   private dragStartY = 0;
@@ -277,6 +284,9 @@ export class TokenSprite {
     if (this.destroyed) return;
     this.destroyed = true;
     if (hoveredTokenId.value === this.token.id) hoveredTokenId.value = null;
+    if (draggedTokenPosition.value?.tokenId === this.token.id) {
+      draggedTokenPosition.value = null;
+    }
     this.releaseViewportDrag();
     this.runDisposers();
     this.stopTweenLoop();
@@ -372,6 +382,27 @@ export class TokenSprite {
     } catch {
       // viewport may already be destroyed
     }
+  }
+
+  /** Reconcile local optimistic state back to the authoritative server token (e.g. after intentRejected). */
+  resyncFromServer(token: Token): void {
+    this.token = token;
+    this.syncImageTexture(token.img);
+    if (!this.dragging) {
+      this.syncTo(token.x, token.y);
+    }
+    this.draw();
+  }
+
+  getExpectedToken(): Token {
+    return this.token;
+  }
+
+  nudgeTo(x: number, y: number): void {
+    if (x === this.token.x && y === this.token.y) return;
+    this.syncTo(x, y);
+    this.sendMove(x, y);
+    this.draw();
   }
 
   applyRemote(token: Token): void {
@@ -759,13 +790,20 @@ export class TokenSprite {
   private onPointerDown = (e: FederatedPointerEvent) => {
     // Only left-button starts a drag. Right/middle are reserved for viewport pan and context menu.
     if (e.button !== 0) return;
-    e.stopPropagation();
+    // Let active canvas tools (ping, note, templates, drawings, fog, wall, tiles) handle clicks over tokens.
+    if (activeCanvasTool.value !== "select") return;
+    // Do not stopPropagation so the ruler extension listening on Viewport can measure from the token center.
+    markTokenPointerDown(e);
     const isGM = currentUser.value?.role === "GM" || currentUser.value?.role === "AssistantGM";
     if (!isGM && this.token.locked) return;
     const world = this.viewport.toWorld(e.global);
     this.pendingDrag = true;
+    this.groupDragActive = false;
+    this.hasSentMoveInDrag = false;
     this.dragStartX = this.token.x;
     this.dragStartY = this.token.y;
+    this.lastSentX = this.token.x;
+    this.lastSentY = this.token.y;
     this.grabOffsetX = this.container.position.x - world.x;
     this.grabOffsetY = this.container.position.y - world.y;
     this.syncTo(this.container.position.x, this.container.position.y);
@@ -786,13 +824,35 @@ export class TokenSprite {
 
   private endDrag = () => {
     if (!this.pendingDrag && !this.dragging) return;
+    const wasDragging = this.dragging;
+    const wasGroupDrag = this.groupDragActive;
+    const hadSentMove = this.hasSentMoveInDrag;
     this.dragging = false;
     this.pendingDrag = false;
+    this.groupDragActive = false;
+    this.hasSentMoveInDrag = false;
+    if (draggedTokenPosition.value?.tokenId === this.token.id) {
+      draggedTokenPosition.value = null;
+    }
     this.releaseViewportDrag();
     this.viewport.off("pointermove", this.onViewportMove);
     this.viewport.off("pointerup", this.endDrag);
     this.viewport.off("pointerupoutside", this.endDrag);
-    this.onGroupDragPreview?.(this.token.id, null, null);
+    if (wasGroupDrag) {
+      this.onGroupDragPreview?.(this.token.id, null, null);
+    }
+
+    this.sendIntent({
+      type: "ReleaseDragLock",
+      sceneId: this.token.sceneId,
+      tokenId: this.token.id,
+    });
+
+    if (!wasDragging) {
+      this.syncTo(this.token.x, this.token.y);
+      this.draw();
+      return;
+    }
 
     const cell = cellSize.value;
     const snapped = snapToGrid(
@@ -806,12 +866,13 @@ export class TokenSprite {
     const dy = snapped.y - this.dragStartY;
     this.syncTo(snapped.x, snapped.y);
     this.draw();
-    this.sendIntent({
-      type: "ReleaseDragLock",
-      sceneId: this.token.sceneId,
-      tokenId: this.token.id,
-    });
-    this.sendMove(snapped.x, snapped.y);
+
+    const movedSinceLastSend = hadSentMove
+      ? snapped.x !== this.lastSentX || snapped.y !== this.lastSentY
+      : dx !== 0 || dy !== 0;
+    if (movedSinceLastSend) {
+      this.sendMove(snapped.x, snapped.y);
+    }
 
     // Group drag: apply the same delta to other selected tokens
     const selected = selectedTokenIds.value;
@@ -835,8 +896,11 @@ export class TokenSprite {
 
   private sendMove(snappedX: number, snappedY: number): void {
     const rev = this.token._rev;
-    // Optimistic _rev bump — server's TokenPositionDiff takes a round trip to come back.
-    this.token = { ...this.token, _rev: rev + 1 };
+    // Optimistic _rev + position update — keeps drag-ruler origin and applyRemote coherent.
+    this.token = { ...this.token, x: snappedX, y: snappedY, _rev: rev + 1 };
+    this.lastSentX = snappedX;
+    this.lastSentY = snappedY;
+    this.hasSentMoveInDrag = true;
     this.sendIntent({
       type: "MoveToken",
       sceneId: this.token.sceneId,
@@ -859,10 +923,12 @@ export class TokenSprite {
     const nextX = local.x + this.grabOffsetX;
     const nextY = local.y + this.grabOffsetY;
     this.syncTo(nextX, nextY);
+    draggedTokenPosition.value = { tokenId: this.token.id, x: nextX, y: nextY };
     this.draw();
 
     const selected = selectedTokenIds.value;
     if (selected.has(this.token.id) && selected.size > 1) {
+      this.groupDragActive = true;
       this.onGroupDragPreview?.(this.token.id, nextX - this.dragStartX, nextY - this.dragStartY);
     }
 

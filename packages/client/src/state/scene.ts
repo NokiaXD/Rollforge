@@ -1,4 +1,5 @@
 import { computed, effect, signal } from "@preact/signals";
+import { isGmRole } from "@rollforge/protocol";
 import type {
   CanvasPingEvent,
   OwnershipLevel,
@@ -71,7 +72,24 @@ export const tokens = signal<Map<string, Token>>(new Map());
 export const locks = signal<Map<string, string>>(new Map());
 // brief error banner shown when an intent is rejected. Cleared on next user action.
 export const lastError = signal<string | null>(null);
+export const draggedTokenPosition = signal<{ tokenId: string; x: number; y: number } | null>(null);
 export const focusedTokenId = signal<string | null>(null);
+
+type TokenResyncListener = (tokenId: string) => void;
+const tokenResyncListeners = new Set<TokenResyncListener>();
+
+export function onTokenResync(listener: TokenResyncListener): () => void {
+  tokenResyncListeners.add(listener);
+  return () => {
+    tokenResyncListeners.delete(listener);
+  };
+}
+
+export function requestTokenResync(tokenId: string): void {
+  for (const listener of tokenResyncListeners) {
+    listener(tokenId);
+  }
+}
 export const hoveredTokenId = signal<string | null>(null);
 export const selectedTokenIds = signal<Set<string>>(new Set());
 export const targetsByUser = signal<Map<string, Set<string>>>(new Map());
@@ -158,6 +176,16 @@ export function applyTargetsSnapshot(snapshot?: Record<string, string[]>): void 
 export const activeCanvasTool = signal<CanvasTool>("select");
 export const lastCanvasPing = signal<CanvasPingEvent | null>(null);
 
+const tokenHandledPointerEvents = new WeakSet<object>();
+
+export function markTokenPointerDown(e: object): void {
+  tokenHandledPointerEvents.add(e);
+}
+
+export function isTokenPointerDown(e: object): boolean {
+  return tokenHandledPointerEvents.has(e);
+}
+
 effect(() => {
   if (activeCanvasTool.value !== "tiles" && selectedTileId.value !== null) {
     selectedTileId.value = null;
@@ -197,7 +225,7 @@ export const viewedScene = computed<Scene | null>(() => scenes.value.get(current
 export const cellSize = signal<number>(50);
 
 effect(() => {
-  const target = currentUser.value?.role === "GM" ? gmCameraSceneId.value : activeSceneId.value;
+  const target = isGmRole(currentUser.value?.role) ? gmCameraSceneId.value : activeSceneId.value;
   if (currentSceneId.value !== target) currentSceneId.value = target;
 });
 
@@ -334,6 +362,7 @@ export function applyEvent(ev: SceneEvent): void {
       locks.value = nextLocks;
       if (focusedTokenId.value === ev.tokenId) focusedTokenId.value = null;
       if (hoveredTokenId.value === ev.tokenId) hoveredTokenId.value = null;
+      if (draggedTokenPosition.value?.tokenId === ev.tokenId) draggedTokenPosition.value = null;
       if (selectedTokenIds.value.has(ev.tokenId)) {
         const nextSel = new Set(selectedTokenIds.value);
         nextSel.delete(ev.tokenId);
@@ -421,5 +450,6 @@ export function resetScene(seed: Token[], initialTargets?: Record<string, string
   selectedTokenIds.value = new Set();
   focusedTokenId.value = null;
   hoveredTokenId.value = null;
+  draggedTokenPosition.value = null;
   applyTargetsSnapshot(initialTargets);
 }

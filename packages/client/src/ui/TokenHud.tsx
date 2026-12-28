@@ -5,7 +5,13 @@ import { getViewport, onViewportReady } from "../canvas/currentViewport";
 import { resolveTokenBars } from "../canvas/tokenBars";
 import { tokenHudButtons } from "../extensions/clientTokenHud";
 import { documents } from "../state/documents";
-import { cellSize, selectedTokenIds, targetedTokenIds, tokens } from "../state/scene";
+import {
+  cellSize,
+  draggedTokenPosition,
+  selectedTokenIds,
+  targetedTokenIds,
+  tokens,
+} from "../state/scene";
 import { isMobileViewport } from "../state/layout";
 import { openDocument } from "../state/ui";
 import { toggleTargetRequest } from "../net/socket";
@@ -57,7 +63,10 @@ export function TokenHud() {
 
   const visible = buttons.filter((b) => (b.registration.when ? b.registration.when(snapshot) : true));
   const cell = cellSize.value;
-  const anchor = vp.toScreen(token.x, token.y - (token.h * cell) / 2);
+  const dragPos = draggedTokenPosition.value;
+  const renderX = dragPos?.tokenId === token.id ? dragPos.x : token.x;
+  const renderY = dragPos?.tokenId === token.id ? dragPos.y : token.y;
+  const anchor = vp.toScreen(renderX, renderY - (token.h * cell) / 2);
   const displayName = token.name || token.id.slice(0, 8);
   const initials = displayName.slice(0, 2).toUpperCase();
   const actorDoc = token.actorId ? documents.value.get(token.actorId) ?? null : null;

@@ -4,10 +4,13 @@ import {
   cellSize,
   computeNextTargets,
   currentSceneId,
+  draggedTokenPosition,
   focusedTokenId,
   hoveredTokenId,
   locks,
   myUserId,
+  onTokenResync,
+  requestTokenResync,
   resetScene,
   targetedTokenIds,
   targetsByUser,
@@ -153,5 +156,28 @@ describe("targeting state", () => {
       tokenIds: [],
     });
     expect([...targetedTokenIds.value]).toEqual(["t2"]);
+  });
+});
+
+describe("token resync & drag preview state", () => {
+  it("notifies registered listeners for every requested token resync", () => {
+    const received: string[] = [];
+    const off = onTokenResync((id) => received.push(id));
+    requestTokenResync("t1");
+    requestTokenResync("t2");
+    off();
+    requestTokenResync("t3");
+    expect(received).toEqual(["t1", "t2"]);
+  });
+
+  it("clears draggedTokenPosition on TokenDeleted and resetScene", () => {
+    tokens.value = new Map([["t1", baseToken({ id: "t1" })]]);
+    draggedTokenPosition.value = { tokenId: "t1", x: 120, y: 180 };
+    applyEvent({ type: "TokenDeleted", sceneId: "default", tokenId: "t1" });
+    expect(draggedTokenPosition.value).toBeNull();
+
+    draggedTokenPosition.value = { tokenId: "t2", x: 60, y: 90 };
+    resetScene([baseToken({ id: "t2" })]);
+    expect(draggedTokenPosition.value).toBeNull();
   });
 });
