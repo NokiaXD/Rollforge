@@ -16,19 +16,29 @@ import { loadScopedEnvironment } from "./diceScene.js";
 const SHOWCASE_TYPES = ["d4", "d6", "d8", "d10", "d12", "d20"];
 
 const selectStyle: Record<string, string | number> = {
-  backgroundColor: "#0f172a",
-  color: "#f1f5f9",
-  colorScheme: "dark",
-  border: "1px solid #334155",
-  borderRadius: "4px",
-  padding: "4px 6px",
+  backgroundColor: "var(--rf-surface-high, #0f172a)",
+  color: "var(--rf-on-surface, #f1f5f9)",
+  colorScheme: "inherit",
+  border: "1px solid var(--rf-outline-variant, #334155)",
+  borderRadius: "var(--rf-r-sm, 8px)",
+  padding: "7px 10px",
   fontSize: "12px",
   width: "100%",
 };
 
 const optionStyle: Record<string, string> = {
-  backgroundColor: "#0f172a",
-  color: "#f1f5f9",
+  backgroundColor: "var(--rf-surface-high, #0f172a)",
+  color: "var(--rf-on-surface, #f1f5f9)",
+};
+
+const cardRowStyle: Record<string, string | number> = {
+  display: "flex",
+  alignItems: "center",
+  justifyContent: "space-between",
+  backgroundColor: "var(--rf-surface-high, #0f172a)",
+  padding: "8px 12px",
+  borderRadius: "var(--rf-r-sm, 8px)",
+  border: "1px solid var(--rf-outline-variant, #1e293b)",
 };
 
 export function createDice3DPanel(
@@ -57,8 +67,8 @@ export function createDice3DPanel(
 
       let disposed = false;
       let raf = 0;
-      const initW = Math.max(120, host.clientWidth || 260);
-      const initH = Math.max(90, host.clientHeight || 140);
+      const initW = Math.max(120, host.clientWidth || 360);
+      const initH = Math.max(90, host.clientHeight || 200);
 
       const renderer = new WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -178,14 +188,20 @@ export function createDice3DPanel(
           type: "button",
           style: {
             flex: "1 1 0%",
-            padding: "5px 4px",
-            fontSize: "11px",
-            fontWeight: "600",
-            borderRadius: "4px",
+            padding: "7px 8px",
+            fontSize: "11.5px",
+            fontWeight: "700",
+            borderRadius: "var(--rf-r-pill, 9999px)",
             border: "none",
             cursor: "pointer",
-            backgroundColor: tab === id ? "#4f46e5" : "#1e293b",
-            color: tab === id ? "#ffffff" : "#cbd5e1",
+            backgroundColor:
+              tab === id
+                ? "var(--rf-secondary-container, #4f46e5)"
+                : "var(--rf-surface-high, #1e293b)",
+            color:
+              tab === id
+                ? "var(--rf-on-secondary-container, #ffffff)"
+                : "var(--rf-on-surface-variant, #cbd5e1)",
           },
           onClick: () => setTab(id),
         },
@@ -196,12 +212,11 @@ export function createDice3DPanel(
       "div",
       {
         style: {
-          padding: "10px",
           display: "flex",
           flexDirection: "column",
-          gap: "10px",
+          gap: "14px",
           fontSize: "12px",
-          color: "#e2e8f0",
+          color: "var(--rf-on-surface, #e2e8f0)",
           userSelect: "none",
         },
       },
@@ -212,34 +227,34 @@ export function createDice3DPanel(
         onClick: onTestRoll,
         style: {
           width: "100%",
-          height: "140px",
-          minHeight: "90px",
-          maxHeight: "360px",
+          height: "200px",
+          minHeight: "120px",
+          maxHeight: "380px",
           resize: "vertical",
           overflow: "hidden",
-          borderRadius: "6px",
-          border: "1px solid #334155",
-          backgroundColor: "#020617",
+          borderRadius: "var(--rf-r-md, 14px)",
+          border: "1px solid var(--rf-outline-variant, #334155)",
+          backgroundColor: "var(--rf-surface-lowest, #020617)",
           cursor: "pointer",
         },
       }),
       // Action row (horizontal)
       h(
         "div",
-        { style: { display: "flex", flexDirection: "row", gap: "6px" } },
+        { style: { display: "flex", flexDirection: "row", gap: "8px" } },
         h(
           "button",
           {
             type: "button",
             style: {
               flex: "1 1 0%",
-              padding: "6px 8px",
-              borderRadius: "4px",
+              padding: "8px 14px",
+              borderRadius: "var(--rf-r-pill, 9999px)",
               border: "none",
               cursor: "pointer",
-              backgroundColor: "#4f46e5",
-              color: "#ffffff",
-              fontWeight: "600",
+              backgroundColor: "var(--rf-primary, #4f46e5)",
+              color: "var(--rf-on-primary, #ffffff)",
+              fontWeight: "700",
             },
             onClick: onTestRoll,
           },
@@ -250,25 +265,26 @@ export function createDice3DPanel(
           {
             type: "button",
             style: {
-              padding: "6px 10px",
-              borderRadius: "4px",
-              border: "1px solid #334155",
+              padding: "8px 14px",
+              borderRadius: "var(--rf-r-pill, 9999px)",
+              border: "1px solid var(--rf-outline-variant, #334155)",
               cursor: "pointer",
-              backgroundColor: "#1e293b",
-              color: "#e2e8f0",
+              backgroundColor: "var(--rf-surface-high, #1e293b)",
+              color: "var(--rf-on-surface, #e2e8f0)",
+              fontWeight: "600",
             },
             onClick: () => {
               setCfg({ ...DEFAULT_DICE_CONFIG });
               updateConfig({ ...DEFAULT_DICE_CONFIG }, true);
             },
           },
-          "Reset",
+          "Restablecer",
         ),
       ),
       // Horizontal Tabs
       h(
         "div",
-        { style: { display: "flex", flexDirection: "row", gap: "4px", width: "100%" } },
+        { style: { display: "flex", flexDirection: "row", gap: "6px", width: "100%" } },
         tabBtn("appearance", "Estilo"),
         tabBtn("physics", "Física"),
         tabBtn("audio", "Audio"),
@@ -278,11 +294,11 @@ export function createDice3DPanel(
       tab === "appearance" &&
         h(
           "div",
-          { style: { display: "flex", flexDirection: "column", gap: "8px" } },
+          { style: { display: "flex", flexDirection: "column", gap: "10px" } },
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, "Tema / Colorset"),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, "Tema / Colorset"),
             h(
               "select",
               {
@@ -300,20 +316,10 @@ export function createDice3DPanel(
           cfg.colorset === "custom" &&
             h(
               "div",
-              { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "6px" } },
+              { style: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px" } },
               h(
                 "label",
-                {
-                  style: {
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    backgroundColor: "#0f172a",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    border: "1px solid #1e293b",
-                  },
-                },
+                { style: cardRowStyle },
                 h("span", null, "Fondo"),
                 h("input", {
                   type: "color",
@@ -323,17 +329,7 @@ export function createDice3DPanel(
               ),
               h(
                 "label",
-                {
-                  style: {
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    backgroundColor: "#0f172a",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    border: "1px solid #1e293b",
-                  },
-                },
+                { style: cardRowStyle },
                 h("span", null, "Texto"),
                 h("input", {
                   type: "color",
@@ -343,17 +339,7 @@ export function createDice3DPanel(
               ),
               h(
                 "label",
-                {
-                  style: {
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    backgroundColor: "#0f172a",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    border: "1px solid #1e293b",
-                  },
-                },
+                { style: cardRowStyle },
                 h("span", null, "Borde"),
                 h("input", {
                   type: "color",
@@ -363,17 +349,7 @@ export function createDice3DPanel(
               ),
               h(
                 "label",
-                {
-                  style: {
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "space-between",
-                    backgroundColor: "#0f172a",
-                    padding: "4px 8px",
-                    borderRadius: "4px",
-                    border: "1px solid #1e293b",
-                  },
-                },
+                { style: cardRowStyle },
                 h("span", null, "Aristas"),
                 h("input", {
                   type: "color",
@@ -385,7 +361,7 @@ export function createDice3DPanel(
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, "Textura"),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, "Textura"),
             h(
               "select",
               {
@@ -401,7 +377,7 @@ export function createDice3DPanel(
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, "Material PBR"),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, "Material PBR"),
             h(
               "select",
               {
@@ -417,11 +393,11 @@ export function createDice3DPanel(
       tab === "physics" &&
         h(
           "div",
-          { style: { display: "flex", flexDirection: "column", gap: "8px" } },
+          { style: { display: "flex", flexDirection: "column", gap: "10px" } },
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, `Escala: ${cfg.scale.toFixed(2)}x`),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, `Escala: ${cfg.scale.toFixed(2)}x`),
             h("input", {
               type: "range",
               min: "0.6",
@@ -434,7 +410,7 @@ export function createDice3DPanel(
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, "Fuerza de lanzamiento"),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, "Fuerza de lanzamiento"),
             h(
               "select",
               {
@@ -451,7 +427,7 @@ export function createDice3DPanel(
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, "Iluminación HDR (Ambiente)"),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, "Iluminación HDR (Ambiente)"),
             h(
               "select",
               {
@@ -466,7 +442,7 @@ export function createDice3DPanel(
           ),
           h(
             "label",
-            { style: { display: "flex", alignItems: "center", gap: "8px" } },
+            { style: { ...cardRowStyle, justifyContent: "flex-start", gap: "10px", cursor: "pointer" } },
             h("input", {
               type: "checkbox",
               checked: cfg.realisticLighting,
@@ -477,7 +453,7 @@ export function createDice3DPanel(
           ),
           h(
             "label",
-            { style: { display: "flex", alignItems: "center", gap: "8px" } },
+            { style: { ...cardRowStyle, justifyContent: "flex-start", gap: "10px", cursor: "pointer" } },
             h("input", {
               type: "checkbox",
               checked: cfg.shadows,
@@ -487,7 +463,7 @@ export function createDice3DPanel(
           ),
           h(
             "label",
-            { style: { display: "flex", alignItems: "center", gap: "8px" } },
+            { style: { ...cardRowStyle, justifyContent: "flex-start", gap: "10px", cursor: "pointer" } },
             h("input", {
               type: "checkbox",
               checked: cfg.postProcessing,
@@ -497,7 +473,7 @@ export function createDice3DPanel(
           ),
           h(
             "label",
-            { style: { display: "flex", alignItems: "center", gap: "8px" } },
+            { style: { ...cardRowStyle, justifyContent: "flex-start", gap: "10px", cursor: "pointer" } },
             h("input", {
               type: "checkbox",
               checked: cfg.bloom,
@@ -510,10 +486,10 @@ export function createDice3DPanel(
       tab === "audio" &&
         h(
           "div",
-          { style: { display: "flex", flexDirection: "column", gap: "8px" } },
+          { style: { display: "flex", flexDirection: "column", gap: "10px" } },
           h(
             "label",
-            { style: { display: "flex", alignItems: "center", gap: "8px" } },
+            { style: { ...cardRowStyle, justifyContent: "flex-start", gap: "10px", cursor: "pointer" } },
             h("input", {
               type: "checkbox",
               checked: cfg.sounds,
@@ -524,7 +500,7 @@ export function createDice3DPanel(
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, `Volumen: ${Math.round(cfg.volume * 100)}%`),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, `Volumen: ${Math.round(cfg.volume * 100)}%`),
             h("input", {
               type: "range",
               min: "0",
@@ -537,7 +513,7 @@ export function createDice3DPanel(
           h(
             "label",
             { style: { display: "flex", flexDirection: "column", gap: "4px" } },
-            h("span", { style: { color: "#94a3b8" } }, "Superficie de la mesa"),
+            h("span", { style: { color: "var(--rf-on-surface-variant, #94a3b8)", fontWeight: "600" } }, "Superficie de la mesa"),
             h(
               "select",
               {
@@ -557,27 +533,27 @@ export function createDice3DPanel(
       tab === "sfx" &&
         h(
           "div",
-          { style: { display: "flex", flexDirection: "column", gap: "6px" } },
+          { style: { display: "flex", flexDirection: "column", gap: "8px" } },
           ...cfg.sfxRules.map((rule, idx) =>
             h(
               "div",
               {
                 key: rule.id,
                 style: {
-                  padding: "6px",
-                  borderRadius: "4px",
-                  backgroundColor: "#0f172a",
-                  border: "1px solid #1e293b",
+                  padding: "8px 10px",
+                  borderRadius: "var(--rf-r-sm, 8px)",
+                  backgroundColor: "var(--rf-surface-high, #0f172a)",
+                  border: "1px solid var(--rf-outline-variant, #1e293b)",
                   display: "flex",
                   flexDirection: "row",
-                  gap: "4px",
+                  gap: "6px",
                   alignItems: "center",
                 },
               },
               h(
                 "select",
                 {
-                  style: { ...selectStyle, width: "58px", padding: "2px 4px", fontSize: "11px" },
+                  style: { ...selectStyle, width: "68px", padding: "4px 6px", fontSize: "11px" },
                   value: rule.diceType,
                   onChange: (e: Event) => {
                     const next = [...cfg.sfxRules];
@@ -592,12 +568,12 @@ export function createDice3DPanel(
               h("input", {
                 type: "text",
                 style: {
-                  width: "44px",
-                  backgroundColor: "#020617",
-                  color: "#f1f5f9",
-                  border: "1px solid #334155",
-                  borderRadius: "4px",
-                  padding: "2px 4px",
+                  width: "54px",
+                  backgroundColor: "var(--rf-surface-low, #020617)",
+                  color: "var(--rf-on-surface, #f1f5f9)",
+                  border: "1px solid var(--rf-outline-variant, #334155)",
+                  borderRadius: "var(--rf-r-xs, 6px)",
+                  padding: "4px 6px",
                   fontSize: "11px",
                 },
                 value: rule.condition,
@@ -611,7 +587,7 @@ export function createDice3DPanel(
               h(
                 "select",
                 {
-                  style: { ...selectStyle, flex: "1 1 0%", padding: "2px 4px", fontSize: "11px" },
+                  style: { ...selectStyle, flex: "1 1 0%", padding: "4px 6px", fontSize: "11px" },
                   value: rule.effect,
                   onChange: (e: Event) => {
                     const next = [...cfg.sfxRules];
@@ -637,11 +613,12 @@ export function createDice3DPanel(
                 {
                   type: "button",
                   style: {
-                    color: "#fb7185",
+                    color: "var(--rf-error, #fb7185)",
                     backgroundColor: "transparent",
                     border: "none",
                     cursor: "pointer",
-                    padding: "0 4px",
+                    padding: "0 6px",
+                    fontWeight: "700",
                   },
                   onClick: () => {
                     const next = cfg.sfxRules.filter((_, i) => i !== idx);
@@ -657,11 +634,12 @@ export function createDice3DPanel(
             {
               type: "button",
               style: {
-                padding: "6px 8px",
-                borderRadius: "4px",
-                border: "1px solid #334155",
-                backgroundColor: "#1e293b",
-                color: "#e2e8f0",
+                padding: "8px 12px",
+                borderRadius: "var(--rf-r-pill, 9999px)",
+                border: "1px solid var(--rf-outline-variant, #334155)",
+                backgroundColor: "var(--rf-surface-high, #1e293b)",
+                color: "var(--rf-on-surface, #e2e8f0)",
+                fontWeight: "600",
                 cursor: "pointer",
               },
               onClick: () => {

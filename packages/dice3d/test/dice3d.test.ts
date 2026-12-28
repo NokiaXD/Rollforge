@@ -1,10 +1,45 @@
-import { describe, it, expect } from "vitest";
-import { extractThrowRequests } from "../src/client.js";
+import { describe, it, expect, vi } from "vitest";
+import type { ClientExtensionAPI } from "@rollforge/extension-api";
+import { activate, extractThrowRequests } from "../src/client.js";
 import { DiceShapeLibrary } from "../src/shapeLibrary.js";
 import { COLORSETS, TEXTURELIST } from "../src/diceColors.js";
 import { matchSfxCondition } from "../src/sfxManager.js";
 
 describe("@rollforge/dice3d", () => {
+  it("registers its configuration inside registerSettingsTab instead of ActivityBar when supported", async () => {
+    const registerSettingsTab = vi.fn(() => () => {});
+    const registerPanel = vi.fn();
+    const mockApi = {
+      hooks: { on: vi.fn(), off: vi.fn(), filter: vi.fn() },
+      storage: {
+        get: vi.fn(async () => undefined),
+        set: vi.fn(async () => {}),
+        getAll: vi.fn(async () => ({})),
+      },
+      ui: {
+        registerSettingsTab,
+        registerPanel,
+        preact: {
+          h: vi.fn(),
+          useState: vi.fn(),
+          useEffect: vi.fn(),
+          useRef: vi.fn(),
+        },
+      },
+    } as unknown as ClientExtensionAPI;
+
+    await activate(mockApi);
+    expect(registerSettingsTab).toHaveBeenCalledTimes(1);
+    expect(registerSettingsTab).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: "dice3d",
+        title: "Dados 3D",
+        category: "modules",
+        icon: "nf-fa-dice_d20",
+      }),
+    );
+    expect(registerPanel).not.toHaveBeenCalled();
+  });
   it("extracts throw requests including d100 tens/units split and fudge dice", () => {
     const reqs = extractThrowRequests({
       total: 47,

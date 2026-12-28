@@ -82,7 +82,7 @@ export async function activate(api: ClientExtensionAPI): Promise<void> {
       overlay = document.createElement("div");
       overlay.id = "rollforge-dice3d-overlay";
       overlay.style.cssText =
-        "position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden;";
+        "position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden;";
       document.body.appendChild(overlay);
 
       diceScene = new DiceScene(overlay, factory, resolveAssetUrl, config.postProcessing, config.bloom);
@@ -152,10 +152,23 @@ export async function activate(api: ClientExtensionAPI): Promise<void> {
     })();
   });
 
-  api.ui.registerPanel({
-    id: "dice3d-settings",
-    title: "Dados 3D",
-    icon: "🎲",
-    component: createDice3DPanel(api, () => config, updateConfig, triggerTestRoll),
-  });
+  const panelComponent = createDice3DPanel(api, () => config, updateConfig, triggerTestRoll);
+  if (api.ui.registerSettingsTab) {
+    api.ui.registerSettingsTab({
+      id: "dice3d",
+      title: "Dados 3D",
+      description:
+        "Apariencia PBR, física, iluminación HDR, sonidos y efectos especiales de dados 3D.",
+      icon: "nf-fa-dice_d20",
+      category: "modules",
+      component: panelComponent,
+    });
+  } else {
+    api.ui.registerPanel({
+      id: "dice3d-settings",
+      title: "Dados 3D",
+      icon: "🎲",
+      component: panelComponent,
+    });
+  }
 }
