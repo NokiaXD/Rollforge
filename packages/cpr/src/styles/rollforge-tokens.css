@@ -1,0 +1,164 @@
+/*
+ * Rollforge scope bridge for Cyberpunk RED CSS.
+ * Maps Rollforge container classes (.cpr-root, .cpr-sheet, .cpr-chat-card, .cpr-dialog)
+ * to CPR variables and provides fallback values for Foundry core CSS variables.
+ */
+
+/*
+ * Theme bridge: every --cpr-* variable consumed by the hosted UI is remapped to
+ * the active Rollforge theme's --rf-* tokens, so sheets, chat cards and dialogs
+ * follow whatever theme is active (m3-dark, m3-light, arcane, cpr, ...). The
+ * :root defaults in variables/default.css are only Foundry-era fallbacks.
+ */
+.cpr-root,
+.cpr-sheet,
+.cpr-chat-card,
+.cpr-dialog {
+  /* Fonts follow the active theme (display for headers/hero, sans for body) */
+  --cpr-font-hero: var(--rf-font-display);
+  --cpr-font-journal-header: var(--rf-font-display);
+  --cpr-font-primary: var(--rf-font-sans);
+
+  /* Base palette */
+  --cpr-color-red: var(--rf-primary);
+  --cpr-color-white: var(--rf-on-surface);
+  --cpr-color-black: var(--rf-on-surface);
+  --cpr-color-near-black: var(--rf-surface-lowest);
+  --cpr-color-off-black: var(--rf-surface-container);
+  --cpr-color-dark-grey: var(--rf-outline);
+  --cpr-color-medium-grey: var(--rf-outline-variant);
+  --cpr-color-light-grey: var(--rf-outline-variant);
+  --cpr-color-faded-black: color-mix(in srgb, var(--rf-surface-lowest) 72%, transparent);
+  --cpr-color-pink: var(--rf-secondary-container);
+  --cpr-color-blue: var(--rf-primary);
+  --cpr-color-green: var(--rf-success);
+
+  /* Backgrounds */
+  --cpr-background-window: var(--rf-surface-low);
+  --cpr-background-box: var(--rf-surface-container);
+  --cpr-background-border: var(--rf-primary);
+  --cpr-background-header: var(--rf-primary-container);
+  --cpr-background-pill: var(--rf-secondary-container);
+  --cpr-background-chat-border: var(--rf-outline-variant);
+  --cpr-background-chat-card: transparent;
+  --cpr-background-chat-card-block: var(--rf-primary);
+  --cpr-background-chat-card-block-before: var(--rf-surface-low);
+  --cpr-background-chat-inline-roll: color-mix(in srgb, var(--rf-primary) 12%, transparent);
+  --cpr-background-code: var(--rf-surface-high);
+  --cpr-background-content-link: var(--rf-surface-high);
+  --cpr-background-cyberdeck-section-header: var(--rf-secondary-container);
+  --cpr-background-dialog-border: var(--rf-primary);
+  --cpr-background-dialog-hr-gradient-start: var(--rf-surface-lowest);
+  --cpr-background-dialog-hr-gradient-middle: var(--rf-primary);
+  --cpr-background-dialog-hr-gradient-end: var(--rf-surface-lowest);
+  --cpr-background-dialog-selected: var(--rf-secondary-container);
+  --cpr-background-editor-button: var(--rf-surface-high);
+  --cpr-background-editor-header: var(--rf-surface-low);
+  --cpr-background-foundry-button: var(--rf-surface-high);
+  --cpr-background-foundry-hover: var(--rf-primary);
+  --cpr-background-foundry-input: var(--rf-surface-highest);
+  --cpr-background-item-dir-installed-header: var(--rf-surface-lowest);
+  --cpr-background-journal-blockquote: var(--rf-surface-high);
+  --cpr-background-migration-modal-backdrop: rgb(0 0 0 / 75%);
+  --cpr-background-migration-progress: var(--rf-success);
+  --cpr-background-progress: var(--rf-primary);
+  --cpr-background-progress-border: var(--rf-outline);
+  --cpr-background-progress-label: var(--rf-surface-lowest);
+  --cpr-background-row-even: var(--rf-surface-high);
+  --cpr-background-row-odd: var(--rf-surface-container);
+  --cpr-background-tab-active: var(--rf-primary);
+  --cpr-background-tab-inactive: var(--rf-surface-high);
+  --cpr-background-tab-underlay: var(--rf-secondary-container);
+  --cpr-background-toggle-checked: var(--rf-primary);
+  --cpr-background-toggle-dot: var(--rf-on-primary);
+  --cpr-background-toggle-unchecked: var(--rf-surface-highest);
+  --cpr-background-tristate-include: var(--rf-primary);
+  --cpr-background-tristate-exclude: var(--rf-error);
+  --cpr-background-tristate-only: var(--rf-success);
+
+  /* Buttons & UI */
+  --cpr-button-active: var(--rf-primary);
+  --cpr-button-inactive: var(--rf-surface-highest);
+  --cpr-checkbox-disabled-color: var(--rf-outline-variant);
+  --cpr-checkbox-unchecked-color: var(--rf-outline);
+  --cpr-item-dir-border: var(--rf-outline-variant);
+  --cpr-migration-overlay-error: color-mix(in srgb, var(--rf-error) 70%, transparent);
+  --cpr-migration-overlay-success: color-mix(in srgb, var(--rf-success) 70%, transparent);
+  --cpr-migration-overlay-warning: color-mix(in srgb, var(--rf-warning) 70%, transparent);
+
+  /* Chips */
+  --cpr-chip-blue: var(--rf-primary);
+  --cpr-chip-gray: var(--rf-on-surface-variant);
+  --cpr-chip-green: var(--rf-success);
+  --cpr-chip-grey: var(--rf-on-surface-variant);
+  --cpr-chip-pink: var(--rf-tertiary);
+  --cpr-chip-red: var(--rf-error);
+  --cpr-chip-yellow: var(--rf-warning);
+
+  /* Text */
+  --cpr-text-chat-failure: var(--rf-error);
+  --cpr-text-chat-normal: var(--rf-on-surface);
+  --cpr-text-chat-success: var(--rf-success);
+  --cpr-text-content-link-icon: var(--rf-on-surface-variant);
+  --cpr-text-editor-button: var(--rf-on-surface);
+  --cpr-text-editor-header: var(--rf-on-surface);
+  --cpr-text-foundry-hint: var(--rf-on-surface-variant);
+  --cpr-text-foundry-hover: var(--rf-on-primary);
+  --cpr-text-foundry-input: var(--rf-on-surface);
+  --cpr-text-header-arrow: var(--rf-primary);
+  --cpr-text-header-line-box: var(--rf-on-primary-container);
+  --cpr-text-header-line: var(--rf-primary);
+  --cpr-text-header: var(--rf-on-primary-container);
+  --cpr-text-hint: var(--rf-on-surface-variant);
+  --cpr-text-icon-dimmed: var(--rf-on-surface-variant);
+  --cpr-text-icon-highlight: var(--rf-primary);
+  --cpr-text-icon-normal: var(--rf-on-surface);
+  --cpr-text-input: var(--rf-on-surface);
+  --cpr-text-journal-table-header: var(--rf-on-surface);
+  --cpr-text-mook-header: var(--rf-on-primary);
+  --cpr-text-mook-name: var(--rf-on-primary);
+  --cpr-text-mook-normal: var(--rf-on-surface);
+  --cpr-text-normal: var(--rf-on-surface);
+  --cpr-text-placeholder: var(--rf-on-surface-variant);
+  --cpr-text-pill: var(--rf-on-secondary-container);
+  --cpr-text-tab-highlight: var(--rf-secondary);
+  --cpr-text-tab-normal: var(--rf-on-surface-variant);
+  --cpr-text-window: var(--rf-on-surface);
+  --cpr-text-dir-list: var(--rf-on-surface);
+  --cpr-text-pause: var(--rf-on-surface);
+
+  /* Icons */
+  --cpr-icon-actor-image-overlay: var(--rf-on-surface);
+  --cpr-icon-actor-image-overlay-border: var(--rf-primary);
+
+  /* Foundry core fallbacks (only progress-bar.css still reads these) */
+  --font-body: var(--cpr-font-primary);
+  --font-primary: var(--cpr-font-primary);
+  --color-border-light-1: var(--rf-outline-variant);
+  --color-border-light-2: var(--rf-outline);
+  --color-border-light-primary: var(--rf-outline-variant);
+  --color-border-light-tertiary: var(--rf-outline);
+  --color-border-dark-1: var(--rf-surface-lowest);
+  --color-border-dark-5: var(--rf-outline);
+  --color-shadow-primary: var(--rf-primary);
+  --color-shadow-highlight: var(--rf-primary);
+  --color-text-dark-primary: var(--rf-on-surface);
+  --color-text-dark-secondary: var(--rf-on-surface-variant);
+  --color-text-light-highlight: var(--rf-on-surface);
+  --color-text-light-primary: var(--rf-on-surface);
+
+  font-family: var(--cpr-font-primary);
+  color: var(--cpr-text-normal);
+}
+
+.cpr-root,
+.cpr-sheet,
+.cpr-dialog {
+  background: var(--cpr-background-window);
+}
+
+.cpr-root :is(div, section),
+.cpr-sheet :is(div, section),
+.cpr-dialog :is(div, section) {
+  scrollbar-width: thin;
+}

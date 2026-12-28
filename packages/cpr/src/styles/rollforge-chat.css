@@ -1,0 +1,110 @@
+/*
+ * Chat cards render inside the host's message bubble, which already provides
+ * the container surface — so the card only adds a left accent stripe and lets
+ * the bridged tokens color the content.
+ */
+.cpr-chat-card {
+  padding: 0.375rem 0.5rem 0.5rem;
+  background: var(--cpr-background-chat-card);
+  color: var(--cpr-text-chat-normal);
+  border: none;
+  border-left: 3px solid var(--cpr-color-red);
+
+  /* The raw 4rem Foundry total dwarfs the chat column; keep it punchy. */
+  --cpr-font-massive: 3.25rem;
+}
+
+.cpr-chat-card .d10-number-div,
+.cpr-chat-card .d6-number-div {
+  min-height: 3.6rem;
+  line-height: 1.05;
+}
+
+.cpr-die-svg {
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+  margin: 0.125rem;
+}
+
+.cpr-die-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 0.25rem;
+  border: 1px solid var(--cpr-background-chat-border);
+  background: color-mix(in srgb, var(--rf-on-surface) 8%, transparent);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  margin: 0.125rem;
+}
+
+.cpr-roll-formula {
+  font-size: 0.75rem;
+  opacity: 0.85;
+}
+
+.cpr-roll-mods {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem;
+  margin-top: 0.125rem;
+}
+
+.cpr-roll-mod-pill {
+  font-size: 0.6875rem;
+  padding: 0.0625rem 0.3rem;
+  border: 1px solid var(--cpr-background-chat-border);
+  background: color-mix(in srgb, var(--rf-primary) 10%, transparent);
+}
+
+.cpr-damage-apply-bar {
+  border-top: 1px solid var(--cpr-background-chat-border);
+  padding-top: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.cpr-damage-select {
+  font-size: 0.75rem;
+  padding: 0.125rem 0.3rem;
+  color: var(--rf-on-surface);
+  background: var(--rf-surface-high);
+  border: 1px solid var(--rf-outline-variant);
+}
+
+.cpr-damage-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+}
+
+.cpr-apply-dmg-btn {
+  background: var(--cpr-color-red);
+  color: var(--rf-on-primary);
+  font-weight: 600;
+  padding: 0.1875rem 0.5rem;
+}
+
+.cpr-damage-result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.cpr-damage-result-title {
+  font-weight: 700;
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+}
+
+.cpr-damage-result-body,
+.cpr-damage-result-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  font-size: 0.75rem;
+}

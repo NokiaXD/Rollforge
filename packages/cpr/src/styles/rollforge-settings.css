@@ -1,0 +1,100 @@
+/* Phase 7: World Settings panel */
+.cpr-settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.cpr-settings-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 0.375rem;
+  border-bottom: 2px solid var(--cpr-color-red, #e63946);
+}
+
+.cpr-settings-role {
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  padding: 0.125rem 0.375rem;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--rf-primary) 18%, transparent);
+  border: 1px solid var(--rf-primary);
+  color: var(--rf-primary);
+}
+
+.cpr-settings-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.cpr-settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--rf-outline-variant);
+}
+
+.cpr-settings-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  font-weight: 600;
+}
+
+.cpr-settings-hint {
+  font-size: 0.6875rem;
+  font-weight: 400;
+  color: var(--cpr-text-hint);
+}
+
+.cpr-settings-inline {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.cpr-settings-panel input[type="text"],
+.cpr-settings-panel input[type="number"] {
+  width: 4.5rem;
+  padding: 0.2rem 0.35rem;
+}
+
+.cpr-settings-notice {
+  font-size: 0.75rem;
+  color: var(--cpr-text-hint);
+  font-style: italic;
+}
+
+.cpr-settings-error {
+  font-size: 0.75rem;
+  color: var(--rf-on-error-container);
+  background: var(--rf-error-container);
+  padding: 0.35rem 0.5rem;
+  border-radius: 2px;
+}
+
+.cpr-settings-status {
+  font-size: 0.75rem;
+  color: var(--rf-success);
+}
+
+.cpr-settings-footer {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.25rem;
+}
+
+.cpr-settings-reset-btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.75rem;
+  border: 1px solid var(--rf-outline-variant);
+  background: var(--rf-surface-high);
+  color: var(--rf-on-surface);
+  cursor: pointer;
+}

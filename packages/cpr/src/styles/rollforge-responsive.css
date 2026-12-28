@@ -1,0 +1,239 @@
+/* ── Responsive: phones (WindowFrame goes fullscreen under 640px) ────────── */
+@media (max-width: 767px) {
+  /* Drop every desktop minimum width; the sheet must fit the viewport. */
+  .cpr-sheet {
+    min-width: 0;
+    min-height: 100%;
+    padding: 0.25rem;
+  }
+
+  .cpr-sheet :is(div, section, ol, ul, li, input, select, textarea, button, a, span) {
+    min-width: 0;
+  }
+
+  /* Nested Foundry-port rules out-specify the blanket above — reset them
+     explicitly (panes, content grids, action cells). */
+  .cpr-sheet .mook-sheet .mook-stats-and-derived,
+  .cpr-sheet .mook-sheet .mook-notes,
+  .cpr-sheet .container-sheet .right-pane .right-content,
+  .cpr-sheet .gear-tab .gear-actions {
+    min-width: 0;
+  }
+
+  /* Character sheet: stack details → stats → tabs in a single column. */
+  .cpr-sheet .actor-sheet.character {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "pane-left"
+      "pane-right"
+      "pane-bottom";
+    height: auto;
+  }
+
+  .cpr-sheet .actor-sheet.character > .left-pane {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "actor-details"
+      "actor-stats";
+    height: auto;
+  }
+
+  /* Compact hero image and a 2-column stat grid so stats stay above the fold. */
+  .cpr-sheet .actor-sheet.character > .left-pane > .actor-details {
+    grid-template-rows: 9rem 2.8rem 1.5rem 3.2em 3.2rem 3.2rem 3.2rem auto;
+  }
+
+  .cpr-sheet .actor-sheet.character > .left-pane > .actor-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Tabs: wrap into 3 per row. The flex items are the underlay wrappers, not
+     the labels inside them. Compact the slanted clip so text still fits. */
+  .cpr-sheet .cpr-tabs {
+    flex-wrap: wrap;
+  }
+
+  .cpr-sheet .cpr-tabs > .tab-pink-underlay {
+    flex: 1 1 30%;
+    min-width: 0;
+    margin-left: 0.25rem;
+    clip-path: polygon(0.75rem 0, 100% 0%, 100% 100%, 0% 100%);
+  }
+
+  .cpr-sheet .cpr-tabs .tab-label {
+    min-width: 0;
+    height: auto;
+    min-height: 1.4rem;
+    padding: 0.2rem 0.3rem;
+    font-size: 0.68rem;
+    line-height: 1.15;
+  }
+
+  .cpr-sheet .cpr-tabs .tab-label.tab-indent {
+    clip-path: polygon(1rem 0, 100% 0%, 100% 100%, 0.35rem 100%);
+  }
+
+  /* The tab rows were fixed 1.44rem tall on desktop; wrapped tabs need auto. */
+  .cpr-sheet .actor-sheet.character .right-pane {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .cpr-sheet .actor-sheet.character .right-tabs-section,
+  .cpr-sheet .actor-sheet.character .bottom-tabs-section {
+    height: auto;
+  }
+
+  /* Outer .cpr-sheet already scrolls; inner scroll panes would double-scroll. */
+  .cpr-sheet .actor-sheet.character .right-content-section,
+  .cpr-sheet .actor-sheet.character .bottom-content-section {
+    overflow: visible;
+  }
+
+  /* Two-column tab grids stack into one column. */
+  .cpr-sheet .skills-tab .skills-container {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "skills-left"
+      "skills-right";
+  }
+
+  .cpr-sheet .lifepath-tab .lifepath-tab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "notes-pane"
+      "lifepath-pane";
+  }
+
+  .cpr-sheet .fight-tab .fight-tab-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "injuries"
+      "armor"
+      "weapon";
+  }
+
+  /* Item sheet: tabs row can grow, sheet no longer forces desktop height. */
+  .cpr-sheet .item-sheet {
+    min-height: 0;
+  }
+
+  .cpr-sheet .item-sheet .item-bottom-pane {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  /* Container: stack the image pane over the item list. */
+  .cpr-sheet .container-sheet {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "pane-left"
+      "pane-right";
+    height: auto;
+  }
+
+  .cpr-sheet .container-sheet .left-pane {
+    grid-template-rows: auto auto auto auto auto;
+  }
+
+  .cpr-sheet .container-sheet .left-pane .image-block {
+    width: 100%;
+    max-width: 13.125rem;
+    height: auto;
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  /* Mook: shrink the vertical name banner, stack image over stats. */
+  .cpr-sheet .mook-sheet {
+    grid-template-columns: 1.5rem minmax(0, 1fr);
+    height: auto;
+  }
+
+  .cpr-sheet .mook-sheet .mook-img-and-stats {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "mook-image"
+      "mook-stats-and-derived";
+  }
+
+  .cpr-sheet .mook-sheet .mook-image {
+    margin-inline: auto;
+  }
+
+  /* Demon: keep the image column but shrink it so stats get room. */
+  .cpr-sheet .demon-sheet {
+    grid-template-columns: 4.5rem minmax(0, 1fr);
+    height: auto;
+  }
+
+  .cpr-sheet .demon-sheet .demon-image {
+    width: 4.5rem;
+    height: 4.5rem;
+  }
+
+  /* Black-ICE: collapse the 8-column grid into image+info, then stats/notes. */
+  .cpr-sheet .blackice-sheet {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    grid-template-rows: auto auto 1fr;
+    grid-template-areas:
+      "blackice-image blackice-info"
+      "blackice-stats blackice-stats"
+      "blackice-notes blackice-notes";
+    height: auto;
+  }
+
+  .cpr-sheet .blackice-sheet .blackice-info {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto;
+    grid-template-areas:
+      "blackice-info-name"
+      "blackice-info-class"
+      "blackice-info-price";
+  }
+
+  .cpr-sheet .blackice-sheet .blackice-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    grid-template-areas:
+      "blackice-stats-per blackice-stats-spd blackice-stats-atk"
+      "blackice-stats-def blackice-stats-rez blackice-stats-dmg";
+  }
+
+  /* Dialogs: fill the modal and let the form rows wrap. */
+  .cpr-dialog {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .cpr-roll-dialog-row {
+    flex-wrap: wrap;
+  }
+
+  .cpr-roll-dialog-row > :is(input, select) {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .cpr-ledger-form > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  /* Chat: keep the dice generous but let the total breathe. */
+  .cpr-chat-card {
+    --cpr-font-massive: 2.6rem;
+    overflow-wrap: anywhere;
+  }
+
+  .cpr-chat-card .d10-number-div,
+  .cpr-chat-card .d6-number-div {
+    min-height: 2.9rem;
+  }
+
+  .cpr-die-svg {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+}

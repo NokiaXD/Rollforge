@@ -1,0 +1,48 @@
+.cpr-ledger-modal {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.cpr-ledger-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.375rem;
+  border-bottom: 1px solid var(--cpr-background-border);
+}
+
+.cpr-ledger-form {
+  display: flex;
+  gap: 0.375rem;
+  flex-wrap: wrap;
+}
+
+.cpr-ledger-history {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--cpr-background-chat-border);
+  background: var(--cpr-background-box);
+  padding: 0.375rem;
+}
+
+.cpr-ledger-history-title {
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.cpr-ledger-row {
+  justify-content: space-between;
+  padding: 0.2rem 0.35rem;
+  border-bottom: 1px solid var(--cpr-background-chat-border);
+}
+
+.cpr-ledger-footer {
+  display: flex;
+  justify-content: flex-end;
+}
