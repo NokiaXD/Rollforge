@@ -24,6 +24,18 @@ export type CprCyberwareType =
   | "fashionware"
   | "borgware";
 
+export const CPR_CYBERWARE_TYPES: ReadonlyArray<{ type: CprCyberwareType; label: string }> = [
+  { type: "cyberwareInternal", label: "Internal Body Cyberware" },
+  { type: "cyberwareExternal", label: "External Body Cyberware" },
+  { type: "fashionware", label: "Fashionware" },
+  { type: "cyberEye", label: "Cyberoptics" },
+  { type: "cyberAudioSuite", label: "Cyberaudio" },
+  { type: "neuralWare", label: "Neuralware" },
+  { type: "cyberArm", label: "Cyberarm" },
+  { type: "cyberLeg", label: "Cyberleg" },
+  { type: "borgware", label: "Borgware" },
+];
+
 export interface CoreSkillSeed {
   name: string;
   category: CprSkillCategory;

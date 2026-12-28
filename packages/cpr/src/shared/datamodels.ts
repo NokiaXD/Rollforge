@@ -251,7 +251,7 @@ export interface CprEquippableMixin {
 
 export interface CprEffectsMixin {
   revealed: boolean;
-  usage: "always" | "equipped" | "installed" | "rezzed" | "snorted" | "toggled";
+  usage: "always" | "carried" | "equipped" | "installed" | "rezzed" | "snorted" | "toggled";
 }
 
 export interface CprElectronicMixin {
@@ -823,7 +823,7 @@ export function defaultWeaponSystem(): CprWeaponSystem {
     ...makePhysical(),
     ...makeQuality(),
     ...makeValuable(100),
-    installedItems: makeItemContainer(["itemUpgrade"], 3),
+    installedItems: makeItemContainer(["itemUpgrade", "ammo"], 3),
     handsReq: 1,
   };
 }

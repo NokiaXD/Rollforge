@@ -1,4 +1,4 @@
-import { h } from "../../host";
+import { Fragment, h } from "../../host";
 import type { CprItemType } from "../../shared/datamodels";
 
 export interface ItemFieldProps {
@@ -37,23 +37,20 @@ export function CheckboxToggle({
 }
 
 export function ItemMixinFields({ type, system, onPatch }: ItemFieldProps) {
-  const hasPhysical =
-    "weight" in system && "concealable" in system && "brand" in system;
+  const hasPhysical = "brand" in system && "concealable" in system;
   const hasValuable = "price" in system && typeof system.price === "object";
   const hasEquippable = "equipped" in system;
   const hasElectronic = "isElectronic" in system;
-  const hasInstallable = "isInstalled" in system && "installedItems" in system;
+  const hasInstallable =
+    "installedItems" in system && typeof system.installedItems === "object";
   const hasLoadable =
-    "magazine" in system &&
-    typeof system.magazine === "object" &&
-    "ammoData" in system;
-  const hasStackable = "amount" in system && !("max" in (system.amount ?? {}));
-  const hasUpgradable = "isUpgraded" in system && "upgrades" in system;
+    "magazine" in system && typeof system.magazine === "object";
+  const hasStackable = "amount" in system && typeof system.amount === "number";
   const hasAttackable =
     "attackmod" in system &&
     "damage" in system &&
     !(type === "cpr-cyberware" && !system.isWeapon) &&
-    !(type === "cpr-item-upgrade" && !system.modifiers?.attackable);
+    !(type === "cpr-item-upgrade" && !system.modifiers?.attackmod);
 
   return (
     <>
@@ -65,17 +62,6 @@ export function ItemMixinFields({ type, system, onPatch }: ItemFieldProps) {
               value={system.brand ?? ""}
               onChange={(e) =>
                 onPatch({ brand: (e.currentTarget as HTMLInputElement).value })
-              }
-            />
-          </SettingRow>
-          <SettingRow label="Weight">
-            <input
-              type="number"
-              value={Number(system.weight ?? 0)}
-              onChange={(e) =>
-                onPatch({
-                  weight: Number((e.currentTarget as HTMLInputElement).value) || 0,
-                })
               }
             />
           </SettingRow>
@@ -188,21 +174,6 @@ export function ItemMixinFields({ type, system, onPatch }: ItemFieldProps) {
         </>
       ) : null}
 
-      {hasUpgradable ? (
-        <SettingRow label="Upgradable Slots">
-          <input
-            type="number"
-            min={0}
-            value={Number(system.slots ?? 0)}
-            onChange={(e) =>
-              onPatch({
-                slots: Number((e.currentTarget as HTMLInputElement).value) || 0,
-              })
-            }
-          />
-        </SettingRow>
-      ) : null}
-
       {hasLoadable ? (
         <>
           <SettingRow label="Magazine">
@@ -305,24 +276,66 @@ export function ItemMixinFields({ type, system, onPatch }: ItemFieldProps) {
               }
             />
           </SettingRow>
-          <SettingRow label="Can Hold">
-            <CheckboxToggle
-              checked={Boolean(system.canHold)}
-              onToggle={() => onPatch({ canHold: !system.canHold })}
-            />
-          </SettingRow>
+          {"handsReq" in system ? (
+            <SettingRow label="Hands Required">
+              <input
+                type="number"
+                min={0}
+                max={2}
+                value={Number(system.handsReq ?? 1)}
+                onChange={(e) =>
+                  onPatch({
+                    handsReq: Number((e.currentTarget as HTMLInputElement).value) || 0,
+                  })
+                }
+              />
+            </SettingRow>
+          ) : null}
           <SettingRow label="Ranged">
             <CheckboxToggle
               checked={Boolean(system.isRanged)}
               onToggle={() => onPatch({ isRanged: !system.isRanged })}
             />
           </SettingRow>
-          <SettingRow label="Ignore Armor (SP)">
+          <SettingRow label="Can Ignore Armor">
             <CheckboxToggle
-              checked={Boolean(system.ignoresArmor)}
-              onToggle={() => onPatch({ ignoresArmor: !system.ignoresArmor })}
+              checked={Boolean(system.canIgnoreArmor)}
+              onToggle={() =>
+                onPatch({ canIgnoreArmor: !system.canIgnoreArmor })
+              }
             />
           </SettingRow>
+          {system.canIgnoreArmor ? (
+            <>
+              <SettingRow label="Ignore Armor %">
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={Number(system.ignoreArmorPercent ?? 0)}
+                  onChange={(e) =>
+                    onPatch({
+                      ignoreArmorPercent:
+                        Number((e.currentTarget as HTMLInputElement).value) || 0,
+                    })
+                  }
+                />
+              </SettingRow>
+              <SettingRow label="Ignore Below SP">
+                <input
+                  type="number"
+                  min={0}
+                  value={Number(system.ignoreBelowSP ?? 0)}
+                  onChange={(e) =>
+                    onPatch({
+                      ignoreBelowSP:
+                        Number((e.currentTarget as HTMLInputElement).value) || 0,
+                    })
+                  }
+                />
+              </SettingRow>
+            </>
+          ) : null}
         </>
       ) : null}
     </>

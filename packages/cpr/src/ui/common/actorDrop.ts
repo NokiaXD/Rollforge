@@ -42,6 +42,12 @@ export function createActorDropZone(
         : {};
     delete rawSys["folder"];
 
+    const rawFlags =
+      source.flags && typeof source.flags === "object" && !Array.isArray(source.flags)
+        ? (structuredClone(source.flags) as Record<string, unknown>)
+        : undefined;
+    const hasFlags = Boolean(rawFlags && Object.keys(rawFlags).length > 0);
+
     const img =
       typeof source.img === "string" && source.img.length > 0 ? source.img : undefined;
 
@@ -54,6 +60,7 @@ export function createActorDropZone(
             name: source.name,
             ...(img ? { img } : {}),
             system: rawSys,
+            ...(hasFlags && rawFlags ? { flags: rawFlags } : {}),
           });
         } else {
           const suffix = Math.random().toString(36).slice(2, 10);
@@ -64,6 +71,7 @@ export function createActorDropZone(
             parentId: actorId,
             ...(img ? { img } : {}),
             system: rawSys,
+            ...(hasFlags && rawFlags ? { flags: rawFlags } : {}),
           });
         }
         await onAdded();

@@ -209,6 +209,24 @@ export function calculateDamageApplication(input: CprDamageInput): CprDamageResu
   const ignoreArmor = Boolean(input.ignoreArmor);
   const halfSp = Boolean(input.halfSp);
 
+  // In Cyberpunk RED, shields have HP rather than SP: they absorb damage directly
+  // until broken (0 HP); only overflow passes through to the defender's HP.
+  if (input.location === "shield" && !ignoreArmor) {
+    const spAblated = Math.min(armorSpBefore, rawDamage);
+    const armorSpAfter = armorSpBefore - spAblated;
+    const penetrated = Math.max(0, rawDamage - armorSpBefore);
+    return {
+      rawDamage,
+      location: input.location,
+      armorSpBefore,
+      effectiveSp: armorSpBefore,
+      penetrated,
+      hpDamage: penetrated,
+      spAblated,
+      armorSpAfter,
+    };
+  }
+
   const effectiveSp = ignoreArmor
     ? 0
     : halfSp
@@ -250,11 +268,23 @@ export function parsePreviewRoll(
   const trimmed = formula.trim();
 
   if (lowerTitle.includes("death save")) {
-    const match = trimmed.match(/(\d+)/);
+    const bodyMatch = trimmed.match(/body\s*(\d+)/i) ?? title.match(/body\s*(\d+)/i);
+    const parsedTarget = bodyMatch
+      ? Number.parseInt(bodyMatch[1] ?? "0", 10)
+      : /^\d+$/.test(trimmed)
+        ? Number.parseInt(trimmed, 10)
+        : undefined;
+    const nums = /^1d10/i.test(trimmed)
+      ? (trimmed.replace(/^1d10/i, "").match(/[+-]\s*\d+/g) ?? [])
+      : [];
+    const baseMod = nums.reduce(
+      (acc, n) => acc + Number.parseInt(n.replace(/\s+/g, ""), 10),
+      0,
+    );
     return {
       rollKind: "deathSave",
-      baseMod: 0,
-      ...(match ? { targetNumber: Number.parseInt(match[1] ?? "0", 10) } : {}),
+      baseMod,
+      ...(parsedTarget !== undefined ? { targetNumber: parsedTarget } : {}),
     };
   }
   if (lowerTitle.includes("critical injury")) {

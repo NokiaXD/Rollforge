@@ -1,7 +1,14 @@
 import type { Document } from "@rollforge/protocol";
-import { getApi, h, useCallback, useEffect, useState } from "../../host";
+import { Fragment, getApi, h, useCallback, useEffect, useState } from "../../host";
 import type { CprItemType } from "../../shared/datamodels";
+import {
+  type CprActiveEffect,
+  getAllowedUsage,
+  readAllEffectsFromFlags,
+} from "../../shared/derived";
 import { CprIcon } from "../character/CprIcon";
+import { EffectsEditorModal } from "../dialogs/EffectsEditorModal";
+import { ManageInstalledDialog } from "../dialogs/ManageInstalledDialog";
 import { ItemSettings } from "./ItemSettings";
 
 const ITEM_TYPE_LABELS: Record<CprItemType, string> = {
@@ -64,6 +71,21 @@ function buildItemChips(type: CprItemType, system: Record<string, any>): string[
   return chips;
 }
 
+function sanitizeItemDescriptionHtml(raw: string): string {
+  if (!raw) return "";
+  let html = raw
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/<iframe[\s\S]*?>[\s\S]*?<\/iframe>/gi, "")
+    .replace(/<(object|embed)[\s\S]*?>[\s\S]*?<\/\1>/gi, "")
+    .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+    .replace(/javascript:/gi, "");
+  html = html.replace(/@UUID\[([^\]]+)\](?:\{([^}]+)\})?/g, (_m, target: string, label?: string) => {
+    const text = (label && label.trim()) || target.split(".").pop() || target;
+    return `<span class="cpr-m3-item-uuid">${text.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</span>`;
+  });
+  return html;
+}
+
 export function ItemSheet({ documentId }: { documentId: string }) {
   const api = getApi();
   const [doc, setDoc] = useState<Document<Record<string, any>> | null>(() =>
@@ -72,6 +94,7 @@ export function ItemSheet({ documentId }: { documentId: string }) {
   const [activeTab, setActiveTab] = useState<"description" | "settings" | "effects">(
     "settings",
   );
+  const [editingDesc, setEditingDesc] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [compendiumUnlocked, setCompendiumUnlocked] = useState(false);
   const [currencyLabel, setCurrencyLabel] = useState<string>("eb");
@@ -108,6 +131,9 @@ export function ItemSheet({ documentId }: { documentId: string }) {
         await api.documents.update(doc.id, patch, { unlockCompendium: true });
       } else {
         await api.documents.update(doc.id, patch);
+        if (doc.parentId && api.rpc) {
+          await api.rpc.call("cpr:recomputeActor", { actorId: doc.parentId }).catch(() => {});
+        }
       }
     },
     [api, compendiumUnlocked, doc, isGM],
@@ -118,12 +144,30 @@ export function ItemSheet({ documentId }: { documentId: string }) {
       if (!doc) return;
       try {
         setError(null);
+        const isComp = doc.type.startsWith("cpr-compendium-");
+        if (
+          !isComp &&
+          doc.parentId &&
+          api.rpc &&
+          Object.prototype.hasOwnProperty.call(patch, "equipped")
+        ) {
+          const { equipped, ...rest } = patch;
+          await api.rpc.call("cpr:equipItem", {
+            actorId: doc.parentId,
+            itemId: doc.id,
+            equipped,
+          });
+          if (Object.keys(rest).length > 0) {
+            await writeDoc({ system: { ...(doc.system ?? {}), equipped, ...rest } });
+          }
+          return;
+        }
         await writeDoc({ system: { ...(doc.system ?? {}), ...patch } });
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to update item");
       }
     },
-    [doc, writeDoc],
+    [api.rpc, doc, writeDoc],
   );
 
   const patchImage = useCallback(
@@ -166,7 +210,7 @@ export function ItemSheet({ documentId }: { documentId: string }) {
   const itemType = doc.type.replace(/^cpr-compendium-/, "cpr-") as CprItemType;
   const sys = (doc.system ?? {}) as Record<string, any>;
   const itemImg = typeof doc.img === "string" && doc.img ? doc.img : typeof sys.img === "string" ? sys.img : "";
-  const hasEffects = "reveal" in sys || "usage" in sys;
+  const hasEffects = "revealed" in sys || "usage" in sys;
   const hasPrice = sys.price && typeof sys.price.market === "number";
   const priceMarket = hasPrice ? Number(sys.price.market) : 0;
   const chips = buildItemChips(itemType, sys);
@@ -260,6 +304,27 @@ export function ItemSheet({ documentId }: { documentId: string }) {
                     {c}
                   </span>
                 ))}
+                {doc.parentId && Boolean(sys.installedItems?.allowed) ? (
+                  <button
+                    type="button"
+                    class="cpr-btn"
+                    style={{ fontSize: "11px", padding: "2px 8px" }}
+                    onClick={() =>
+                      api.ui.openModal({
+                        id: `cpr-manage-installed-${doc.id}`,
+                        title: `Manage Installed: ${doc.name}`,
+                        component: ManageInstalledDialog,
+                        initialWidth: 460,
+                        props: {
+                          actorId: doc.parentId!,
+                          targetId: doc.id,
+                        },
+                      })
+                    }
+                  >
+                    Manage Installed ({sys.installedItems?.usedSlots ?? 0}/{sys.installedItems?.slots ?? 0})
+                  </button>
+                ) : null}
               </div>
               {hasPrice ? (
                 <div class="item-header-price">
@@ -310,24 +375,47 @@ export function ItemSheet({ documentId }: { documentId: string }) {
               <div class="tab item-description-grid active">
                 <div class="item-description-tab">
                   <div class="item-description-section" style={{ padding: "0.5rem" }}>
-                    <textarea
-                      style={{
-                        width: "100%",
-                        minHeight: "14rem",
-                        resize: "vertical",
-                        padding: "0.5rem",
-                      }}
-                      value={sys.description?.value ?? ""}
-                      placeholder="Item description..."
-                      onChange={(e) =>
-                        void patchSystem({
-                          description: {
-                            ...(sys.description ?? {}),
-                            value: (e.currentTarget as HTMLTextAreaElement).value,
-                          },
-                        })
-                      }
-                    />
+                    <div
+                      class="flexrow"
+                      style={{ justifyContent: "flex-end", marginBottom: "0.4rem" }}
+                    >
+                      <button
+                        type="button"
+                        class="cpr-m3-btn cpr-m3-btn--low cpr-m3-btn--sm"
+                        onClick={() => setEditingDesc((v) => !v)}
+                      >
+                        {editingDesc ? "Vista previa" : "Editar"}
+                      </button>
+                    </div>
+                    {editingDesc ? (
+                      <textarea
+                        style={{
+                          width: "100%",
+                          minHeight: "14rem",
+                          resize: "vertical",
+                          padding: "0.5rem",
+                        }}
+                        value={sys.description?.value ?? ""}
+                        placeholder="Descripción del objeto..."
+                        onChange={(e) =>
+                          void patchSystem({
+                            description: {
+                              ...(sys.description ?? {}),
+                              value: (e.currentTarget as HTMLTextAreaElement).value,
+                            },
+                          })
+                        }
+                      />
+                    ) : sys.description?.value ? (
+                      <div
+                        class="cpr-m3-item-desc"
+                        dangerouslySetInnerHTML={{
+                          __html: sanitizeItemDescriptionHtml(String(sys.description.value)),
+                        }}
+                      />
+                    ) : (
+                      <div class="cpr-m3-empty">Sin descripción.</div>
+                    )}
                   </div>
                 </div>
               </div>
@@ -351,34 +439,191 @@ export function ItemSheet({ documentId }: { documentId: string }) {
                   <label class="text-semi">
                     <input
                       type="checkbox"
-                      checked={Boolean(sys.reveal)}
-                      onChange={() => void patchSystem({ reveal: !sys.reveal })}
+                      checked={Boolean(sys.revealed)}
+                      onChange={() => void patchSystem({ revealed: !sys.revealed })}
                     />{" "}
                     Reveal Effects
                   </label>
                   <label class="text-semi">
                     Usage:{" "}
                     <select
-                      value={sys.usage ?? "equipped"}
+                      value={sys.usage ?? getAllowedUsage(itemType)[0] ?? "toggled"}
                       onChange={(e) =>
                         void patchSystem({
                           usage: (e.currentTarget as HTMLSelectElement).value,
                         })
                       }
                     >
-                      <option value="equipped">Equipped</option>
-                      <option value="carried">Carried</option>
-                      <option value="installed">Installed</option>
-                      <option value="rezzed">Rezzed</option>
-                      <option value="toggled">Toggled</option>
-                      <option value="snorted">Snorted / Consumed</option>
+                      {getAllowedUsage(itemType).map((usageOpt) => (
+                        <option key={usageOpt} value={usageOpt}>
+                          {usageOpt === "snorted"
+                            ? "Snorted / Consumed"
+                            : usageOpt.charAt(0).toUpperCase() + usageOpt.slice(1)}
+                        </option>
+                      ))}
                     </select>
                   </label>
                 </div>
-                <div class="text-small" style={{ opacity: 0.75 }}>
-                  <CprIcon name="effects" /> Active Effects attached to this item are
+                <div class="text-small" style={{ opacity: 0.75, marginBottom: "0.6rem" }}>
+                  <CprIcon name="bolt" /> Active Effects attached to this item are
                   applied according to the selected Usage rule.
                 </div>
+                {(() => {
+                  const itemEffects = readAllEffectsFromFlags(doc);
+                  const writeItemEffects = async (nextEffects: CprActiveEffect[]) => {
+                    const prevCpr = (doc.flags?.cpr as Record<string, unknown> | undefined) ?? {};
+                    await writeDoc({
+                      flags: {
+                        ...(doc.flags ?? {}),
+                        cpr: {
+                          ...prevCpr,
+                          effects: nextEffects,
+                        },
+                      },
+                    });
+                  };
+                  return (
+                    <div>
+                      <div class="flexrow" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: "0.35rem" }}>
+                        <span class="text-semi">Effects ({itemEffects.length})</span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (api.ui.openModal) {
+                              api.ui.openModal({
+                                id: `cpr-item-effect-new-${doc.id}`,
+                                title: `New Effect — ${doc.name}`,
+                                component: EffectsEditorModal,
+                                initialWidth: 520,
+                                props: {
+                                  onSave: async (created: CprActiveEffect) => {
+                                    await writeItemEffects([...itemEffects, created]);
+                                  },
+                                },
+                              });
+                            } else {
+                              void writeItemEffects([
+                                ...itemEffects,
+                                {
+                                  id: `eff-${Math.random().toString(36).slice(2, 10)}`,
+                                  name: "New Effect",
+                                  disabled: false,
+                                  changes: [],
+                                },
+                              ]);
+                            }
+                          }}
+                        >
+                          <CprIcon name="plus" size={11} /> Create Effect
+                        </button>
+                      </div>
+                      {itemEffects.length === 0 ? (
+                        <div class="text-small" style={{ opacity: 0.7 }}>
+                          No Active Effects on this item.
+                        </div>
+                      ) : (
+                        <ol class="effects-list">
+                          {itemEffects.map((ef) => (
+                            <li key={`${doc.id}-${ef.id}`} class="item effect flexrow">
+                              <div class="effect-name flexrow">
+                                <div class="effect-item">
+                                  <span class="text-semi">{ef.name}</span>
+                                  {ef.disabled ? (
+                                    <span class="text-pill" style={{ marginLeft: "0.35rem" }}>
+                                      Disabled
+                                    </span>
+                                  ) : null}
+                                  <br />
+                                  {ef.changes.length > 0 ? (
+                                    ef.changes.map((ch, idx) => (
+                                      <span key={idx} class="text-pill">
+                                        {ch.key} ({ch.mode}): {String(ch.value)}
+                                      </span>
+                                    ))
+                                  ) : (
+                                    <span>(No bonuses configured)</span>
+                                  )}
+                                </div>
+                              </div>
+                              <div class="effect-actions text-padding-right-smallest">
+                                <span class="cpr-inline-actions">
+                                  <a
+                                    class="effect-control"
+                                    title="Edit effect"
+                                    onClick={() => {
+                                      api.ui.openModal?.({
+                                        id: `cpr-item-effect-edit-${doc.id}-${ef.id}`,
+                                        title: `Edit Effect — ${ef.name}`,
+                                        component: EffectsEditorModal,
+                                        initialWidth: 520,
+                                        props: {
+                                          effect: ef,
+                                          onSave: async (updated: CprActiveEffect) => {
+                                            await writeItemEffects(
+                                              itemEffects.map((x) =>
+                                                x.id === updated.id ? updated : x,
+                                              ),
+                                            );
+                                          },
+                                        },
+                                      });
+                                    }}
+                                  >
+                                    <CprIcon name="edit" size={12} />
+                                  </a>
+                                  <a
+                                    class="effect-control"
+                                    title="Copy effect"
+                                    onClick={() =>
+                                      void writeItemEffects([
+                                        ...itemEffects,
+                                        {
+                                          ...ef,
+                                          id: `eff-${Math.random().toString(36).slice(2, 10)}`,
+                                          name: `${ef.name} (Copy)`,
+                                          changes: ef.changes.map((c) => ({ ...c })),
+                                        },
+                                      ])
+                                    }
+                                  >
+                                    <CprIcon name="copy" size={12} />
+                                  </a>
+                                  <a
+                                    class="effect-control"
+                                    title={ef.disabled ? "Enable effect" : "Disable effect"}
+                                    onClick={() =>
+                                      void writeItemEffects(
+                                        itemEffects.map((x) =>
+                                          x.id === ef.id ? { ...x, disabled: !x.disabled } : x,
+                                        ),
+                                      )
+                                    }
+                                  >
+                                    <CprIcon
+                                      name={ef.disabled ? "circle" : "circle-check"}
+                                      size={12}
+                                    />
+                                  </a>
+                                  <a
+                                    class="effect-control"
+                                    title="Delete effect"
+                                    onClick={() =>
+                                      void writeItemEffects(
+                                        itemEffects.filter((x) => x.id !== ef.id),
+                                      )
+                                    }
+                                  >
+                                    <CprIcon name="trash" size={12} />
+                                  </a>
+                                </span>
+                              </div>
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </div>
+                  );
+                })()}
               </div>
             ) : null}
           </div>

@@ -77,10 +77,20 @@ export function MookSheet({ documentId }: { documentId: string }) {
   const addItem = useCallback(
     async (type: CprItemType, name: string) => {
       if (!actor) return;
+      if (type === "cpr-critical-injury") return;
       try {
         setError(null);
         const id = `cpr-${type.replace(/^cpr-/, "")}-${Date.now().toString(36)}`;
-        const sys = createDefaultItemSystem(type);
+        const sys = createDefaultItemSystem(type) as unknown as Record<string, unknown>;
+        if (
+          type === "cpr-weapon" ||
+          type === "cpr-armor" ||
+          type === "cpr-cyberdeck" ||
+          type === "cpr-gear" ||
+          type === "cpr-clothing"
+        ) {
+          sys.equipped = "equipped";
+        }
         if (api.rpc) {
           await api.rpc.call("cpr:addItem", {
             actorId: actor.id,
@@ -95,7 +105,7 @@ export function MookSheet({ documentId }: { documentId: string }) {
             type,
             name,
             parentId: actor.id,
-            system: sys as unknown as Record<string, unknown>,
+            system: sys,
           });
         }
         await refreshChildren();
@@ -206,10 +216,12 @@ export function MookSheet({ documentId }: { documentId: string }) {
             <div class="mook-image">
               <div class="mook-image-block">
                 <ImagePicker
-                  value={typeof (sys as any).img === "string" ? (sys as any).img : ""}
+                  value={actor.img ?? ""}
                   compact
                   onChange={(url: string) =>
-                    void updateSystem({ ...sys, img: url } as unknown as CprActorCommonSystem)
+                    void api.documents.update(actor.id, { img: url }).catch((err) => {
+                      setError(err instanceof Error ? err.message : "Failed to update portrait");
+                    })
                   }
                 />
               </div>
@@ -302,7 +314,7 @@ export function MookSheet({ documentId }: { documentId: string }) {
                           ...sys,
                           derivedStats: {
                             ...sys.derivedStats,
-                            deathSave: { ...sys.derivedStats.deathSave, value: 0 },
+                            deathSave: { ...sys.derivedStats.deathSave, penalty: 0 },
                           },
                         })
                       }
@@ -319,7 +331,7 @@ export function MookSheet({ documentId }: { documentId: string }) {
                             ...sys.derivedStats,
                             deathSave: {
                               ...sys.derivedStats.deathSave,
-                              value: (sys.derivedStats.deathSave.value ?? 0) + 1,
+                              penalty: (sys.derivedStats.deathSave.penalty ?? 0) + 1,
                             },
                           },
                         })

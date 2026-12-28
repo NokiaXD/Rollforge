@@ -1,4 +1,5 @@
-import { h } from "../../host";
+import { Fragment, h } from "../../host";
+import { CPR_CYBERWARE_TYPES } from "../../shared/coreDefaults";
 import type { CprItemType } from "../../shared/datamodels";
 import { CheckboxToggle, ItemMixinFields, SettingRow } from "./ItemMixinFields";
 
@@ -23,6 +24,22 @@ const STAT_OPTIONS = [
   "emp",
 ];
 
+const ROLE_STAT_OPTIONS = ["--", ...STAT_OPTIONS];
+
+const UPGRADE_MODIFIER_KEYS: ReadonlyArray<{ key: string; label: string }> = [
+  { key: "attackmod", label: "Attack Mod" },
+  { key: "damage", label: "Damage" },
+  { key: "rof", label: "ROF" },
+  { key: "magazine", label: "Magazine" },
+  { key: "slots", label: "Install Slots" },
+  { key: "bodySp", label: "Body SP" },
+  { key: "headSp", label: "Head SP" },
+  { key: "shieldHp", label: "Shield HP" },
+  { key: "sdp", label: "Vehicle SDP" },
+  { key: "seats", label: "Vehicle Seats" },
+  { key: "speedCombat", label: "Combat Speed" },
+];
+
 const SKILL_CATEGORIES = [
   "awarenessSkills",
   "bodySkills",
@@ -33,18 +50,6 @@ const SKILL_CATEGORIES = [
   "rangedweaponSkills",
   "socialSkills",
   "techniqueSkills",
-];
-
-const CYBERWARE_TYPES = [
-  "cyberAudioSuite",
-  "cyberEye",
-  "neuralWare",
-  "cyberArm",
-  "cyberLeg",
-  "internalCyberware",
-  "externalCyberware",
-  "fashionware",
-  "borgware",
 ];
 
 function TypeSpecificSettings({
@@ -331,31 +336,11 @@ function TypeSpecificSettings({
                 onPatch({ type: (e.currentTarget as HTMLSelectElement).value })
               }
             >
-              {CYBERWARE_TYPES.map((ct) => (
-                <option key={ct} value={ct}>
-                  {ct}
+              {CPR_CYBERWARE_TYPES.map((ct) => (
+                <option key={ct.type} value={ct.type}>
+                  {ct.label}
                 </option>
               ))}
-            </select>
-          </SettingRow>
-          <SettingRow label="Install Category">
-            <select
-              value={system.cyberwareType ?? "cyberarm"}
-              onChange={(e) =>
-                onPatch({
-                  cyberwareType: (e.currentTarget as HTMLSelectElement).value,
-                })
-              }
-            >
-              <option value="cyberaudio">Cyberaudio</option>
-              <option value="cyberoptic">Cyberoptic</option>
-              <option value="neuralware">Neuralware</option>
-              <option value="cyberarm">Cyberarm</option>
-              <option value="cyberleg">Cyberleg</option>
-              <option value="internal">Internal</option>
-              <option value="external">External</option>
-              <option value="fashionware">Fashionware</option>
-              <option value="borgware">Borgware</option>
             </select>
           </SettingRow>
           <SettingRow label="Foundational">
@@ -483,16 +468,71 @@ function TypeSpecificSettings({
             </div>
           </SettingRow>
           <SettingRow label="REZ">
-            <input
-              type="number"
-              min={0}
-              value={Number(system.rez ?? 0)}
-              onChange={(e) =>
-                onPatch({
-                  rez: Number((e.currentTarget as HTMLInputElement).value) || 0,
-                })
-              }
-            />
+            {(() => {
+              const rawRez = system.rez as
+                | { value?: number; max?: number; transactions?: unknown[] }
+                | number
+                | undefined;
+              const rezObj =
+                rawRez && typeof rawRez === "object"
+                  ? {
+                      value: Number(rawRez.value ?? 0) || 0,
+                      max: Number(rawRez.max ?? 0) || 0,
+                      transactions: Array.isArray(rawRez.transactions)
+                        ? rawRez.transactions
+                        : [],
+                    }
+                  : {
+                      value:
+                        typeof rawRez === "number" && Number.isFinite(rawRez)
+                          ? rawRez
+                          : 0,
+                      max:
+                        typeof rawRez === "number" && Number.isFinite(rawRez)
+                          ? rawRez
+                          : 0,
+                      transactions: [],
+                    };
+              return (
+                <div class="flexrow" style={{ gap: "4px", alignItems: "center" }}>
+                  <input
+                    type="number"
+                    min={0}
+                    title="REZ Value"
+                    value={rezObj.value}
+                    onChange={(e) => {
+                      const nextVal = Math.max(
+                        0,
+                        Number((e.currentTarget as HTMLInputElement).value) || 0,
+                      );
+                      onPatch({
+                        rez: { ...rezObj, value: nextVal },
+                      });
+                    }}
+                  />
+                  <span>/</span>
+                  <input
+                    type="number"
+                    min={0}
+                    title="REZ Max"
+                    value={rezObj.max}
+                    onChange={(e) => {
+                      const nextMax = Math.max(
+                        0,
+                        Number((e.currentTarget as HTMLInputElement).value) || 0,
+                      );
+                      onPatch({
+                        rez: {
+                          ...rezObj,
+                          max: nextMax,
+                          value: Math.min(rezObj.value, nextMax),
+                        },
+                      });
+                    }}
+                  />
+                </div>
+              );
+            })()}
           </SettingRow>
           <SettingRow label="Damage (Standard)">
             <input
@@ -598,7 +638,39 @@ function TypeSpecificSettings({
         </>
       );
 
-    case "cpr-role":
+    case "cpr-role": {
+      const abilities: Array<Record<string, any>> = Array.isArray(system.abilities)
+        ? system.abilities
+        : [];
+
+      const updateAbility = (idx: number, patch: Record<string, unknown>) => {
+        const next = abilities.map((ab, i) => (i === idx ? { ...ab, ...patch } : ab));
+        onPatch({ abilities: next });
+      };
+
+      const addAbility = () => {
+        onPatch({
+          abilities: [
+            ...abilities,
+            {
+              name: "Nueva sub-habilidad",
+              rank: 0,
+              multiplier: 1,
+              hasRoll: true,
+              stat: "--",
+              skill: "--",
+              bonuses: [],
+              universalBonuses: [],
+              description: "",
+            },
+          ],
+        });
+      };
+
+      const removeAbility = (idx: number) => {
+        onPatch({ abilities: abilities.filter((_, i) => i !== idx) });
+      };
+
       return (
         <>
           <SettingRow label="Main Role Ability">
@@ -616,6 +688,7 @@ function TypeSpecificSettings({
             <input
               type="number"
               min={0}
+              max={10}
               value={Number(system.rank ?? 0)}
               onChange={(e) =>
                 onPatch({
@@ -624,36 +697,158 @@ function TypeSpecificSettings({
               }
             />
           </SettingRow>
+          <SettingRow label="Has Roll">
+            <CheckboxToggle
+              checked={Boolean(system.hasRoll)}
+              onChange={(v) => onPatch({ hasRoll: v })}
+            />
+          </SettingRow>
+          <SettingRow label="Add Role Ability Rank">
+            <CheckboxToggle
+              checked={system.addRoleAbilityRank !== false}
+              onChange={(v) => onPatch({ addRoleAbilityRank: v })}
+            />
+          </SettingRow>
           <SettingRow label="Stat">
             <select
-              value={system.stat ?? "cool"}
+              value={system.stat ?? "--"}
               onChange={(e) =>
                 onPatch({ stat: (e.currentTarget as HTMLSelectElement).value })
               }
             >
-              {STAT_OPTIONS.map((st) => (
+              {ROLE_STAT_OPTIONS.map((st) => (
                 <option key={st} value={st}>
-                  {st.toUpperCase()}
+                  {st === "--" ? "--" : st.toUpperCase()}
                 </option>
               ))}
             </select>
           </SettingRow>
-          <SettingRow label="Multiplier">
+          <SettingRow label="Skill">
+            <input
+              type="text"
+              value={system.skill ?? "--"}
+              onChange={(e) =>
+                onPatch({ skill: (e.currentTarget as HTMLInputElement).value })
+              }
+            />
+          </SettingRow>
+          <SettingRow label="Bonus Ratio">
             <input
               type="number"
-              min={0.5}
+              min={0}
               step={0.5}
-              value={Number(system.multiplier ?? 1)}
+              value={Number(system.bonusRatio ?? 1)}
               onChange={(e) =>
                 onPatch({
-                  multiplier:
-                    Number((e.currentTarget as HTMLInputElement).value) || 1,
+                  bonusRatio:
+                    Number((e.currentTarget as HTMLInputElement).value) || 0,
                 })
               }
             />
           </SettingRow>
+          <SettingRow label="Situational">
+            <CheckboxToggle
+              checked={Boolean(system.isSituational)}
+              onChange={(v) => onPatch({ isSituational: v })}
+            />
+          </SettingRow>
+          <SettingRow label="On By Default">
+            <CheckboxToggle
+              checked={Boolean(system.onByDefault)}
+              onChange={(v) => onPatch({ onByDefault: v })}
+            />
+          </SettingRow>
+
+          <li class="item" style={{ gridColumn: "1 / -1", padding: "0.4rem 0" }}>
+            <div
+              class="flexrow"
+              style={{ justifyContent: "space-between", alignItems: "center", marginBottom: "0.4rem" }}
+            >
+              <span class="text-semi">Sub-habilidades de Rol ({abilities.length})</span>
+              <button
+                type="button"
+                class="cpr-m3-btn cpr-m3-btn--tonal cpr-m3-btn--sm"
+                onClick={addAbility}
+              >
+                + Añadir sub-habilidad
+              </button>
+            </div>
+            {abilities.map((ab, idx) => (
+              <div
+                key={idx}
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "1.4fr 0.6fr 0.6fr 0.7fr 1fr auto",
+                  gap: "0.35rem",
+                  alignItems: "center",
+                  marginBottom: "0.35rem",
+                }}
+              >
+                <input
+                  type="text"
+                  placeholder="Nombre"
+                  value={ab.name ?? ""}
+                  onChange={(e) =>
+                    updateAbility(idx, { name: (e.currentTarget as HTMLInputElement).value })
+                  }
+                />
+                <input
+                  type="number"
+                  min={0}
+                  title="Rank"
+                  value={Number(ab.rank ?? 0)}
+                  onChange={(e) =>
+                    updateAbility(idx, {
+                      rank: Number((e.currentTarget as HTMLInputElement).value) || 0,
+                    })
+                  }
+                />
+                <input
+                  type="number"
+                  min={0}
+                  step={0.5}
+                  title="Multiplier"
+                  value={Number(ab.multiplier ?? 1)}
+                  onChange={(e) =>
+                    updateAbility(idx, {
+                      multiplier: Number((e.currentTarget as HTMLInputElement).value) || 1,
+                    })
+                  }
+                />
+                <select
+                  value={ab.stat ?? "--"}
+                  onChange={(e) =>
+                    updateAbility(idx, { stat: (e.currentTarget as HTMLSelectElement).value })
+                  }
+                >
+                  {ROLE_STAT_OPTIONS.map((st) => (
+                    <option key={st} value={st}>
+                      {st === "--" ? "--" : st.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  placeholder="Skill"
+                  value={ab.skill ?? "--"}
+                  onChange={(e) =>
+                    updateAbility(idx, { skill: (e.currentTarget as HTMLInputElement).value })
+                  }
+                />
+                <button
+                  type="button"
+                  class="cpr-m3-btn cpr-m3-btn--danger cpr-m3-btn--sm"
+                  title="Eliminar sub-habilidad"
+                  onClick={() => removeAbility(idx)}
+                >
+                  ×
+                </button>
+              </div>
+            ))}
+          </li>
         </>
       );
+    }
 
     case "cpr-critical-injury":
       return (
@@ -796,7 +991,23 @@ function TypeSpecificSettings({
         </>
       );
 
-    case "cpr-item-upgrade":
+    case "cpr-item-upgrade": {
+      const modifiers: Record<string, any> = system.modifiers ?? {};
+      const patchMod = (modKey: string, modPatch: Record<string, unknown>) => {
+        const cur = modifiers[modKey] ?? {
+          type: "modifier",
+          value: null,
+          isSituational: false,
+          onByDefault: false,
+        };
+        onPatch({
+          modifiers: {
+            ...modifiers,
+            [modKey]: { ...cur, ...modPatch },
+          },
+        });
+      };
+
       return (
         <>
           <SettingRow label="Upgrade Target Type">
@@ -808,8 +1019,10 @@ function TypeSpecificSettings({
             >
               <option value="weapon">Weapon</option>
               <option value="armor">Armor</option>
+              <option value="cyberware">Cyberware</option>
               <option value="cyberdeck">Cyberdeck</option>
               <option value="clothing">Clothing</option>
+              <option value="gear">Gear</option>
               <option value="vehicle">Vehicle</option>
             </select>
           </SettingRow>
@@ -825,8 +1038,99 @@ function TypeSpecificSettings({
               }
             />
           </SettingRow>
+          <SettingRow label="Secondary Weapon Configured">
+            <CheckboxToggle
+              checked={Boolean(modifiers.secondaryWeapon?.configured)}
+              onChange={(v) =>
+                onPatch({
+                  modifiers: {
+                    ...modifiers,
+                    secondaryWeapon: { configured: v },
+                  },
+                })
+              }
+            />
+          </SettingRow>
+
+          <li class="item" style={{ gridColumn: "1 / -1", padding: "0.4rem 0" }}>
+            <div class="text-semi" style={{ marginBottom: "0.35rem" }}>
+              Modificadores de mejora
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.3rem" }}>
+              {UPGRADE_MODIFIER_KEYS.map(({ key, label }) => {
+                const mod = modifiers[key] ?? {
+                  type: "modifier",
+                  value: null,
+                  isSituational: false,
+                  onByDefault: false,
+                };
+                return (
+                  <div
+                    key={key}
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1.1fr 0.8fr 0.7fr auto auto",
+                      gap: "0.35rem",
+                      alignItems: "center",
+                      fontSize: "0.75rem",
+                    }}
+                  >
+                    <span>{label}</span>
+                    <select
+                      value={mod.type ?? "modifier"}
+                      onChange={(e) =>
+                        patchMod(key, {
+                          type: (e.currentTarget as HTMLSelectElement).value,
+                        })
+                      }
+                    >
+                      <option value="modifier">Modifier (+)</option>
+                      <option value="override">Override (=)</option>
+                    </select>
+                    <input
+                      type="number"
+                      placeholder="—"
+                      value={mod.value === null || mod.value === undefined ? "" : String(mod.value)}
+                      onChange={(e) => {
+                        const raw = (e.currentTarget as HTMLInputElement).value.trim();
+                        patchMod(key, {
+                          value: raw === "" ? null : Number(raw) || 0,
+                        });
+                      }}
+                    />
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem" }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(mod.isSituational)}
+                        onChange={(e) =>
+                          patchMod(key, {
+                            isSituational: (e.currentTarget as HTMLInputElement).checked,
+                          })
+                        }
+                      />
+                      <span>Sit.</span>
+                    </label>
+                    <label style={{ display: "inline-flex", alignItems: "center", gap: "0.2rem" }}>
+                      <input
+                        type="checkbox"
+                        checked={Boolean(mod.onByDefault)}
+                        disabled={!mod.isSituational}
+                        onChange={(e) =>
+                          patchMod(key, {
+                            onByDefault: (e.currentTarget as HTMLInputElement).checked,
+                          })
+                        }
+                      />
+                      <span>Def.</span>
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </li>
         </>
       );
+    }
 
     case "cpr-vehicle":
       return (

@@ -51,9 +51,13 @@ export function DemonSheet({ documentId }: { documentId: string }) {
       <div class="demon-sheet">
         <div class="demon-image">
           <ImagePicker
-            value={typeof sys.img === "string" ? sys.img : ""}
+            value={actor.img ?? ""}
             compact
-            onChange={(url: string) => void updateSystem({ ...sys, img: url })}
+            onChange={(url: string) =>
+              void api.documents.update(actor.id, { img: url }).catch((err) => {
+                setError(err instanceof Error ? err.message : "Failed to update portrait");
+              })
+            }
           />
         </div>
 

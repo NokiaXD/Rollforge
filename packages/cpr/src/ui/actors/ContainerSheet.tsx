@@ -1,5 +1,5 @@
 import type { Document } from "@rollforge/protocol";
-import { getApi, h, useCallback, useEffect, useMemo, useState } from "../../host";
+import { Fragment, getApi, h, useCallback, useEffect, useMemo, useState } from "../../host";
 import type { CprContainerSystem, CprItemType } from "../../shared/datamodels";
 import { createDefaultItemSystem } from "../../shared/datamodels";
 import { LedgerModal } from "../character/LedgerModal";
@@ -216,9 +216,13 @@ export function ContainerSheet({ documentId }: { documentId: string }) {
         <div class="left-pane">
           <div class="image-block">
             <ImagePicker
-              value={typeof sys.img === "string" ? sys.img : ""}
+              value={actor.img ?? ""}
               compact
-              onChange={(url: string) => void updateSystem({ ...sys, img: url })}
+              onChange={(url: string) =>
+                void api.documents.update(actor.id, { img: url }).catch((err) => {
+                  setError(err instanceof Error ? err.message : "Failed to update portrait");
+                })
+              }
             />
           </div>
 
@@ -282,7 +286,27 @@ export function ContainerSheet({ documentId }: { documentId: string }) {
                 <a
                   class="eurobucks-open-ledger"
                   title="Open Ledger"
-                  onClick={() => setShowLedger(true)}
+                  onClick={() => {
+                    const initialLedger = sys.wealth ?? { value: 0, transactions: [] };
+                    if (api.ui?.openModal) {
+                      api.ui.openModal({
+                        id: `cpr-ledger-${actor.id}-wealth`,
+                        title: `${actor.name} — Eurobucks Ledger`,
+                        component: LedgerModal,
+                        initialWidth: 460,
+                        props: {
+                          actorId: actor.id,
+                          actorName: actor.name,
+                          field: "wealth",
+                          initialLedger,
+                          onUpdated: () =>
+                            setActor(api.documents.get<Document<CprContainerSystem>>(documentId)),
+                        },
+                      });
+                    } else {
+                      setShowLedger(true);
+                    }
+                  }}
                 >
                   <i class="fas fa-note-sticky" />
                 </a>
@@ -457,20 +481,15 @@ export function ContainerSheet({ documentId }: { documentId: string }) {
 
       {showLedger ? (
         <LedgerModal
-          title={`${actor.name} — Eurobucks Ledger`}
-          ledger={sys.wealth}
-          onClose={() => setShowLedger(false)}
-          onSubmit={async (mode, amount, reason) => {
-            if (api.rpc) {
-              await api.rpc.call("cpr:updateLedger", {
-                actorId: actor.id,
-                ledger: "wealth",
-                mode,
-                amount,
-                reason,
-              });
-            }
-          }}
+          api={api}
+          close={() => setShowLedger(false)}
+          actorId={actor.id}
+          actorName={actor.name}
+          field="wealth"
+          initialLedger={sys.wealth ?? { value: 0, transactions: [] }}
+          onUpdated={() =>
+            setActor(api.documents.get<Document<CprContainerSystem>>(documentId))
+          }
         />
       ) : null}
     </div>

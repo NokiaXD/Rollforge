@@ -151,6 +151,42 @@ describe("calculateDamageApplication", () => {
     });
   });
 
+  it("absorbs damage into shield HP and only overflows excess to defender HP", () => {
+    expect(
+      calculateDamageApplication({
+        damage: 7,
+        location: "shield",
+        armorSp: 10,
+      }),
+    ).toEqual({
+      rawDamage: 7,
+      location: "shield",
+      armorSpBefore: 10,
+      effectiveSp: 10,
+      penetrated: 0,
+      hpDamage: 0,
+      spAblated: 7,
+      armorSpAfter: 3,
+    });
+
+    expect(
+      calculateDamageApplication({
+        damage: 14,
+        location: "shield",
+        armorSp: 10,
+      }),
+    ).toEqual({
+      rawDamage: 14,
+      location: "shield",
+      armorSpBefore: 10,
+      effectiveSp: 10,
+      penetrated: 4,
+      hpDamage: 4,
+      spAblated: 10,
+      armorSpAfter: 0,
+    });
+  });
+
   it("honors custom headshotMultiplier", () => {
     expect(
       calculateDamageApplication({
@@ -194,11 +230,20 @@ describe("parsePreviewRoll", () => {
     });
   });
 
-  it("parses death save target number", () => {
+  it("parses death save target number and 1d10 penalty formula without mistaking 1d10 for BODY 1", () => {
     expect(parsePreviewRoll("Death Save", "BODY 6")).toEqual({
       rollKind: "deathSave",
       baseMod: 0,
       targetNumber: 6,
+    });
+    expect(parsePreviewRoll("Death Save", "1d10 + 2")).toEqual({
+      rollKind: "deathSave",
+      baseMod: 2,
+    });
+    expect(parsePreviewRoll("Death Save (vs BODY 8)", "1d10 + 3")).toEqual({
+      rollKind: "deathSave",
+      baseMod: 3,
+      targetNumber: 8,
     });
   });
 });

@@ -109,7 +109,7 @@ export function CprIcon({
   size?: number;
   class?: string;
 }) {
-  const paths = ICON_PATHS[name];
+  const paths = ICON_PATHS[name] ?? ICON_PATHS.circle;
   return (
     <svg
       width={size}

@@ -9,6 +9,9 @@ import type {
   CprPhysicalMixin,
 } from "./datamodels";
 import type { CprStatKey } from "./coreDefaults";
+import { CORE_SKILLS } from "./coreDefaults";
+import { getEffectiveArmorStats, getInstalledContainer, isInstalledInActor } from "./items";
+import type { CprEffectsMixin } from "./datamodels";
 
 export type CprEffectMode = "ADD" | "MULTIPLY" | "OVERRIDE" | "UPGRADE" | "DOWNGRADE";
 
@@ -16,11 +19,14 @@ export interface CprEffectChange {
   key: string;
   mode: CprEffectMode;
   value: number | string | boolean;
+  isSituational?: boolean;
+  onByDefault?: boolean;
 }
 
 export interface CprActiveEffect {
   id: string;
   name: string;
+  img?: string;
   disabled?: boolean;
   sourceItemId?: string;
   changes: CprEffectChange[];
@@ -130,6 +136,71 @@ export function createDefaultBonuses(): CprActorBonuses {
   };
 }
 
+const FOUNDRY_SKILL_SLUG_OVERRIDES: Record<string, string> = {
+  concealOrRevealObject: "Conceal/Reveal Object",
+  electronicsAndSecurityTech: "Electronics/Security Tech",
+  paintOrDrawOrSculpt: "Paint/Draw/Sculpt",
+  photographyAndFilm: "Photography/Film",
+  resistTortureOrDrugs: "Resist Torture/Drugs",
+  wardrobeAndStyle: "Wardrobe & Style",
+  perceptionHearing: "Perception",
+  perceptionSight: "Perception",
+};
+
+const PARAMETERIZED_SKILL_PREFIXES: Record<string, string> = {
+  language: "Language",
+  localexpert: "Local Expert",
+  martialarts: "Martial Arts",
+  playinstrument: "Play Instrument",
+  science: "Science",
+};
+
+function normalizeSkillToken(raw: string): string {
+  return raw.replace(/[^a-zA-Z0-9]/g, "").toLowerCase();
+}
+
+const CORE_SKILL_BY_NORMALIZED = new Map<string, string>(
+  CORE_SKILLS.map((seed) => [normalizeSkillToken(seed.name), seed.name]),
+);
+
+function resolveSkillNameFromBonusKey(
+  bonusSlug: string,
+  ownedItems: readonly Document[],
+): string | null {
+  const trimmed = bonusSlug.trim();
+  if (!trimmed) return null;
+  const override = FOUNDRY_SKILL_SLUG_OVERRIDES[trimmed];
+  if (override) return override;
+
+  const normalized = normalizeSkillToken(trimmed);
+  if (!normalized) return null;
+
+  for (const item of ownedItems) {
+    if (item.type !== "cpr-skill") continue;
+    if (normalizeSkillToken(item.name) === normalized) {
+      return item.name;
+    }
+  }
+
+  const coreMatch = CORE_SKILL_BY_NORMALIZED.get(normalized);
+  if (coreMatch) return coreMatch;
+
+  const paramMatch = trimmed.match(/^([a-zA-Z]+)\((.+)\)$/);
+  if (paramMatch) {
+    const prefixKey = (paramMatch[1] ?? "").toLowerCase();
+    const baseLabel = PARAMETERIZED_SKILL_PREFIXES[prefixKey];
+    const innerRaw = (paramMatch[2] ?? "").trim();
+    if (baseLabel && innerRaw) {
+      const formattedInner = innerRaw.includes(" ")
+        ? innerRaw
+        : innerRaw.replace(/([a-z])([A-Z])/g, "$1 $2");
+      return `${baseLabel} (${formattedInner})`;
+    }
+  }
+
+  return null;
+}
+
 function toNumeric(val: number | string | boolean): number | null {
   if (typeof val === "number") return Number.isFinite(val) ? val : null;
   if (typeof val === "boolean") return val ? 1 : 0;
@@ -154,11 +225,76 @@ function applyNumericChange(current: number, mode: CprEffectMode, rawVal: number
   }
 }
 
-function isItemEffectActive(item: Document): boolean {
+export function getAllowedUsage(itemType: string): Array<CprEffectsMixin["usage"]> {
+  const base: Array<CprEffectsMixin["usage"]> = ["always", "toggled"];
+  switch (itemType) {
+    case "cpr-weapon":
+    case "cpr-armor":
+    case "cpr-clothing":
+    case "cpr-gear":
+    case "cpr-cyberdeck":
+      return [...base, "carried", "equipped"];
+    case "cpr-cyberware":
+    case "cpr-item-upgrade":
+      return [...base, "installed"];
+    case "cpr-program":
+      return [...base, "rezzed"];
+    case "cpr-drug":
+      return [...base, "snorted"];
+    default:
+      return base;
+  }
+}
+
+export function areEffectActive(
+  item: Document,
+  effect: CprActiveEffect,
+  context: { actorId: string; allDocs: readonly Document[] },
+): boolean {
+  if (effect.disabled === true) return false;
   const sys = item.system as Record<string, unknown>;
+  const usage = typeof sys.usage === "string" ? sys.usage : undefined;
+
+  if (usage === "always" || usage === "toggled" || usage === "snorted") {
+    return true;
+  }
+  if (usage === "carried") {
+    return typeof sys.equipped === "string" ? sys.equipped !== "owned" : true;
+  }
+  if (usage === "equipped") {
+    return sys.equipped === "equipped";
+  }
+  if (usage === "installed") {
+    if (!isInstalledInActor(item.id, context.actorId, context.allDocs)) {
+      return false;
+    }
+    if (item.type === "cpr-item-upgrade") {
+      let current: Document | undefined = item;
+      const visited = new Set<string>([item.id]);
+      while (current) {
+        const parent = getInstalledContainer(current.id, context.allDocs);
+        if (!parent || parent.id === context.actorId || visited.has(parent.id)) {
+          break;
+        }
+        visited.add(parent.id);
+        current = parent;
+      }
+      if (current && current.id !== item.id) {
+        const rootSys = current.system as Record<string, unknown>;
+        if (typeof rootSys.equipped === "string") {
+          return rootSys.equipped === "equipped";
+        }
+      }
+    }
+    return true;
+  }
+  if (usage === "rezzed") {
+    return sys.isRezzed === true;
+  }
+
   if (item.type === "cpr-critical-injury") return true;
   if (item.type === "cpr-cyberware") {
-    return sys.isInstalled === true || (Array.isArray(sys.installedIn) && sys.installedIn.length > 0);
+    return isInstalledInActor(item.id, context.actorId, context.allDocs);
   }
   if (item.type === "cpr-program") {
     return sys.isRezzed === true;
@@ -169,31 +305,36 @@ function isItemEffectActive(item: Document): boolean {
   return true;
 }
 
-function readEffectsFromFlags(doc: Document): CprActiveEffect[] {
+export function readAllEffectsFromFlags(doc: Document): CprActiveEffect[] {
   const cprFlags = doc.flags?.cpr as { effects?: unknown } | undefined;
   if (!cprFlags || !Array.isArray(cprFlags.effects)) return [];
   return cprFlags.effects.filter(
     (ef): ef is CprActiveEffect =>
       Boolean(ef) &&
       typeof ef === "object" &&
-      Array.isArray((ef as CprActiveEffect).changes) &&
-      (ef as CprActiveEffect).disabled !== true,
+      Array.isArray((ef as CprActiveEffect).changes),
   );
 }
 
+function readEffectsFromFlags(doc: Document): CprActiveEffect[] {
+  return readAllEffectsFromFlags(doc).filter((ef) => ef.disabled !== true);
+}
+
 export function extractActiveEffects(actor: Document, ownedItems: readonly Document[]): CprActiveEffect[] {
+  const allDocs: Document[] = [actor, ...ownedItems];
   const effects: CprActiveEffect[] = [...readEffectsFromFlags(actor)];
   for (const item of ownedItems) {
-    if (!isItemEffectActive(item)) continue;
     for (const ef of readEffectsFromFlags(item)) {
+      if (!areEffectActive(item, ef, { actorId: actor.id, allDocs })) continue;
       effects.push({ ...ef, sourceItemId: ef.sourceItemId ?? item.id });
     }
   }
   return effects;
 }
 
-function selectBestArmor(
+function selectArmorSlot(
   armors: ReadonlyArray<Document<CprArmorSystem>>,
+  ownedItems: readonly Document[],
   location: "head" | "body" | "shield",
   preferredId: string,
 ): CprArmorSlotSummary | null {
@@ -206,21 +347,31 @@ function selectBestArmor(
   if (candidates.length === 0) return null;
 
   const toSummary = (doc: Document<CprArmorSystem>): CprArmorSlotSummary => {
+    const eff = getEffectiveArmorStats(doc, ownedItems);
     if (location === "shield") {
-      const value = Math.max(0, doc.system.shieldHitPoints?.value ?? 0);
-      const max = Math.max(0, doc.system.shieldHitPoints?.max ?? 0);
-      return { itemId: doc.id, name: doc.name, value, max, penalty: doc.system.penalty ?? 0 };
+      return {
+        itemId: doc.id,
+        name: doc.name,
+        value: eff.shieldCurrent,
+        max: eff.shieldMax,
+        penalty: eff.penalty,
+      };
     }
-    const max = Math.max(0, doc.system.headLocation?.sp ?? doc.system.bodyLocation?.sp ?? 0);
-    const loc = location === "head" ? doc.system.headLocation : doc.system.bodyLocation;
-    const sp = Math.max(0, loc?.sp ?? 0);
-    const ablation = Math.max(0, loc?.ablation ?? 0);
+    if (location === "head") {
+      return {
+        itemId: doc.id,
+        name: doc.name,
+        value: eff.headCurrent,
+        max: eff.headSp,
+        penalty: eff.penalty,
+      };
+    }
     return {
       itemId: doc.id,
       name: doc.name,
-      value: Math.max(0, sp - ablation),
-      max: sp,
-      penalty: doc.system.penalty ?? 0,
+      value: eff.bodyCurrent,
+      max: eff.bodySp,
+      penalty: eff.penalty,
     };
   };
 
@@ -286,10 +437,23 @@ export function computeDerivedActorData(
   const effects = extractActiveEffects(actor, ownedItems);
   for (const effect of effects) {
     for (const change of effect.changes) {
+      if (change.isSituational === true && change.onByDefault === false) {
+        continue;
+      }
       if (change.key.startsWith("bonuses.")) {
-        const bonusKey = change.key.slice("bonuses.".length) as keyof CprActorBonuses;
+        const rawBonusKey = change.key.slice("bonuses.".length);
+        const bonusKey = rawBonusKey as keyof CprActorBonuses;
         if (bonusKey in bonuses) {
           bonuses[bonusKey] = applyNumericChange(bonuses[bonusKey], change.mode, change.value);
+        } else {
+          const skillName = resolveSkillNameFromBonusKey(rawBonusKey, ownedItems);
+          if (skillName) {
+            skillBonuses[skillName] = applyNumericChange(
+              skillBonuses[skillName] ?? 0,
+              change.mode,
+              change.value,
+            );
+          }
         }
       } else if (change.key.startsWith("system.stats.")) {
         const parts = change.key.split(".");
@@ -309,23 +473,36 @@ export function computeDerivedActorData(
         if (skillName) {
           skillBonuses[skillName] = applyNumericChange(skillBonuses[skillName] ?? 0, change.mode, change.value);
         }
+      } else if (change.key.startsWith("system.derivedStats.")) {
+        const dsKey = change.key.slice("system.derivedStats.".length);
+        if (dsKey === "hp.max" || dsKey === "maxHp") {
+          bonuses.maxHp = applyNumericChange(bonuses.maxHp, change.mode, change.value);
+        } else if (dsKey === "humanity.max" || dsKey === "maxHumanity") {
+          bonuses.maxHumanity = applyNumericChange(bonuses.maxHumanity, change.mode, change.value);
+        } else if (dsKey === "walk") {
+          bonuses.walk = applyNumericChange(bonuses.walk, change.mode, change.value);
+        } else if (dsKey === "run") {
+          bonuses.run = applyNumericChange(bonuses.run, change.mode, change.value);
+        }
       }
     }
   }
 
   // Armor summary and penalty (applied to REF, DEX, MOVE)
   const armorDocs = ownedItems.filter((d): d is Document<CprArmorSystem> => d.type === "cpr-armor");
-  const headArmor = selectBestArmor(armorDocs, "head", sys.externalData.currentArmorHead?.id ?? "");
-  const bodyArmor = selectBestArmor(armorDocs, "body", sys.externalData.currentArmorBody?.id ?? "");
-  const shieldArmor = selectBestArmor(armorDocs, "shield", sys.externalData.currentArmorShield?.id ?? "");
+  const headArmor = selectArmorSlot(armorDocs, ownedItems, "head", sys.externalData.currentArmorHead?.id ?? "");
+  const bodyArmor = selectArmorSlot(armorDocs, ownedItems, "body", sys.externalData.currentArmorBody?.id ?? "");
+  const shieldArmor = selectArmorSlot(armorDocs, ownedItems, "shield", sys.externalData.currentArmorShield?.id ?? "");
 
-  // In CPR, equipped body/head armor penalty applies once per distinct item (usually body & head are separate or same)
+  // In CPR, equipped body/head armor penalty applies once per distinct equipped armor item
   const penalizedArmorIds = new Set<string>();
   let totalArmorPenalty = 0;
-  for (const slot of [headArmor, bodyArmor]) {
-    if (slot && slot.penalty > 0 && !penalizedArmorIds.has(slot.itemId)) {
-      penalizedArmorIds.add(slot.itemId);
-      totalArmorPenalty += slot.penalty;
+  for (const armor of armorDocs) {
+    if (armor.system.equipped !== "equipped") continue;
+    if (!armor.system.isHeadLocation && !armor.system.isBodyLocation) continue;
+    if (armor.system.penalty > 0 && !penalizedArmorIds.has(armor.id)) {
+      penalizedArmorIds.add(armor.id);
+      totalArmorPenalty += armor.system.penalty;
     }
   }
   if (totalArmorPenalty > 0) {
@@ -334,15 +511,12 @@ export function computeDerivedActorData(
     effectiveStats.move = Math.max(0, effectiveStats.move - totalArmorPenalty);
   }
 
-  // Cyberware humanity penalty: installed directly in actor
+  // Cyberware humanity penalty: any cyberware installed in actor (including nested options)
   const cyberwareDocs = ownedItems.filter((d): d is Document<CprCyberwareSystem> => d.type === "cpr-cyberware");
-  const actorInstalledIds = new Set(sys.installedItems?.list ?? []);
+  const allDocs: Document[] = [actor, ...ownedItems];
   let cyberwarePenalty = 0;
   for (const cw of cyberwareDocs) {
-    const installedInActor =
-      actorInstalledIds.has(cw.id) ||
-      (Array.isArray(cw.system.installedIn) && cw.system.installedIn.includes(actor.id));
-    if (!installedInActor) continue;
+    if (!isInstalledInActor(cw.id, actor.id, allDocs)) continue;
     if (cw.system.type === "borgware") {
       cyberwarePenalty += 4;
     } else if ((cw.system.humanityLoss?.static ?? 0) > 0) {
@@ -472,4 +646,53 @@ export function applyDerivedToActorSystem<T extends CprActorCommonSystem>(
       walk: { value: derived.walk },
     },
   };
+}
+
+export interface CprSituationalModifierEntry {
+  id: string;
+  name: string;
+  sourceName: string;
+  key: string;
+  value: number;
+  onByDefault: boolean;
+}
+
+/**
+ * Collects all situational active-effect changes (`isSituational === true`)
+ * from the actor and its installed/equipped items so roll dialogs can present
+ * them as toggleable checkboxes.
+ */
+export function collectSituationalEffects(
+  actor: Document,
+  ownedItems: readonly Document[],
+): CprSituationalModifierEntry[] {
+  const results: CprSituationalModifierEntry[] = [];
+  const allDocs: Document[] = [actor, ...ownedItems];
+
+  const pushFromDoc = (doc: Document, checkActive: boolean) => {
+    const effects = readEffectsFromFlags(doc);
+    for (const ef of effects) {
+      if (checkActive && !areEffectActive(doc, ef, { actorId: actor.id, allDocs })) continue;
+      ef.changes.forEach((ch, idx) => {
+        if (ch.isSituational !== true) return;
+        const numVal = typeof ch.value === "number" ? ch.value : Number(ch.value);
+        if (!Number.isFinite(numVal) || numVal === 0) return;
+        results.push({
+          id: `${doc.id}:${ef.id}:${idx}`,
+          name: ef.name,
+          sourceName: doc.id === actor.id ? "Personaje" : doc.name,
+          key: ch.key,
+          value: numVal,
+          onByDefault: Boolean(ch.onByDefault),
+        });
+      });
+    }
+  };
+
+  pushFromDoc(actor, false);
+  for (const item of ownedItems) {
+    pushFromDoc(item, true);
+  }
+
+  return results;
 }

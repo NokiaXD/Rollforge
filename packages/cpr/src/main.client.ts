@@ -8,12 +8,12 @@ import { MookSheet } from "./ui/actors/MookSheet";
 import { CharacterSheet } from "./ui/character/CharacterSheet";
 import { CprDamageAppliedChatCard, CprRollChatCard } from "./ui/chat/CprChatCards";
 import { DvHudWidget } from "./ui/hud/DvHudWidget";
+import { installDvCanvasOverlay } from "./ui/hud/DvCanvasOverlay";
 import { ItemSheet } from "./ui/items/ItemSheet";
 import { CprSettingsPanel } from "./ui/settings/CprSettingsPanel";
 import { CPR_THEME } from "./ui/theme/cprTheme";
 
 const CPR_STYLE_LINK_ID = "cpr-styles";
-const CPR_SCOPE_LINK_ID = "cpr-scope-styles";
 
 function injectStylesheet(id: string, href: string): void {
   if (typeof document === "undefined") return;
@@ -34,8 +34,7 @@ function injectStylesheet(id: string, href: string): void {
 export function activate(api: ClientExtensionAPI): void {
   bindHost(api);
   const cacheBust = `?v=${Date.now()}`;
-  injectStylesheet(CPR_STYLE_LINK_ID, `${api.assets.url("css/main.css")}${cacheBust}`);
-  injectStylesheet(CPR_SCOPE_LINK_ID, `${api.assets.url("css/rollforge-scope.css")}${cacheBust}`);
+  injectStylesheet(CPR_STYLE_LINK_ID, `${api.assets.url("css/cpr.css")}${cacheBust}`);
 
   api.ui.registerTheme?.(CPR_THEME);
 
@@ -43,7 +42,7 @@ export function activate(api: ClientExtensionAPI): void {
     documentType: "cpr-character",
     component: CharacterSheet,
     default: true,
-    initialWidth: 840,
+    initialWidth: 760,
   });
 
   api.ui.registerSheet({
@@ -104,6 +103,8 @@ export function activate(api: ClientExtensionAPI): void {
     label: "Tabla de DV",
     component: DvHudWidget,
   });
+
+  installDvCanvasOverlay(api);
 
   api.ui.registerPanel({
     id: "cpr-settings",

@@ -27,7 +27,11 @@ export function LedgerModal({
   initialLedger,
   onUpdated,
 }: LedgerModalProps) {
-  const [ledger, setLedger] = useState<CprLedger>(initialLedger);
+  const [ledger, setLedger] = useState<CprLedger>(
+    initialLedger && typeof initialLedger.value === "number" && Array.isArray(initialLedger.transactions)
+      ? initialLedger
+      : { value: 0, transactions: [] },
+  );
   const [mode, setMode] = useState<"add" | "subtract" | "set">("add");
   const [amountText, setAmountText] = useState("0");
   const [reason, setReason] = useState("");
@@ -69,14 +73,24 @@ export function LedgerModal({
     setError(null);
     try {
       const value = mode === "subtract" ? -Math.abs(numeric) : mode === "add" ? Math.abs(numeric) : numeric;
-      const res = await api.rpc.call<{ ledger: CprLedger }>("cpr:updateLedger", {
+      const res = await api.rpc.call<{
+        property: string;
+        value: number;
+        transactions: CprLedger["transactions"];
+        ledger?: CprLedger;
+      }>("cpr:updateLedger", {
         actorId,
-        field,
-        mode: mode === "set" ? "set" : "delta",
+        property: field,
+        action: mode === "set" ? "set" : "delta",
         value,
         reason: reason.trim() || `${meta.title} (${mode})`,
       });
-      setLedger(res.ledger);
+      setLedger(
+        res.ledger ?? {
+          value: res.value,
+          transactions: res.transactions,
+        },
+      );
       setAmountText("0");
       setReason("");
       onUpdated?.();
@@ -88,7 +102,7 @@ export function LedgerModal({
   };
 
   return (
-    <div class="cpr-dialog cpr-ledger-modal">
+    <div class="cpr-dialog cpr-ledger-modal cpr-m3-dialog">
       <div class="cpr-ledger-header">
         <strong>{actorName}</strong> — {meta.title}
         <span class="cpr-ledger-current">
@@ -98,7 +112,7 @@ export function LedgerModal({
 
       <form class="cpr-ledger-form" onSubmit={handleSubmit}>
         <select
-          class="cpr-panel-select"
+          class="cpr-m3-select"
           value={mode}
           onChange={(e) => setMode((e.currentTarget as HTMLSelectElement).value as "add" | "subtract" | "set")}
         >
@@ -107,30 +121,30 @@ export function LedgerModal({
           <option value="set">Fijar (=)</option>
         </select>
         <input
-          class="cpr-panel-input"
+          class="cpr-m3-input"
           type="number"
           value={amountText}
           onInput={(e) => setAmountText((e.currentTarget as HTMLInputElement).value)}
           placeholder="Cantidad"
         />
         <input
-          class="cpr-panel-input"
+          class="cpr-m3-input"
           type="text"
           value={reason}
           onInput={(e) => setReason((e.currentTarget as HTMLInputElement).value)}
           placeholder="Motivo / transacción..."
         />
-        <button class="cpr-panel-btn" type="submit" disabled={saving}>
+        <button class="cpr-m3-btn cpr-m3-btn--tonal" type="submit" disabled={saving}>
           {saving ? "..." : "Aplicar"}
         </button>
       </form>
 
-      {error ? <div class="cpr-panel-status">{error}</div> : null}
+      {error ? <div class="cpr-m3-banner cpr-m3-banner--error">{error}</div> : null}
 
       <div class="cpr-ledger-history">
         <div class="cpr-ledger-history-title">Historial de transacciones ({ledger.transactions.length})</div>
         {ledger.transactions.length === 0 ? (
-          <div class="cpr-panel-empty">Sin transacciones registradas.</div>
+          <div class="cpr-m3-empty">Sin transacciones registradas.</div>
         ) : (
           <ol class="items-list">
             {[...ledger.transactions].reverse().map((entry, idx) => (
@@ -144,7 +158,7 @@ export function LedgerModal({
       </div>
 
       <div class="cpr-ledger-footer">
-        <button class="cpr-panel-btn" type="button" onClick={close}>
+        <button class="cpr-m3-btn cpr-m3-btn--tonal" type="button" onClick={close}>
           Cerrar
         </button>
       </div>

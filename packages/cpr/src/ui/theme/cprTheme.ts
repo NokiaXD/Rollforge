@@ -67,17 +67,9 @@ export const CPR_THEME: ClientThemeRegistration = {
     "--rf-accent-stripe": "linear-gradient(90deg, #ff453a 0%, #ffd059 100%)",
     "--rf-card-notch": "polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%)",
   },
-  cssText: `
-    html[data-rf-theme="cpr"] .cpr-root,
-    html[data-rf-theme="cpr"] .cpr-sheet,
-    html[data-rf-theme="cpr"] .cpr-dialog {
-      --cpr-color-red: #ff453a;
-      --cpr-background-window: #131012;
-      --cpr-background-box: #1a1416;
-      --cpr-background-header: #0c0a0b;
-      --cpr-background-border: #ff453a;
-      --cpr-text-normal: #f5eff0;
-      --cpr-text-hint: #b7a2a6;
-    }
-  `,
+  /*
+   * No cssText: the CPR extension CSS consumes the bridged --cpr-* → --rf-*
+   * mapping in src/styles/rollforge-tokens.css, so this theme (and every other
+   * Rollforge theme) styles the sheets through the tokens above alone.
+   */
 };
