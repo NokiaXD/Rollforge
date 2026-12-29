@@ -388,10 +388,11 @@ describe("Paso 10 — camera of the GM", () => {
       name: "The Tavern",
       system: { width: 4000, height: 4000, background: null, grid: { size: 70, color: 0xff00ff, type: "hex" } },
     } satisfies Intent);
-    const seen = await waitFor(player, (e) => e.type === "SceneCreated" && e.sceneId === "tavern");
+    const seen = await waitFor(gm, (e) => e.type === "SceneCreated" && e.sceneId === "tavern");
     expect(seen.name).toBe("The Tavern");
     expect(seen.system.grid.size).toBe(70);
     expect(server.state.getScene("tavern")?.name).toBe("The Tavern");
+    expect(player.events.some((e) => e.type === "SceneCreated" && e.sceneId === "tavern")).toBe(false);
   });
 
   it("CreateScene falls back to sceneId when name is empty", async () => {
@@ -401,9 +402,10 @@ describe("Paso 10 — camera of the GM", () => {
       name: "",
       system: { width: 1, height: 1, background: null, grid: { size: 50, color: 0, type: "square" } },
     } satisfies Intent);
-    const seen = await waitFor(player, (e) => e.type === "SceneCreated" && e.sceneId === "auto-named");
+    const seen = await waitFor(gm, (e) => e.type === "SceneCreated" && e.sceneId === "auto-named");
     expect(seen.name).toBe("auto-named");
     expect(server.state.getScene("auto-named")?.name).toBe("auto-named");
+    expect(player.events.some((e) => e.type === "SceneCreated" && e.sceneId === "auto-named")).toBe(false);
   });
 
   it("allows UpdateScene from a GM and broadcasts SceneUpdated", async () => {
@@ -414,10 +416,11 @@ describe("Paso 10 — camera of the GM", () => {
       name: "Renamed Tavern",
       system: { width: 8000, height: 4000, background: "#222", grid: { size: 100, color: 0xff0000, type: "square" } },
     } satisfies Intent);
-    const seen = await waitFor(player, (e) => e.type === "SceneUpdated" && e.sceneId === "tavern");
+    const seen = await waitFor(gm, (e) => e.type === "SceneUpdated" && e.sceneId === "tavern");
     expect(seen.name).toBe("Renamed Tavern");
     expect(seen.system.grid.size).toBe(100);
     expect(server.state.getScene("tavern")?.system.grid.size).toBe(100);
+    expect(player.events.some((e) => e.type === "SceneUpdated" && e.sceneId === "tavern")).toBe(false);
   });
 
   it("rejects DeleteScene from a non-GM (forbidden)", async () => {

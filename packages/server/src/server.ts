@@ -1,5 +1,6 @@
 import express, { type Express } from "express";
 import { createServer, type Server as HttpServer } from "node:http";
+import { randomBytes } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -15,6 +16,8 @@ import { LoginRateLimiter } from "./auth/rateLimit";
 import { authMiddleware, parseCookies, requireAuth, requireGm } from "./auth/middleware";
 import { createAuthRouter } from "./auth/routes";
 import { createAssetsRouter, createUploadsRouter, rejectOversizedUpload } from "./uploads";
+import { rejectDangerousJson } from "./security/inputGuard";
+import { VERSION } from "./version";
 import { createDocumentRouter } from "./db/documentRoutes";
 import { emitDocumentEvent } from "./db/documentOperations";
 import { createDocumentTypesRouter } from "./db/documentTypesRoute";
@@ -108,6 +111,7 @@ export interface AuthOpts {
   sessions?: SessionsStore | null;
   rateLimiter?: LoginRateLimiter;
   cookieSecure?: boolean;
+  setupToken?: string | null;
   sync?: Partial<SyncDeps>;
 }
 
@@ -160,6 +164,7 @@ export function createRollforgeServer(opts: RollforgeServerOpts = {}): Rollforge
   // they are buffered.
   app.use("/api/uploads", rejectOversizedUpload);
   app.use(express.json({ limit: "12mb" }));
+  app.use(rejectDangerousJson);
 
   const authEnabled = opts.auth !== null;
   const authCfg = opts.auth ?? {};
@@ -168,7 +173,8 @@ export function createRollforgeServer(opts: RollforgeServerOpts = {}): Rollforge
 //  nosniff is the layer that survives a bug in our own sniffing: it stops the
 //  browser from guessing a type for these bytes.
 const staticUploads = express.static(uploadsDir, {
-  maxAge: "1h",
+  maxAge: "365d",
+  immutable: true,
   setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
 });
 
@@ -461,6 +467,58 @@ const staticUploads = express.static(uploadsDir, {
 
   if (authEnabled && users && sessions) {
     const limiter = authCfg.rateLimiter ?? new LoginRateLimiter();
+    let setupToken: string | null =
+      authCfg.setupToken !== undefined
+        ? authCfg.setupToken
+        : process.env.ROLLFORGE_SETUP_TOKEN ?? null;
+    if (
+      authCfg.setupToken === undefined &&
+      !setupToken &&
+      process.env.NODE_ENV === "production" &&
+      users.isFirstUser()
+    ) {
+      setupToken = randomBytes(16).toString("hex");
+      console.log(`[rollforge/auth] One-time setup token for initial GM: ${setupToken}`);
+    }
+
+    const onUserRoleChanged = (username: string, role: UserRole) => {
+      const gm = isGmRole(role);
+      const activeSceneId = state.getActiveSceneId();
+      for (const s of io.sockets.sockets.values()) {
+        const d = s.data as {
+          authSession?: { sub: string; role: UserRole };
+          userId?: string;
+          role?: UserRole | null;
+          username?: string;
+        };
+        if (d.authSession?.sub !== username) continue;
+        d.authSession.role = role;
+        d.role = role;
+        s.emit("you", {
+          userId: d.userId ?? username,
+          role,
+          username: d.username ?? username,
+          coreVersion: VERSION,
+        });
+        if (!gm) {
+          for (const room of s.rooms) {
+            if (room.startsWith("scene:") && room !== `scene:${activeSceneId}`) {
+              s.leave(room);
+            }
+          }
+          s.emit("event", { type: "ActiveSceneChanged", sceneId: activeSceneId });
+        }
+      }
+    };
+
+    const onUserRevoked = (username: string, reason: "password-changed" | "deleted") => {
+      for (const s of io.sockets.sockets.values()) {
+        const d = s.data as { authSession?: { sub: string } };
+        if (d.authSession?.sub !== username) continue;
+        s.emit("sessionRevoked", { reason });
+        s.disconnect(true);
+      }
+    };
 
     app.use(authMiddleware(users, sessions));
     app.use(
@@ -470,13 +528,16 @@ const staticUploads = express.static(uploadsDir, {
         sessions,
         rateLimiter: limiter,
         cookieSecure: authCfg.cookieSecure,
+        setupToken,
+        onUserRoleChanged,
+        onUserRevoked,
       }),
     );
 
     app.use("/uploads", staticUploads);
     app.use("/api/uploads", createUploadsRouter({ dir: uploadsDir }));
     app.use("/api/assets", createAssetsRouter({ dir: uploadsDir }));
-    app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks }));
+    app.use("/api/documents", createDocumentRouter({ store, io, extensionManager: extensions, sceneState: state, hooks, gateSceneActive: true }));
     app.use("/api/document-types", createDocumentTypesRouter({ extensionManager: extensions }));
     app.use("/api/extension-sources", createExtensionSourcesRouter({ extensionManager: extensions }));
     app.use("/api/extension-assets", createExtensionAssetsRouter({ extensionManager: extensions }));

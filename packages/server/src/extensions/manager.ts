@@ -18,6 +18,11 @@ import {
   SheetOwnerConflict,
 } from "@rollforge/protocol";
 import {
+  emitSceneEventToWorld,
+  emitTokenCreatedToScene,
+  emitTokenUpdatedToScene,
+} from "../security/redaction";
+import {
   type ServerExtensionAPI,
   type HooksEngine,
   type MigrationResult,
@@ -112,36 +117,18 @@ function emitSceneUpdated(
   scene: { id: string; name: string; img?: string; system: any; _rev: number },
 ): void {
   if (!io) return;
-  const templates = Array.isArray(scene.system?.templates)
-    ? (scene.system.templates as SceneTemplate[])
-    : undefined;
-  const hasHiddenTemplates = templates?.some((t) => t.hidden === true) ?? false;
-
-  const makeEvent = (includeHidden: boolean): SceneUpdatedEvent => ({
+  const ev: SceneUpdatedEvent = {
     type: "SceneUpdated",
     sceneId: scene.id,
     name: scene.name,
-    system:
-      !includeHidden && hasHiddenTemplates && templates
-        ? { ...scene.system, templates: templates.filter((t) => !t.hidden) }
-        : scene.system,
+    system: scene.system,
     ...(scene.img !== undefined ? { img: scene.img } : {}),
     ...(scene.system?.folder !== undefined && scene.system?.folder !== null
       ? { folder: scene.system.folder }
       : {}),
     _rev: scene._rev,
-  });
-
-  if (!hasHiddenTemplates) {
-    io.to("world").emit("event", makeEvent(true));
-    return;
-  }
-  const gmEv = makeEvent(true);
-  const playerEv = makeEvent(false);
-  for (const s of io.sockets.sockets.values()) {
-    const d = s.data as { role?: UserRole | null };
-    s.emit("event", isGmRole(d.role) ? gmEv : playerEv);
-  }
+  };
+  emitSceneEventToWorld(io, ev);
 }
 
 export interface ExtensionManagerOptions {
@@ -911,38 +898,30 @@ export class ExtensionManager {
             : created;
         const io = this.getSocketIO?.();
         if (io) {
-          io.to(`scene:${sceneId}`).emit("tokenCreated", finalToken);
+          const store = this.getDocumentStore?.() ?? null;
+          emitTokenCreatedToScene(io, sceneId, finalToken, {
+            getDoc: store ? (pid) => store.getById(pid) : undefined,
+          });
         }
         return finalToken;
       },
       update: async (sceneId, tokenId, patch) => {
         const sceneState = this.getSceneState ? this.getSceneState() : null;
         if (!sceneState) throw new Error("SceneState not available");
+        const prev = sceneState.getToken(tokenId);
+        if (!prev) throw new Error(`Token "${tokenId}" not found`);
         const updated = sceneState.updateToken(tokenId, patch as Parameters<SceneState["updateToken"]>[1]);
         if (!updated) throw new Error(`Token "${tokenId}" not found`);
         const io = this.getSocketIO?.();
         if (io) {
-          const ev: TokenUpdatedEvent = {
-            type: "TokenUpdated",
-            sceneId: updated.sceneId || sceneId,
-            tokenId,
-            patch: patch as TokenUpdatedEvent["patch"],
-            _rev: updated._rev,
-          };
-          const sceneKey = `scene:${updated.sceneId}`;
-          if (updated.hidden) {
-            const room = io.sockets.adapter.rooms.get(sceneKey);
-            if (room) {
-              for (const sid of room) {
-                const sock = io.sockets.sockets.get(sid);
-                if (sock && isGmRole(sock.data.role)) {
-                  sock.emit("event", ev);
-                }
-              }
-            }
-          } else {
-            io.to(sceneKey).emit("event", ev);
-          }
+          const store = this.getDocumentStore?.() ?? null;
+          emitTokenUpdatedToScene(
+            io,
+            prev,
+            { ...updated, sceneId: updated.sceneId || sceneId },
+            patch as TokenUpdatedEvent["patch"],
+            { getDoc: store ? (pid) => store.getById(pid) : undefined },
+          );
         }
         return updated;
       },

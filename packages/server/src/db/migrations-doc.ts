@@ -1,5 +1,5 @@
 import type { Database as DB } from "better-sqlite3";
-import type { Document, MigrationChain } from "@rollforge/protocol";
+import { archiveRetiredFields, type Document, type MigrationChain } from "@rollforge/protocol";
 
 //  pure SQL — one transaction per step, snapshot written once
 // before the failed step. Failed steps mark the document blocked and
@@ -30,6 +30,10 @@ export async function runDocumentMigrations<TSystem>(
   }
 
   let currentSystem: unknown = opts.systemOverride ?? doc.system;
+  let currentFlags: Record<string, unknown> =
+    doc.flags && typeof doc.flags === "object" && !Array.isArray(doc.flags)
+      ? { ...doc.flags }
+      : {};
   let currentVersion = doc.schemaVersion;
   const startVersion = currentVersion;
 
@@ -44,9 +48,15 @@ export async function runDocumentMigrations<TSystem>(
 
     try {
       const next = await step.up(currentSystem as TSystem);
+      const nextFlags = archiveRetiredFields(
+        currentSystem,
+        next,
+        currentFlags,
+        `${step.from}->${step.to}`,
+      );
       const rest = {
         system: next,
-        flags: doc.flags,
+        flags: nextFlags,
         ownership: doc.ownership,
         ...(doc.img !== undefined ? { img: doc.img } : {}),
       };
@@ -54,6 +64,7 @@ export async function runDocumentMigrations<TSystem>(
         "UPDATE documents SET data = ?, schema_version = ? WHERE id = ?",
       ).run(JSON.stringify(rest), step.to, doc.id);
       currentSystem = next;
+      currentFlags = nextFlags;
       currentVersion = step.to;
     } catch (err) {
       const error = err instanceof Error ? err : new Error(String(err));

@@ -7,10 +7,14 @@ import { requireAuth, requireGm } from "../auth/middleware";
 import type { ExtensionManager } from "../extensions/manager";
 import { isExtensionReady, isMigrationUnblocked, isReadOnlyType } from "./documentsGate";
 import { effectiveOwnershipLevel, redactDocumentForLevel, canEditOwnership } from "../security/authorize";
+import { INTERNAL_SCENE_DOC_TYPES, redactCombatDocForRecipient } from "../security/redaction";
+import { FORBIDDEN_KEYS } from "../security/inputGuard";
+import type { CombatDoc } from "@rollforge/protocol";
 
 //  tiny path setter; arrays inferred from numeric segments.
 export function setInPath(target: Record<string, unknown>, path: string, value: unknown): void {
   const parts = path.split(".");
+  if (parts.some((k) => FORBIDDEN_KEYS.has(k))) return;
   let cur: Record<string, unknown> | unknown[] = target;
   for (let i = 0; i < parts.length - 1; i++) {
     const key = parts[i]!;
@@ -39,7 +43,8 @@ export interface DocumentRoutesOpts {
   io: SocketIOServer;
   extensionManager?: ExtensionManager;
   sceneState?: SceneState;
-  hooks?: HooksEngine;
+  hooks?: HooksEngine | undefined;
+  gateSceneActive?: boolean | undefined;
 }
 
 export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
@@ -57,9 +62,22 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
         : [];
     const userId = req.user?.sub ?? "";
     const isGM = isGmRole(req.user?.role);
+    if (!isGM && type && INTERNAL_SCENE_DOC_TYPES.has(type)) {
+      return res.status(403).json({ error: "forbidden" });
+    }
     const getParent = (pid: string) => opts.store?.getById(pid) ?? null;
+    const combatOpts = {
+      activeSceneId: opts.sceneState?.getActiveSceneId(),
+      gateSceneActive: opts.gateSceneActive,
+      getToken: opts.sceneState ? (tid: string) => opts.sceneState!.getToken(tid) ?? null : undefined,
+      getDoc: getParent,
+    };
     const visible = rawList
+      .filter((doc) => isGM || !INTERNAL_SCENE_DOC_TYPES.has(doc.type))
       .map((doc) => {
+        if (doc.type === "Combat") {
+          return redactCombatDocForRecipient(doc as CombatDoc, { userId, isGM }, combatOpts);
+        }
         const level = effectiveOwnershipLevel(userId, doc, isGM, getParent);
         return redactDocumentForLevel(doc, level);
       })
@@ -82,7 +100,26 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     if (!doc) return res.status(404).json({ error: "not-found" });
     const userId = req.user?.sub ?? "";
     const isGM = isGmRole(req.user?.role);
-    const level = effectiveOwnershipLevel(userId, doc, isGM, (pid) => opts.store?.getById(pid) ?? null);
+    if (!isGM && INTERNAL_SCENE_DOC_TYPES.has(doc.type)) {
+      return res.status(403).json({ error: "forbidden" });
+    }
+    const getParent = (pid: string) => opts.store?.getById(pid) ?? null;
+    if (doc.type === "Combat") {
+      const visibleCombat = redactCombatDocForRecipient(
+        doc as CombatDoc,
+        { userId, isGM },
+        {
+          activeSceneId: opts.sceneState?.getActiveSceneId(),
+          gateSceneActive: opts.gateSceneActive,
+          getToken: opts.sceneState ? (tid: string) => opts.sceneState!.getToken(tid) ?? null : undefined,
+          getDoc: getParent,
+        },
+      );
+      if (!visibleCombat) return res.status(403).json({ error: "forbidden" });
+      res.json(visibleCombat);
+      return;
+    }
+    const level = effectiveOwnershipLevel(userId, doc, isGM, getParent);
     const visible = redactDocumentForLevel(doc, level);
     if (!visible) return res.status(403).json({ error: "forbidden" });
     res.json(visible);
@@ -331,7 +368,27 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
     if (!isMigrationUnblocked(opts.store, id)) {
       return res.status(409).json({ error: "migration-blocked", id });
     }
-    const patches = (req.body ?? {}) as Record<string, unknown>;
+    const rawBody = (req.body ?? {}) as Record<string, unknown>;
+    let expectedRev: number | null = null;
+    const ifMatch = req.headers["if-match"];
+    if (typeof ifMatch === "string") {
+      const cleaned = ifMatch.trim().replace(/^"|"$/g, "");
+      if (/^\d+$/.test(cleaned)) expectedRev = Number(cleaned);
+    }
+    const patches: Record<string, unknown> = { ...rawBody };
+    if (typeof patches._expectedRev === "number" && Number.isInteger(patches._expectedRev)) {
+      if (expectedRev === null) expectedRev = patches._expectedRev;
+      delete patches._expectedRev;
+    } else if ("_expectedRev" in patches) {
+      delete patches._expectedRev;
+    }
+    if (expectedRev !== null && expectedRev !== existing._rev) {
+      return res.status(409).json({
+        error: "stale-rev",
+        currentRev: existing._rev,
+        current: redactDocumentForLevel(existing, level),
+      });
+    }
     if (
       !canEditOwnership(isGM) &&
       Object.keys(patches).some((k) => k === "ownership" || k.startsWith("ownership."))
@@ -346,9 +403,11 @@ export function createDocumentRouter(opts: DocumentRoutesOpts): Router {
       const changedBy = { kind: "user" as const, userId: req.user?.sub ?? "unknown" };
       const updated = await updateDocumentWithHooks(draft, existing._rev, existing, {
         store: opts.store,
+        sceneState: opts.sceneState,
         io: opts.io,
         hooks: opts.hooks ?? opts.extensionManager?.hooks,
         changedBy,
+        gateSceneActive: opts.gateSceneActive,
       });
       res.json(updated);
     } catch {

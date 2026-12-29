@@ -4,6 +4,12 @@ import type { HooksEngine } from "@rollforge/extension-api";
 import type { DocumentStore } from "./documentStore";
 import type { SceneState } from "../sync/sceneState";
 import { effectiveOwnershipLevel, redactDocumentForLevel } from "../security/authorize";
+import { emitTokenUpdatedToScene, redactCombatDocForRecipient } from "../security/redaction";
+
+export interface EmitDocumentEventOpts {
+  sceneState?: SceneState | undefined;
+  gateSceneActive?: boolean | undefined;
+}
 
 export function emitDocumentEvent(
   io: SocketIOServer,
@@ -11,9 +17,17 @@ export function emitDocumentEvent(
   doc: Document<unknown>,
   existingBefore?: Document<unknown>,
   getParent?: (parentId: string) => Document<unknown> | null,
+  opts?: EmitDocumentEventOpts,
 ): void {
   const worldRoom = io.sockets.adapter.rooms.get("world");
   if (!worldRoom) return;
+
+  const combatOpts = {
+    activeSceneId: opts?.sceneState?.getActiveSceneId(),
+    gateSceneActive: opts?.gateSceneActive,
+    getToken: opts?.sceneState ? (tid: string) => opts.sceneState!.getToken(tid) ?? null : undefined,
+    getDoc: getParent,
+  };
 
   for (const sid of worldRoom) {
     const sock = io.sockets.sockets.get(sid);
@@ -29,8 +43,15 @@ export function emitDocumentEvent(
       continue;
     }
 
+    const project = (d: Document<unknown>): Document<unknown> | null => {
+      if (d.type === "Combat") {
+        return redactCombatDocForRecipient(d as CombatDoc, { userId, isGM }, combatOpts);
+      }
+      return redactDocumentForLevel(d, effectiveOwnershipLevel(userId, d, isGM, getParent));
+    };
+
     if (kind === "created") {
-      const visible = redactDocumentForLevel(doc, afterLevel);
+      const visible = project(doc);
       if (visible) {
         sock.emit("event", { type: "DocumentCreated", document: visible });
       }
@@ -38,7 +59,7 @@ export function emitDocumentEvent(
     }
 
     // kind === "updated"
-    const visible = redactDocumentForLevel(doc, afterLevel);
+    const visible = project(doc);
     if (visible) {
       sock.emit("event", { type: "DocumentUpdated", document: visible });
     } else if (existingBefore) {
@@ -56,6 +77,7 @@ export interface DocumentOperationOpts {
   hooks?: HooksEngine | undefined;
   io?: SocketIOServer | undefined;
   changedBy: ChangeOrigin;
+  gateSceneActive?: boolean | undefined;
 }
 
 export async function saveDocumentWithHooks<TSystem = Record<string, unknown>>(
@@ -68,7 +90,10 @@ export async function saveDocumentWithHooks<TSystem = Record<string, unknown>>(
   const saved = opts.store.save(docInput);
 
   if (opts.io) {
-    emitDocumentEvent(opts.io, "created", saved, undefined, (pid) => opts.store.getById(pid));
+    emitDocumentEvent(opts.io, "created", saved, undefined, (pid) => opts.store.getById(pid), {
+      sceneState: opts.sceneState,
+      gateSceneActive: opts.gateSceneActive,
+    });
   }
 
   if (opts.hooks) {
@@ -90,7 +115,27 @@ export async function updateDocumentWithHooks<TSystem = Record<string, unknown>>
   const updated = opts.store.update(updatedDoc, expectedRev);
 
   if (opts.io) {
-    emitDocumentEvent(opts.io, "updated", updated, existingBefore, (pid) => opts.store.getById(pid));
+    const getDoc = (pid: string) => opts.store.getById(pid);
+    emitDocumentEvent(opts.io, "updated", updated, existingBefore, getDoc, {
+      sceneState: opts.sceneState,
+      gateSceneActive: opts.gateSceneActive,
+    });
+
+    // Hot re-projection: if an actor's ownership changed, re-project all linked tokens
+    // so affected players immediately receive newly authorized or cleared fields.
+    if (
+      opts.sceneState &&
+      JSON.stringify(existingBefore.ownership) !== JSON.stringify(updated.ownership)
+    ) {
+      const getPrevDoc = (pid: string) => (pid === updated.id ? existingBefore : opts.store.getById(pid));
+      for (const scene of opts.sceneState.listScenes()) {
+        for (const token of opts.sceneState.getSceneTokens(scene.id, true)) {
+          if (token.actorId === updated.id) {
+            emitTokenUpdatedToScene(opts.io, token, token, {}, { getDoc, getPrevDoc });
+          }
+        }
+      }
+    }
   }
 
   if (opts.hooks) {
@@ -125,14 +170,15 @@ export async function deleteDocumentWithCascade(
   if (opts.sceneState) {
     const unlinkedTokens = opts.sceneState.unlinkActorTokens(id);
     if (opts.io && unlinkedTokens.length > 0) {
+      const getDoc = (pid: string) => opts.store.getById(pid);
       for (const token of unlinkedTokens) {
-        opts.io.to(`scene:${token.sceneId}`).emit("event", {
-          type: "TokenUpdated",
-          sceneId: token.sceneId,
-          tokenId: token.id,
-          patch: { actorId: null, bars: null },
-          _rev: token._rev,
-        });
+        emitTokenUpdatedToScene(
+          opts.io,
+          { ...token, actorId: id },
+          token,
+          { actorId: null, bars: null },
+          { getDoc },
+        );
       }
     }
   }

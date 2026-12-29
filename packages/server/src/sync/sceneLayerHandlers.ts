@@ -8,6 +8,7 @@ import type {
   WallSegment,
 } from "@rollforge/protocol";
 import type { SceneDoc, SceneState } from "./sceneState";
+import { emitSceneEventToWorld } from "../security/redaction";
 
 export interface SceneLayerHandlerDeps {
   io: SocketIOServer;
@@ -16,9 +17,15 @@ export interface SceneLayerHandlerDeps {
   role: UserRole | null;
   isGM: boolean;
   state: SceneState;
+  gateSceneActive?: boolean | undefined;
 }
 
-function broadcastSceneUpdated(io: SocketIOServer, scene: SceneDoc): void {
+function broadcastSceneUpdated(
+  io: SocketIOServer,
+  scene: SceneDoc,
+  state: SceneState,
+  gateSceneActive?: boolean,
+): void {
   const ev: SceneUpdatedEvent = {
     type: "SceneUpdated",
     sceneId: scene.id,
@@ -30,13 +37,16 @@ function broadcastSceneUpdated(io: SocketIOServer, scene: SceneDoc): void {
       : {}),
     _rev: scene._rev,
   };
-  io.to("world").emit("event", ev);
+  emitSceneEventToWorld(io, ev, {
+    activeSceneId: state.getActiveSceneId(),
+    gateSceneActive: Boolean(gateSceneActive),
+  });
 }
 
 const GM_ONLY_TARGETS = new Set(["tiles", "fog", "walls", "lights"]);
 
 export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDeps): boolean {
-  const { io, socket, userId, role, isGM, state } = deps;
+  const { io, socket, userId, role, isGM, state, gateSceneActive } = deps;
 
   switch (intent.type) {
     case "PingCanvas": {
@@ -56,6 +66,12 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
         userId,
         role,
         ...(isGM && intent.pull ? { pull: true } : {}),
+        ...(isGM &&
+        intent.pull &&
+        typeof intent.zoom === "number" &&
+        Number.isFinite(intent.zoom)
+          ? { zoom: Math.max(0.1, Math.min(4, intent.zoom)) }
+          : {}),
       };
       io.to(`scene:${intent.sceneId}`).emit("event", ev);
       return true;
@@ -84,7 +100,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
           revealed: [...prevFog.revealed, intent.item as any],
         };
         const updated = state.patchSceneSystem(intent.sceneId, { fog: nextFog });
-        if (updated) broadcastSceneUpdated(io, updated);
+        if (updated) broadcastSceneUpdated(io, updated, state, gateSceneActive);
         return true;
       }
 
@@ -97,7 +113,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
       const updated = state.patchSceneSystem(intent.sceneId, {
         [key]: [...existing, stamped],
       } as Partial<SceneSystem>);
-      if (updated) broadcastSceneUpdated(io, updated);
+      if (updated) broadcastSceneUpdated(io, updated, state, gateSceneActive);
       return true;
     }
 
@@ -118,7 +134,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
           revealed: prevFog.revealed.filter((s) => s.id !== intent.itemId),
         };
         const updated = state.patchSceneSystem(intent.sceneId, { fog: nextFog });
-        if (updated) broadcastSceneUpdated(io, updated);
+        if (updated) broadcastSceneUpdated(io, updated, state, gateSceneActive);
         return true;
       }
 
@@ -133,7 +149,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
       const updated = state.patchSceneSystem(intent.sceneId, {
         [key]: existing.filter((x) => x.id !== intent.itemId),
       } as Partial<SceneSystem>);
-      if (updated) broadcastSceneUpdated(io, updated);
+      if (updated) broadcastSceneUpdated(io, updated, state, gateSceneActive);
       return true;
     }
 
@@ -148,7 +164,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
         return true;
       }
       const updated = state.patchSceneSystem(intent.sceneId, intent.patch);
-      if (updated) broadcastSceneUpdated(io, updated);
+      if (updated) broadcastSceneUpdated(io, updated, state, gateSceneActive);
       return true;
     }
 
@@ -185,7 +201,7 @@ export function handleSceneLayerIntent(intent: Intent, deps: SceneLayerHandlerDe
         w.id === intent.wallId ? { ...w, door: nextDoor } : w,
       );
       const updated = state.patchSceneSystem(intent.sceneId, { walls: nextWalls });
-      if (updated) broadcastSceneUpdated(io, updated);
+      if (updated) broadcastSceneUpdated(io, updated, state, gateSceneActive);
       return true;
     }
 

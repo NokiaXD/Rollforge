@@ -12,6 +12,7 @@ import {
   FolderDeletedEvent,
   FolderUpdatedEvent,
   Intent,
+  type IntentAck,
   OwnershipLevel,
   SceneCreatedEvent,
   SceneDeletedEvent,
@@ -29,7 +30,24 @@ import type { SceneState, TokenRecord } from "./sceneState";
 import type { ChatStore } from "../db/chatStore";
 import type { DocumentStore } from "../db/documentStore";
 import { updateDocumentWithHooks } from "../db/documentOperations";
-import { authorize, authorizeAction, canRollAsCharacter } from "../security/authorize";
+import {
+  authorizeAction,
+  canRollAsCharacter,
+  levelSatisfies,
+  requiredLevelFor,
+  type ActionType,
+} from "../security/authorize";
+import {
+  effectiveTokenOwnershipLevel,
+  emitFolderEventToWorld,
+  emitSceneEventToWorld,
+  emitTokenCreatedToScene,
+  emitTokenUpdatedToScene,
+  redactCombatDocForRecipient,
+  redactSceneSystemForRecipient,
+  redactTokenForRecipient,
+} from "../security/redaction";
+import type { CombatDoc, CombatSystem } from "@rollforge/protocol";
 import { resolveChatMessage } from "../chat/resolve";
 import { MAX_LEN_MESSAGE, HISTORY_PAGE } from "../dice/adapter";
 import type { UsersStore } from "../auth/usersStore";
@@ -40,6 +58,9 @@ import { handleCombatIntent } from "./combatHandlers";
 import { handleSceneLayerIntent } from "./sceneLayerHandlers";
 import { createAudioState, handleCampaignIntent } from "./campaignHandlers";
 import { movementBlockedByWall } from "./wallCollision";
+import { nextNpcTokenName } from "./tokenNaming";
+import { findDangerousPayloadIssue } from "../security/inputGuard";
+import { VERSION } from "../version";
 
 export interface SyncDeps {
   state: SceneState;
@@ -122,12 +143,13 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
       const history: ChatHistoryEvent = { type: "ChatHistory", messages };
       socket.emit("chatHistory", history);
     }
-    socket.emit("you", { userId, role, username });
+    socket.emit("you", { userId, role, username, coreVersion: VERSION });
     socket.emit("event", {
       type: "ActiveSceneChanged",
       sceneId: state.getActiveSceneId(),
     } satisfies ActiveSceneChangedEvent);
     for (const folder of state.listFolders()) {
+      if (gateSceneActive && !isGM && folder.system.scope === "Scene") continue;
       socket.emit("event", {
         type: "FolderCreated",
         folderId: folder.id,
@@ -143,12 +165,14 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         state: { ambient: { ...audioState.ambient } },
       });
     }
+    const activeSceneId = state.getActiveSceneId();
     for (const scene of state.listScenes()) {
+      if (gateSceneActive && !isGM && scene.id !== activeSceneId) continue;
       socket.emit("event", {
         type: "SceneCreated",
         sceneId: scene.id,
         name: scene.name,
-        system: scene.system,
+        system: redactSceneSystemForRecipient(scene.system, isGM),
         ...(scene.img !== undefined ? { img: scene.img } : {}),
         ...(scene.system.folder !== undefined && scene.system.folder !== null ? { folder: scene.system.folder } : {}),
         _rev: scene._rev,
@@ -165,9 +189,18 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         }) => void,
       ) => {
         if (typeof sceneId !== "string" || !sceneId) return;
+        if (gateSceneActive && !isGM && sceneId !== state.getActiveSceneId()) {
+          ack?.({ tokens: [], targets: {} });
+          return;
+        }
         socket.join(`scene:${sceneId}`);
+        const getDoc = documents ? (pid: string) => documents.getById(pid) : undefined;
+        const rawTokens = state.getSceneTokens(sceneId, isGM);
+        const visibleTokens = rawTokens
+          .map((t) => redactTokenForRecipient(t, { userId, isGM }, getDoc))
+          .filter((t): t is TokenRecord => t !== null);
         ack?.({
-          tokens: state.getSceneTokens(sceneId, isGM),
+          tokens: visibleTokens,
           targets: state.getSceneTargets(sceneId, isGM),
         });
       },
@@ -208,20 +241,45 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         actorDoc ? { ...actorDoc.ownership } : undefined,
       );
       if (actorDoc) {
+        const hasPlayerOwner = Object.entries(actorDoc.ownership ?? {}).some(
+          ([k, v]) => k !== "default" && v === "OWNER",
+        );
+        const tokenName = hasPlayerOwner
+          ? actorDoc.name
+          : nextNpcTokenName(
+              actorDoc.name,
+              state
+                .getSceneTokens(payload.sceneId, true)
+                .filter((t) => t.id !== id && typeof t.name === "string")
+                .map((t) => t.name as string),
+            );
         token =
           state.updateToken(id, {
             actorId: actorDoc.id,
-            name: actorDoc.name,
+            name: tokenName,
             ...(actorDoc.img !== undefined ? { img: actorDoc.img } : {}),
           }) ?? token;
       }
-      io.to(`scene:${payload.sceneId}`).emit("tokenCreated", token);
+      emitTokenCreatedToScene(io, payload.sceneId, token, {
+        getDoc: documents ? (pid) => documents.getById(pid) : undefined,
+      });
     });
 
-    socket.on("intent", (intent: Intent) => {
-      if (!intent || typeof intent !== "object" || typeof (intent as any).type !== "string") return;
+    socket.on("intent", (intent: Intent, ack?: (res: IntentAck) => void) => {
+      const reply = typeof ack === "function" ? ack : null;
+      if (!intent || typeof intent !== "object" || typeof (intent as any).type !== "string") {
+        reply?.({ ok: false, reason: "invalid" });
+        return;
+      }
+      if (findDangerousPayloadIssue(intent)) {
+        reply?.({ ok: false, reason: "invalid" });
+        return;
+      }
       if (intent.type === "SendChatMessage") {
-        if (!chatStore) return;
+        if (!chatStore) {
+          reply?.({ ok: false, reason: "invalid" });
+          return;
+        }
         void processChat(
           io,
           socket,
@@ -242,6 +300,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
           extensionManager,
           hooks
         );
+        reply?.({ ok: true });
         return;
       }
       void handleCombatIntent(intent, {
@@ -255,7 +314,10 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
         chatStore,
         hooks,
       }).then((handled) => {
-        if (handled) return;
+        if (handled) {
+          reply?.({ ok: true });
+          return;
+        }
         if (
           handleSceneLayerIntent(intent, {
             io,
@@ -264,8 +326,10 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
             role,
             isGM,
             state,
+            gateSceneActive,
           })
         ) {
+          reply?.({ ok: true });
           return;
         }
         if (
@@ -279,6 +343,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
             audioState,
           })
         ) {
+          reply?.({ ok: true });
           return;
         }
         handleIntent(
@@ -294,6 +359,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
           documents,
           extensionManager
         );
+        reply?.({ ok: true });
       });
     });
 
@@ -482,16 +548,75 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
-      if (!state.getScene(intent.sceneId)) {
+      const nextScene = state.getScene(intent.sceneId);
+      if (!nextScene) {
         socket.emit("intentRejected", { intent, reason: "not-found" });
         return;
       }
+      const prevSceneId = state.getActiveSceneId();
       state.setActiveSceneId(intent.sceneId);
       const ev: ActiveSceneChangedEvent = {
         type: "ActiveSceneChanged",
         sceneId: intent.sceneId,
       };
-      io.emit("event", ev);
+      if (!gateSceneActive || prevSceneId === intent.sceneId) {
+        io.emit("event", ev);
+        return;
+      }
+      const getDoc = documents ? (pid: string) => documents.getById(pid) : undefined;
+      const combats = documents ? documents.getByType<CombatSystem>("Combat") : [];
+      const prevCombat = combats.find((c) => c.system.sceneId === prevSceneId && c.system.active) ?? null;
+      const nextCombat = combats.find((c) => c.system.sceneId === intent.sceneId && c.system.active) ?? null;
+
+      for (const sock of io.sockets.sockets.values()) {
+        const sockIsGm = isGmRole(sock.data.role);
+        const sockUserId = (sock.data.userId as string | undefined) ?? `user-${sock.id}`;
+        if (sockIsGm) {
+          sock.emit("event", ev);
+          continue;
+        }
+        // Purge previous scene room, targets, map, and active combat for players
+        sock.leave(`scene:${prevSceneId}`);
+        for (const cleared of state.clearUserTargets(sockUserId, prevSceneId)) {
+          io.to(`scene:${cleared.sceneId}`).emit("event", {
+            type: "TargetsUpdated",
+            sceneId: cleared.sceneId,
+            userId: cleared.userId,
+            tokenIds: [],
+          } satisfies TargetsUpdatedEvent);
+        }
+        sock.emit("event", { type: "SceneDeleted", sceneId: prevSceneId } satisfies SceneDeletedEvent);
+        sock.emit("event", {
+          type: "SceneCreated",
+          sceneId: nextScene.id,
+          name: nextScene.name,
+          system: redactSceneSystemForRecipient(nextScene.system, false),
+          ...(nextScene.img !== undefined ? { img: nextScene.img } : {}),
+          ...(nextScene.system.folder !== undefined && nextScene.system.folder !== null
+            ? { folder: nextScene.system.folder }
+            : {}),
+          _rev: nextScene._rev,
+        } satisfies SceneCreatedEvent);
+        sock.emit("event", ev);
+        if (prevCombat) {
+          sock.emit("event", { type: "DocumentDeleted", id: prevCombat.id });
+        }
+        if (nextCombat) {
+          const redactedCombat = redactCombatDocForRecipient(
+            nextCombat as CombatDoc,
+            { userId: sockUserId, isGM: false },
+            {
+              activeSceneId: intent.sceneId,
+              gateSceneActive: true,
+              getToken: (tid) => state.getToken(tid) ?? null,
+              getDoc,
+            },
+          );
+          if (redactedCombat) {
+            sock.emit("event", { type: "DocumentCreated", document: redactedCombat });
+          }
+        }
+      }
       return;
     }
     case "CreateScene": {
@@ -524,7 +649,7 @@ export function handleIntent(
         ...(created.system.folder !== undefined && created.system.folder !== null ? { folder: created.system.folder } : {}),
         _rev: created._rev,
       };
-      io.emit("event", ev);
+      emitSceneEventToWorld(io, ev, { activeSceneId: state.getActiveSceneId(), gateSceneActive });
       return;
     }
     case "UpdateScene": {
@@ -557,7 +682,7 @@ export function handleIntent(
         ...(updated.system.folder !== undefined && updated.system.folder !== null ? { folder: updated.system.folder } : {}),
         _rev: updated._rev,
       };
-      io.emit("event", ev);
+      emitSceneEventToWorld(io, ev, { activeSceneId: state.getActiveSceneId(), gateSceneActive });
       return;
     }
     case "DeleteScene": {
@@ -608,7 +733,7 @@ export function handleIntent(
         ...(updated.system.folder !== undefined && updated.system.folder !== null ? { folder: updated.system.folder } : {}),
         _rev: updated._rev,
       };
-      io.emit("event", ev);
+      emitSceneEventToWorld(io, ev, { activeSceneId: state.getActiveSceneId(), gateSceneActive });
       return;
     }
     case "CreateFolder": {
@@ -636,7 +761,7 @@ export function handleIntent(
         ...(created.system.parent !== undefined ? { parent: created.system.parent } : {}),
         _rev: created._rev,
       };
-      io.emit("event", ev);
+      emitFolderEventToWorld(io, ev, { scope: created.system.scope, gateSceneActive });
       return;
     }
     case "UpdateFolder": {
@@ -662,7 +787,7 @@ export function handleIntent(
         ...(updated.system.parent !== undefined ? { parent: updated.system.parent } : {}),
         _rev: updated._rev,
       };
-      io.emit("event", ev);
+      emitFolderEventToWorld(io, ev, { scope: updated.system.scope, gateSceneActive });
       return;
     }
     case "DeleteFolder": {
@@ -682,7 +807,7 @@ export function handleIntent(
       }
       for (const fid of deletedFolders) {
         const ev: FolderDeletedEvent = { type: "FolderDeleted", folderId: fid };
-        io.emit("event", ev);
+        emitFolderEventToWorld(io, ev, { scope: targetFolder?.system.scope, gateSceneActive });
       }
       for (const folder of reparentedFolders) {
         const ev: FolderUpdatedEvent = {
@@ -693,7 +818,7 @@ export function handleIntent(
           ...(folder.system.parent !== undefined ? { parent: folder.system.parent } : {}),
           _rev: folder._rev,
         };
-        io.emit("event", ev);
+        emitFolderEventToWorld(io, ev, { scope: folder.system.scope, gateSceneActive });
       }
       for (const scene of orphanedScenes) {
         const ev: SceneUpdatedEvent = {
@@ -705,7 +830,7 @@ export function handleIntent(
           ...(scene.system.folder !== undefined && scene.system.folder !== null ? { folder: scene.system.folder } : {}),
           _rev: scene._rev,
         };
-        io.emit("event", ev);
+        emitSceneEventToWorld(io, ev, { activeSceneId: state.getActiveSceneId(), gateSceneActive });
       }
       if (documents && targetFolder?.system.scope !== "compendium") {
         const orphanedDocs = documents.getByFolder(intent.folderId);
@@ -741,7 +866,7 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
         return;
       }
-      if (!authorize(userId, "AcquireDragLock", tokenOwnershipDoc(token), isGM)) {
+      if (!authorizeTokenAction(userId, "AcquireDragLock", token, isGM, documents)) {
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
@@ -766,7 +891,7 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
         return;
       }
-      if (!authorize(userId, "ReleaseDragLock", tokenOwnershipDoc(token), isGM)) {
+      if (!authorizeTokenAction(userId, "ReleaseDragLock", token, isGM, documents)) {
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
@@ -789,7 +914,7 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
         return;
       }
-      if (!authorize(userId, "MoveToken", tokenOwnershipDoc(token), isGM)) {
+      if (!authorizeTokenAction(userId, "MoveToken", token, isGM, documents)) {
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
@@ -863,7 +988,7 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
         return;
       }
-      if (!authorize(userId, "MoveToken", tokenOwnershipDoc(token), isGM)) {
+      if (!authorizeTokenAction(userId, "MoveToken", token, isGM, documents)) {
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
@@ -922,17 +1047,16 @@ export function handleIntent(
         return;
       }
 
-      const ev: TokenUpdatedEvent = {
-        type: "TokenUpdated",
-        sceneId: token.sceneId,
-        tokenId: intent.tokenId,
-        patch: {
+      emitTokenUpdatedToScene(
+        io,
+        token,
+        updated,
+        {
           actorId: patch.actorId ?? null,
           bars: patch.bars ?? null,
         },
-        _rev: updated._rev,
-      };
-      io.to(`scene:${token.sceneId}`).emit("event", ev);
+        { getDoc: documents ? (pid) => documents.getById(pid) : undefined },
+      );
       return;
     }
     case "UpdateToken": {
@@ -945,7 +1069,7 @@ export function handleIntent(
         socket.emit("intentRejected", { intent, reason: "not-in-active-scene" });
         return;
       }
-      if (!authorize(userId, "MoveToken", tokenOwnershipDoc(token), isGM)) {
+      if (!authorizeTokenAction(userId, "MoveToken", token, isGM, documents)) {
         socket.emit("intentRejected", { intent, reason: "forbidden" });
         return;
       }
@@ -1267,15 +1391,9 @@ export function handleIntent(
       }
       const nowHidden = Boolean(updated.hidden);
 
-      const ev: TokenUpdatedEvent = {
-        type: "TokenUpdated",
-        sceneId: token.sceneId,
-        tokenId: intent.tokenId,
-        patch: cleanPatch,
-        _rev: updated._rev,
-      };
+      const getDoc = documents ? (pid: string) => documents.getById(pid) : undefined;
       if (!wasHidden && nowHidden) {
-        emitToScene(io, token.sceneId, "event", ev, true);
+        emitTokenUpdatedToScene(io, token, updated, cleanPatch, { getDoc, gmOnly: true });
         emitToScene(
           io,
           token.sceneId,
@@ -1298,10 +1416,10 @@ export function handleIntent(
           emitTargetsToScene(io, state, ch.sceneId, ch.userId, ch.tokenIds);
         }
       } else if (wasHidden && !nowHidden) {
-        emitToScene(io, token.sceneId, "event", ev, true);
-        emitToScene(io, token.sceneId, "tokenCreated", updated, false, true);
+        emitTokenUpdatedToScene(io, token, updated, cleanPatch, { getDoc, gmOnly: true });
+        emitTokenCreatedToScene(io, token.sceneId, updated, { getDoc, skipGm: true });
       } else {
-        emitToScene(io, token.sceneId, "event", ev, nowHidden);
+        emitTokenUpdatedToScene(io, token, updated, cleanPatch, { getDoc, gmOnly: nowHidden });
       }
       return;
     }
@@ -1396,17 +1514,15 @@ function consumeBucket(buckets: Map<string, ClientMoveBucket>, userId: string, c
   return true;
 }
 
-// authorize() only reads doc.ownership; defer trimming tokenOwnershipDoc synthetic fields until authorize signature grows.
-function tokenOwnershipDoc(token: TokenRecord): Document<unknown> {
-  return {
-    id: token.id,
-    type: "Token",
-    name: token.id,
-    system: { sceneId: token.sceneId, x: token.x, y: token.y, w: token.w, h: token.h },
-    flags: {},
-    ownership: token.ownership,
-    schemaVersion: 0,
-    migrationStatus: "ok",
-    _rev: token._rev,
-  };
+function authorizeTokenAction(
+  userId: string,
+  action: ActionType,
+  token: TokenRecord,
+  isGM: boolean,
+  documents?: DocumentStore | null,
+): boolean {
+  if (isGM) return true;
+  const getDoc = documents ? (pid: string) => documents.getById(pid) : undefined;
+  const level = effectiveTokenOwnershipLevel(userId, token, false, getDoc);
+  return levelSatisfies(level, requiredLevelFor(action));
 }

@@ -10,6 +10,8 @@ import {
 import { basename, join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomBytes } from "node:crypto";
+import { CORE_SCHEMA_VERSION } from "./connection";
+import { VERSION } from "../version";
 import { gunzipSync, gzipSync } from "node:zlib";
 import type { Database as DB } from "better-sqlite3";
 
@@ -106,8 +108,14 @@ export function decodeTar(buf: Buffer): TarEntry[] {
   return entries;
 }
 
+export interface WorldArchiveManifest {
+  coreVersion: string;
+  coreSchemaVersion: number;
+  exportedAt: number;
+}
+
 function isSafeArchivePath(name: string): boolean {
-  if (name === "world.db") return true;
+  if (name === "world.db" || name === "manifest.json") return true;
   if (!name.startsWith("assets/")) return false;
   const file = name.slice("assets/".length);
   return file.length > 0 && !file.includes("/") && !file.includes("\\") && file !== "." && file !== "..";
@@ -118,7 +126,15 @@ export async function packWorldArchive(db: DB, uploadsDir: string): Promise<Buff
   try {
     await db.backup(tmpFile);
     const dbBytes = readFileSync(tmpFile);
-    const entries: TarEntry[] = [{ name: "world.db", data: dbBytes }];
+    const manifest: WorldArchiveManifest = {
+      coreVersion: VERSION,
+      coreSchemaVersion: CORE_SCHEMA_VERSION,
+      exportedAt: Date.now(),
+    };
+    const entries: TarEntry[] = [
+      { name: "manifest.json", data: Buffer.from(JSON.stringify(manifest, null, 2), "utf8") },
+      { name: "world.db", data: dbBytes },
+    ];
 
     if (existsSync(uploadsDir)) {
       for (const file of readdirSync(uploadsDir)) {
@@ -138,6 +154,7 @@ export async function packWorldArchive(db: DB, uploadsDir: string): Promise<Buff
 export interface UnpackWorldResult {
   dbBytes: Buffer;
   assets: Array<{ filename: string; data: Buffer }>;
+  manifest?: WorldArchiveManifest | undefined;
 }
 
 export function parseWorldArchive(archiveGz: Buffer): UnpackWorldResult {
@@ -145,13 +162,36 @@ export function parseWorldArchive(archiveGz: Buffer): UnpackWorldResult {
   const entries = decodeTar(tarBuf);
 
   let dbBytes: Buffer | null = null;
+  let manifest: WorldArchiveManifest | undefined;
   const assets: Array<{ filename: string; data: Buffer }> = [];
 
   for (const entry of entries) {
     if (!isSafeArchivePath(entry.name)) {
       throw new Error(`unsafe-archive-path:${entry.name}`);
     }
-    if (entry.name === "world.db") {
+    if (entry.name === "manifest.json") {
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(entry.data.toString("utf8"));
+      } catch {
+        throw new Error("invalid-manifest");
+      }
+      if (parsed && typeof parsed === "object") {
+        const m = parsed as Partial<WorldArchiveManifest>;
+        if (
+          typeof m.coreSchemaVersion === "number" &&
+          m.coreSchemaVersion > CORE_SCHEMA_VERSION
+        ) {
+          throw new Error(`schema-too-new:${m.coreSchemaVersion}`);
+        }
+        manifest = {
+          coreVersion: typeof m.coreVersion === "string" ? m.coreVersion : "unknown",
+          coreSchemaVersion:
+            typeof m.coreSchemaVersion === "number" ? m.coreSchemaVersion : CORE_SCHEMA_VERSION,
+          exportedAt: typeof m.exportedAt === "number" ? m.exportedAt : 0,
+        };
+      }
+    } else if (entry.name === "world.db") {
       if (
         entry.data.length < SQLITE_MAGIC.length ||
         entry.data.subarray(0, SQLITE_MAGIC.length).toString("ascii") !== SQLITE_MAGIC
@@ -168,7 +208,7 @@ export function parseWorldArchive(archiveGz: Buffer): UnpackWorldResult {
     throw new Error("missing-world-db");
   }
 
-  return { dbBytes, assets };
+  return { dbBytes, assets, ...(manifest ? { manifest } : {}) };
 }
 
 export function writeUnpackedWorld(
