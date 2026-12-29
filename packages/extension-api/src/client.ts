@@ -20,7 +20,14 @@ import { deepFreeze, type ExtensionsRegistryAPI } from "./server";
 
 export interface ClientDocumentsAPI {
   get<T extends Document = Document>(id: string): T | null;
-  subscribe<T extends Document = Document>(id: string, fn: (doc: T) => void): () => void;
+  subscribe<T extends Document = Document, TSlice = T>(
+    id: string,
+    fn: (value: TSlice) => void,
+    opts?: {
+      select?: (doc: T) => TSlice;
+      equals?: (a: TSlice, b: TSlice) => boolean;
+    },
+  ): () => void;
   //  Paso 16 — typed write surface. Rejects with DocumentUpdateRejection;
   // `.reason` discriminates between forbidden / stale-rev / migration-blocked /
   // extension-not-ready / not-found / network-error. bootstrap.ts owns the
@@ -28,7 +35,7 @@ export interface ClientDocumentsAPI {
   update<T extends Document = Document>(
     id: string,
     patch: Partial<T>,
-    opts?: { unlockCompendium?: boolean },
+    opts?: { unlockCompendium?: boolean; expectedRev?: number },
   ): Promise<T>;
   //  Paso 18 — list by type, from the same signal store `get` reads. The
   //  missing counterpart to the server's DocumentsAPI (which also had no
@@ -523,6 +530,10 @@ export interface ClientTokenHudRegistration {
 }
 
 export interface ClientKeybindingRegistration {
+  id?: string;
+  label?: string;
+  category?: "canvas" | "navigation" | "combat" | "extension";
+  when?: () => boolean;
   key: string;
   ctrl?: boolean;
   shift?: boolean;

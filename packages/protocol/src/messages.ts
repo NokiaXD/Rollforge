@@ -33,3 +33,7 @@ export interface IntentRejectedMessage {
   intent: Intent;
   reason: IntentRejectReason | (string & {});
 }
+
+export type IntentAck =
+  | { ok: true; data?: unknown }
+  | { ok: false; reason: IntentRejectReason | (string & {}) };

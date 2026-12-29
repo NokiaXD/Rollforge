@@ -42,3 +42,50 @@ export function validateMigrationChain(
   }
   return null;
 }
+
+/**
+ * Preserves top-level keys of `fromSystem` that disappeared in `toSystem`
+ * inside `flags["core.retired"][stepKey]`, without altering the migrated
+ * `TSystem` shape.
+ */
+export function archiveRetiredFields(
+  fromSystem: unknown,
+  toSystem: unknown,
+  flags: Record<string, unknown>,
+  stepKey: string,
+): Record<string, unknown> {
+  if (
+    !fromSystem ||
+    typeof fromSystem !== "object" ||
+    Array.isArray(fromSystem) ||
+    !toSystem ||
+    typeof toSystem !== "object" ||
+    Array.isArray(toSystem)
+  ) {
+    return flags;
+  }
+  const fromRec = fromSystem as Record<string, unknown>;
+  const toRec = toSystem as Record<string, unknown>;
+  const retired: Record<string, unknown> = {};
+  let found = false;
+  for (const key of Object.keys(fromRec)) {
+    if (!(key in toRec) && fromRec[key] !== undefined) {
+      retired[key] = fromRec[key];
+      found = true;
+    }
+  }
+  if (!found) return flags;
+  const existingVault =
+    flags["core.retired"] &&
+    typeof flags["core.retired"] === "object" &&
+    !Array.isArray(flags["core.retired"])
+      ? (flags["core.retired"] as Record<string, unknown>)
+      : {};
+  return {
+    ...flags,
+    "core.retired": {
+      ...existingVault,
+      [stepKey]: retired,
+    },
+  };
+}

@@ -6,7 +6,10 @@ import { HooksEngine } from "./hooks";
 function makeApi(): ClientExtensionAPI {
   const documents: ClientDocumentsAPI = {
     get: <T extends { id: string } = never>(_id: string) => null as T | null,
-    subscribe: <T extends { id: string } = never>(_id: string, _fn: (doc: T) => void) => () => {},
+    subscribe: <T extends { id: string } = never, TSlice = T>(
+      _id: string,
+      _fn: (value: TSlice) => void,
+    ) => () => {},
     update: async <T extends { id: string } = never>(_id: string, _patch: Partial<T>) => ({}) as T,
     list: <T extends { id: string } = never>(_type: string) => [] as readonly T[],
     create: async <T extends { id: string } = never>(_input: Omit<T, "_rev" | "schemaVersion">) =>

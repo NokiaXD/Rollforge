@@ -433,6 +433,7 @@ export interface PingCanvasIntent {
   x: number;
   y: number;
   pull?: boolean;
+  zoom?: number;
 }
 
 export type SceneAnnotationTarget =
@@ -740,6 +741,7 @@ export interface CanvasPingEvent {
   userId: string;
   role: UserRole | null;
   pull?: boolean;
+  zoom?: number;
 }
 
 export interface TargetsUpdatedEvent {
