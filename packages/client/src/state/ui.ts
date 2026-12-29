@@ -152,6 +152,8 @@ export interface SceneAlignmentPreview {
 }
 
 export const sceneAlignmentPreview = signal<SceneAlignmentPreview | null>(null);
+export const sceneAlignmentInteractive = signal<boolean>(false);
+export const sceneAlignmentOffsetOverride = signal<{ x: number; y: number } | null>(null);
 
 export type FolderFormContext = { folderId: string };
 

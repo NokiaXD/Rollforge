@@ -13,6 +13,7 @@ import type { Viewport } from "pixi-viewport";
 
 import type { Viewport } from "pixi-viewport";
 import type { CanvasLayers } from "./layers";
+import { runLayerSafe } from "./safeRender";
 
 let current: Viewport | null = null;
 let currentLayers: CanvasLayers | null = null;
@@ -32,11 +33,11 @@ export function setLayers(layers: CanvasLayers | null): void {
 
 export function onViewportReady(cb: (vp: Viewport) => void): void {
   ready.add(cb);
-  if (current) cb(current);
+  if (current) runLayerSafe("extension:onReady", () => cb(current!));
 }
 
 export function setViewport(vp: Viewport | null): void {
   current = vp;
   if (!vp) return;
-  for (const cb of [...ready]) cb(vp);
+  for (const cb of [...ready]) runLayerSafe("extension:onReady", () => cb(vp));
 }

@@ -10,6 +10,7 @@ import {
 import { currentUser } from "../state/auth";
 import { documents } from "../state/documents";
 import { sendIntent } from "../net/socket";
+import { registerKeybinding } from "../extensions/clientKeybindings";
 
 function uid(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
@@ -22,6 +23,8 @@ export class CanvasToolsController {
   private startPt: { x: number; y: number } | null = null;
   private freehandPts: Array<{ x: number; y: number }> = [];
   private activeMode: string | null = null;
+  private offDeleteKey: () => void;
+  private offBackspaceKey: () => void;
 
   constructor(viewport: Viewport, previewLayer: Container) {
     this.viewport = viewport;
@@ -30,25 +33,8 @@ export class CanvasToolsController {
     this.previewLayer.addChild(this.previewGfx);
 
     this.viewport.on("pointerdown", this.onPointerDown);
-    window.addEventListener("keydown", this.onKeyDown);
-  }
-
-  destroy(): void {
-    this.viewport.off("pointerdown", this.onPointerDown);
-    this.viewport.off("pointermove", this.onPointerMove);
-    this.viewport.off("pointerup", this.onPointerUp);
-    this.viewport.off("pointerupoutside", this.onPointerUp);
-    window.removeEventListener("keydown", this.onKeyDown);
-    this.previewLayer.removeChild(this.previewGfx);
-    this.previewGfx.destroy();
-  }
-
-  private onKeyDown = (e: KeyboardEvent) => {
-    const tag = (e.target as HTMLElement | null)?.tagName;
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (e.target as HTMLElement | null)?.isContentEditable) {
-      return;
-    }
-    if ((e.key === "Delete" || e.key === "Backspace") && currentUser.value?.role === "GM") {
+    const deleteSelectedTokens = () => {
+      if (currentUser.value?.role !== "GM") return;
       if (activeCanvasTool.value === "tiles") return;
       const sel = selectedTokenIds.value;
       if (sel.size === 0) return;
@@ -56,8 +42,33 @@ export class CanvasToolsController {
         sendIntent({ type: "DeleteToken", sceneId: currentSceneId.value, tokenId });
       }
       selectedTokenIds.value = new Set();
-    }
-  };
+    };
+    this.offDeleteKey = registerKeybinding({
+      id: "canvas.deleteSelectedTokens",
+      label: "Eliminar tokens seleccionados",
+      category: "canvas",
+      key: "Delete",
+      handler: deleteSelectedTokens,
+    });
+    this.offBackspaceKey = registerKeybinding({
+      id: "canvas.deleteSelectedTokens.backspace",
+      label: "Eliminar tokens seleccionados",
+      category: "canvas",
+      key: "Backspace",
+      handler: deleteSelectedTokens,
+    });
+  }
+
+  destroy(): void {
+    this.viewport.off("pointerdown", this.onPointerDown);
+    this.viewport.off("pointermove", this.onPointerMove);
+    this.viewport.off("pointerup", this.onPointerUp);
+    this.viewport.off("pointerupoutside", this.onPointerUp);
+    this.offDeleteKey();
+    this.offBackspaceKey();
+    this.previewLayer.removeChild(this.previewGfx);
+    this.previewGfx.destroy();
+  }
 
   private onPointerDown = (e: FederatedPointerEvent) => {
     if (e.button !== 0) return;

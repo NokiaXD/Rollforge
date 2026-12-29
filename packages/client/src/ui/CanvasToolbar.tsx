@@ -20,6 +20,7 @@ import { activeCanvasTool, currentSceneId, type CanvasTool } from "../state/scen
 import { currentUser } from "../state/auth";
 import { viewedScene } from "../state/scenes";
 import { sendIntent } from "../net/socket";
+import { getViewport } from "../canvas/currentViewport";
 
 interface ToolItem {
   id: CanvasTool;
@@ -168,6 +169,26 @@ export function CanvasToolbar() {
               </div>
             )}
           </div>
+          <button
+            type="button"
+            title="Traer jugadores a mi vista actual"
+            onClick={() => {
+              const vp = getViewport();
+              if (!vp) return;
+              const center = vp.center;
+              sendIntent({
+                type: "PingCanvas",
+                sceneId: currentSceneId.value,
+                x: center.x,
+                y: center.y,
+                zoom: vp.scale.x,
+                pull: true,
+              });
+            }}
+            class="rf-icon-btn grid h-10 w-10 shrink-0 place-items-center cursor-pointer"
+          >
+            <LuLocateFixed className="h-4 w-4" aria-hidden="true" />
+          </button>
           <button
             type="button"
             title="Limpiar dibujos y plantillas"

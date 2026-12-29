@@ -80,8 +80,13 @@ export function getInPath(obj: unknown, path: string): unknown {
   return cur;
 }
 
+const FORBIDDEN_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
 export function setInPath(obj: unknown, path: string, value: unknown): unknown {
   const parts = path.split(".");
+  if (parts.some((k) => FORBIDDEN_KEYS.has(k))) {
+    return obj && typeof obj === "object" ? structuredClone(obj) : {};
+  }
   const root = obj && typeof obj === "object" ? structuredClone(obj) : {};
   let cur: Record<string, unknown> | unknown[] = root as Record<string, unknown>;
   for (let i = 0; i < parts.length - 1; i++) {

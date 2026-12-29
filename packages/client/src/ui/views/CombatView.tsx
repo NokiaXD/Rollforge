@@ -56,7 +56,8 @@ export function CombatView() {
     if (!userId || !c.tokenId) return false;
     const tok = tokens.value.get(c.tokenId);
     if (!tok) return false;
-    return tok.ownerId === userId;
+    const level = tok.ownership?.[userId] ?? tok.ownership?.default ?? "NONE";
+    return level === "OWNER";
   };
 
   return (

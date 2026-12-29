@@ -13,6 +13,8 @@ import {
   openContextMenu,
   openOwnershipModal,
   openTokenConfigModal,
+  sceneAlignmentInteractive,
+  sceneAlignmentOffsetOverride,
   sceneAlignmentPreview,
   type ContextMenuItem,
 } from "../state/ui";
@@ -47,7 +49,8 @@ import { GlobalSearchModal } from "./GlobalSearchModal";
 import { MacroHotbar } from "./MacroHotbar";
 import { TokenHud } from "./TokenHud";
 import { TileHud } from "./TileHud";
-import { dispatchKeybinding } from "../extensions/clientKeybindings";
+import { dispatchKeybinding, registerKeybinding } from "../extensions/clientKeybindings";
+import { runLayerSafe } from "../canvas/safeRender";
 import { globalSearchOpen } from "../state/campaign";
 import { OwnershipModal } from "./OwnershipModal";
 import { TokenConfigModal } from "./TokenConfigModal";
@@ -90,28 +93,83 @@ export function App() {
   const status = authStatus.value;
   const [showTileDropHint, setShowTileDropHint] = useState(false);
 
-  // Global keyboard shortcuts (e.g. Ctrl+B for primary sidebar, Ctrl+Alt+B for chat sidebar)
+  // Global keyboard shortcuts (registered in clientKeybindings.ts)
   useEffect(() => {
     if (status !== "authenticated") return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    const offSearchCtrl = registerKeybinding({
+      id: "core.globalSearch",
+      label: "Búsqueda global",
+      category: "navigation",
+      key: "k",
+      ctrl: true,
+      ignoreInputs: false,
+      handler: (e) => {
         e.preventDefault();
         globalSearchOpen.value = !globalSearchOpen.value;
-        return;
-      }
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+      },
+    });
+    const offSearchMeta = registerKeybinding({
+      id: "core.globalSearch.meta",
+      label: "Búsqueda global",
+      category: "navigation",
+      key: "k",
+      meta: true,
+      ignoreInputs: false,
+      handler: (e) => {
         e.preventDefault();
-        if (e.altKey || e.shiftKey) {
-          toggleRightSidebar();
-        } else {
-          toggleLeftSidebar();
-        }
-        return;
-      }
+        globalSearchOpen.value = !globalSearchOpen.value;
+      },
+    });
+    const offLeftCtrl = registerKeybinding({
+      id: "core.toggleLeftSidebar",
+      label: "Alternar panel izquierdo",
+      category: "navigation",
+      key: "b",
+      ctrl: true,
+      ignoreInputs: false,
+      handler: (e) => {
+        e.preventDefault();
+        toggleLeftSidebar();
+      },
+    });
+    const offRightCtrlAlt = registerKeybinding({
+      id: "core.toggleRightSidebar.alt",
+      label: "Alternar panel derecho",
+      category: "navigation",
+      key: "b",
+      ctrl: true,
+      alt: true,
+      ignoreInputs: false,
+      handler: (e) => {
+        e.preventDefault();
+        toggleRightSidebar();
+      },
+    });
+    const offRightCtrlShift = registerKeybinding({
+      id: "core.toggleRightSidebar.shift",
+      label: "Alternar panel derecho",
+      category: "navigation",
+      key: "b",
+      ctrl: true,
+      shift: true,
+      ignoreInputs: false,
+      handler: (e) => {
+        e.preventDefault();
+        toggleRightSidebar();
+      },
+    });
+    const handleKeyDown = (e: KeyboardEvent) => {
       dispatchKeybinding(e);
     };
     window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      offSearchCtrl();
+      offSearchMeta();
+      offLeftCtrl();
+      offRightCtrlAlt();
+      offRightCtrlShift();
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, [status]);
 
   useEffect(() => {
@@ -159,15 +217,17 @@ export function App() {
         const offsetY = usePreview ? preview!.gridOffsetY : (scene?.system.grid.offsetY ?? 0);
         const alpha = usePreview ? preview!.gridAlpha : (scene?.system.grid.alpha ?? 0.6);
         ctx.viewport.resize(ctx.viewport.screenWidth, ctx.viewport.screenHeight, width, height);
-        if (grid) {
-          layers.background.removeChild(grid);
-          grid.destroy();
-        }
-        grid = drawGrid(layers.background, width, height, size, color, {
-          type,
-          offsetX,
-          offsetY,
-          alpha,
+        runLayerSafe("grid", () => {
+          if (grid) {
+            layers.background.removeChild(grid);
+            grid.destroy();
+          }
+          grid = drawGrid(layers.background, width, height, size, color, {
+            type,
+            offsetX,
+            offsetY,
+            alpha,
+          });
         });
       });
       disposers.push(offGrid);
@@ -192,36 +252,65 @@ export function App() {
           background = null;
         }
         const myToken = ++bgToken;
-        void drawBackground(layers.background, bg, w, h, {
-          offsetX,
-          offsetY,
-          scale,
-          fit,
-          backgroundColor,
-        }).then((handle) => {
-          if (myToken !== bgToken) {
-            handle?.destroy();
-            return;
-          }
-          background = handle;
+        runLayerSafe("background", () => {
+          void drawBackground(layers.background, bg, w, h, {
+            offsetX,
+            offsetY,
+            scale,
+            fit,
+            backgroundColor,
+          }).then((handle) => {
+            if (myToken !== bgToken) {
+              handle?.destroy();
+              return;
+            }
+            background = handle;
+          });
         });
       });
       disposers.push(offBg);
 
-      const tilesRenderer = new TilesRenderer(ctx.viewport, layers.tiles);
-      disposers.push(() => tilesRenderer.destroy());
-      const annotationsRenderer = new AnnotationsRenderer(layers.drawings, layers.templates);
-      disposers.push(() => annotationsRenderer.destroy());
-      const notesRenderer = new NotesRenderer(layers.notes);
-      disposers.push(() => notesRenderer.destroy());
+      runLayerSafe("tiles", () => {
+        const tilesRenderer = new TilesRenderer(ctx.viewport, layers.tiles);
+        disposers.push(() => tilesRenderer.destroy());
+      });
+      runLayerSafe("annotations", () => {
+        const annotationsRenderer = new AnnotationsRenderer(layers.drawings, layers.templates);
+        disposers.push(() => annotationsRenderer.destroy());
+      });
+      runLayerSafe("notes", () => {
+        const notesRenderer = new NotesRenderer(layers.notes);
+        disposers.push(() => notesRenderer.destroy());
+      });
       const renderer = new SceneRenderer(ctx.viewport, layers.tokens, sendIntent, layers.templates);
       disposers.push(() => renderer.destroy());
       const fogRenderer = new FogRenderer(layers.fog);
       disposers.push(() => fogRenderer.destroy());
-      const pingsRenderer = new PingsRenderer(ctx.viewport, layers.pings);
-      disposers.push(() => pingsRenderer.destroy());
+      runLayerSafe("pings", () => {
+        const pingsRenderer = new PingsRenderer(ctx.viewport, layers.pings);
+        disposers.push(() => pingsRenderer.destroy());
+      });
       const toolsController = new CanvasToolsController(ctx.viewport, layers.pings);
       disposers.push(() => toolsController.destroy());
+
+      // Interactive grid alignment click handler (active only when "Alinear en mapa" is toggled in SceneFormModal)
+      const onAlignClick = (e: MouseEvent) => {
+        if (e.button !== 0) return;
+        if (!sceneAlignmentInteractive.value) return;
+        const preview = sceneAlignmentPreview.value;
+        if (!preview || !preview.gridSize) return;
+        const rect = ctx.app.canvas.getBoundingClientRect();
+        if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+          return;
+        }
+        const world = ctx.viewport.toWorld({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+        const gs = preview.gridSize;
+        const ox = Math.round(((world.x % gs) + gs) % gs);
+        const oy = Math.round(((world.y % gs) + gs) % gs);
+        sceneAlignmentOffsetOverride.value = { x: ox, y: oy };
+      };
+      ctx.app.canvas.addEventListener("mousedown", onAlignClick);
+      disposers.push(() => ctx.app.canvas.removeEventListener("mousedown", onAlignClick));
 
       //  Publishes the viewport & layers to the extension host (canvas/currentViewport.ts).
       //  Cleared in cleanup so extensions don't read a destroyed Pixi instance.

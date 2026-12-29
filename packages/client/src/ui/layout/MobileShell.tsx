@@ -51,13 +51,17 @@ export function MobileShell() {
         closeMobileSheet();
       },
     },
-    {
-      id: "scenes",
-      label: "Mapa",
-      icon: LuMap,
-      active: activeSheet === "scenes",
-      action: () => openMobileSheet("scenes"),
-    },
+    ...(isGM
+      ? [
+          {
+            id: "scenes",
+            label: "Mapa",
+            icon: LuMap,
+            active: activeSheet === "scenes",
+            action: () => openMobileSheet("scenes"),
+          },
+        ]
+      : []),
     {
       id: "actors",
       label: "PJs",

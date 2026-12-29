@@ -3,7 +3,7 @@ import { effect } from "@preact/signals";
 import type { FogShape, SceneLight, WallSegment } from "@rollforge/protocol";
 import { viewedScene } from "../state/scenes";
 import { currentUser } from "../state/auth";
-import { myUserId, tokens } from "../state/scene";
+import { tokens } from "../state/scene";
 import { sendIntent } from "../net/socket";
 import { computeVisibilityPolygon } from "./visionRaycast";
 
@@ -25,7 +25,6 @@ export class FogRenderer {
     this.dispose = effect(() => {
       const scene = viewedScene.value;
       const isGM = currentUser.value?.role === "GM";
-      const me = myUserId.value;
       const tokenList = [...tokens.value.values()];
       this.render(
         scene?.id ?? "default",
@@ -34,7 +33,7 @@ export class FogRenderer {
         scene?.system.fog,
         scene?.system.walls ?? [],
         scene?.system.lights ?? [],
-        tokenList.filter((t) => t.vision?.enabled && (isGM || t.ownerId === me || !t.ownerId)),
+        tokenList.filter((t) => Boolean(t.vision?.enabled)),
         isGM,
       );
     });

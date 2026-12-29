@@ -24,7 +24,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
   const timerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || toast.persistent) return;
 
     timerRef.current = window.setTimeout(() => {
       removeToast(toast.id);
@@ -36,7 +36,7 @@ function ToastCard({ toast }: { toast: ToastItem }) {
         timerRef.current = null;
       }
     };
-  }, [toast.id, isPaused]);
+  }, [toast.id, isPaused, toast.persistent]);
 
   return (
     <div

@@ -32,6 +32,9 @@ export class PingsRenderer {
       this.layer.addChild(gfx);
       this.active.push({ x: ping.x, y: ping.y, color, start: performance.now(), gfx });
       if (ping.pull) {
+        if (typeof ping.zoom === "number" && Number.isFinite(ping.zoom)) {
+          this.viewport.setZoom(Math.max(0.1, Math.min(4, ping.zoom)), true);
+        }
         this.viewport.moveCenter(ping.x, ping.y);
       }
       this.startLoop();

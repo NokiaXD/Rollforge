@@ -7,14 +7,9 @@ import { httpDeleteDocument, httpPatchDocument, httpPostDocument } from "../exte
 import { sendChatMessage } from "../net/socket";
 import { addToast } from "../state/toasts";
 import { worldPermissions } from "../state/permissions";
+import { isEditableTarget } from "../extensions/clientKeybindings";
 
 const SLOTS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0] as const;
-
-function isTypingTarget(target: EventTarget | null): boolean {
-  if (!(target instanceof HTMLElement)) return false;
-  const tag = target.tagName;
-  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
-}
 
 export function MacroHotbar() {
   const userId = currentUser.value?.username;
@@ -86,7 +81,7 @@ export function MacroHotbar() {
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || isEditableTarget(e.target)) return;
       if (!/^[0-9]$/.test(e.key)) return;
       const slot = Number(e.key);
       if (bySlot.has(slot)) {

@@ -92,25 +92,41 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       get: <T extends Document = Document>(id: string): T | null => {
         return (documents.value.get(id) as T | undefined) ?? null;
       },
-      subscribe: <T extends Document = Document>(
+      subscribe: <T extends Document = Document, TSlice = T>(
         id: string,
-        fn: (doc: T) => void,
+        fn: (value: TSlice) => void,
+        opts?: {
+          select?: (doc: T) => TSlice;
+          equals?: (a: TSlice, b: TSlice) => boolean;
+        },
       ): (() => void) => {
-        let last: T | null = null;
+        let lastDoc: T | null = null;
+        let hasSlice = false;
+        let lastSlice: TSlice | undefined = undefined;
+        const eq = opts?.equals ?? Object.is;
         // closure over `documents` signal via @preact/signals
-        // `effect`. Effect dedupes by identity before calling `fn`, and
-        // returns its own dispose for unmount cleanup.
+        // `effect`. Effect dedupes by identity (or selected slice equality)
+        // before calling `fn`, and returns its own dispose for unmount cleanup.
         return effect(() => {
           const doc = (documents.value.get(id) as T | undefined) ?? null;
-          if (doc === last) return;
-          last = doc;
-          if (doc) fn(doc);
+          if (doc === lastDoc) return;
+          lastDoc = doc;
+          if (!doc) return;
+          if (opts?.select) {
+            const nextSlice = opts.select(doc);
+            if (hasSlice && eq(lastSlice as TSlice, nextSlice)) return;
+            hasSlice = true;
+            lastSlice = nextSlice;
+            fn(nextSlice);
+            return;
+          }
+          fn(doc as unknown as TSlice);
         });
       },
       update: async <T extends Document = Document>(
         id: string,
         patch: Partial<T>,
-        opts?: { unlockCompendium?: boolean },
+        opts?: { unlockCompendium?: boolean; expectedRev?: number },
       ): Promise<T> => {
         const { body } = await httpPatchDocument(
           id,

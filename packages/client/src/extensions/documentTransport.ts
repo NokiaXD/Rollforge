@@ -18,7 +18,13 @@ import { DocumentUpdateRejection, type DocumentUpdateRejectionReason } from "@ro
 // contract. Server changes that add new status codes / error strings
 // require a corresponding branch here AND a case in bootstrap.test.ts.
 
-export type ErrorBody = { error?: string; type?: string; id?: string } | undefined;
+export type ErrorBody = {
+  error?: string;
+  type?: string;
+  id?: string;
+  currentRev?: number;
+  current?: unknown;
+} | undefined;
 
 export interface PatchResult {
   ok: true;
@@ -27,6 +33,7 @@ export interface PatchResult {
 
 export interface DocumentWriteOptions {
   unlockCompendium?: boolean;
+  expectedRev?: number;
 }
 
 export async function httpPatchDocument(
@@ -38,6 +45,9 @@ export async function httpPatchDocument(
   const headers: Record<string, string> = { "content-type": "application/json" };
   if (opts?.unlockCompendium) {
     headers["x-rollforge-compendium-unlock"] = "true";
+  }
+  if (opts?.expectedRev !== undefined) {
+    headers["If-Match"] = `"${opts.expectedRev}"`;
   }
   let res: Response;
   try {
@@ -86,7 +96,10 @@ export async function httpPatchDocument(
         throw new DocumentUpdateRejection("migration-blocked", meta);
       }
       if (reason === "stale-rev") {
-        throw new DocumentUpdateRejection("stale-rev");
+        const meta: Record<string, unknown> = {};
+        if (typeof body?.currentRev === "number") meta.currentRev = body.currentRev;
+        if (body?.current !== undefined) meta.current = body.current;
+        throw new DocumentUpdateRejection("stale-rev", Object.keys(meta).length > 0 ? meta : undefined);
       }
       // unmapped 409 — surface as network-error so the bootstrap.test.ts
       // exhaustive table fails first when the server adds a new status.

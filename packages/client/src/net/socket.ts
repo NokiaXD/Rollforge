@@ -8,6 +8,7 @@ import type {
   CombatDoc,
   ExtensionRealtimeEvent,
   Intent,
+  IntentAck,
   RollActorRef,
   RollMode,
   SceneEvent,
@@ -33,6 +34,12 @@ import { appendMessage, removeMessage, replaceMessages, updateMessage } from "..
 import { documents, upsertDocumentFromEvent, removeDocument } from "../state/documents";
 import { audioState, installAudioSync, playSfx, shownJournal } from "../state/campaign";
 import { emitClientHook } from "../extensions/clientHooks";
+import { addToast } from "../state/toasts";
+
+declare const __ROLLFORGE_CORE_VERSION__: string | undefined;
+const CLIENT_CORE_VERSION =
+  typeof __ROLLFORGE_CORE_VERSION__ === "string" ? __ROLLFORGE_CORE_VERSION__ : "0.0.0";
+let versionSkewWarned = false;
 import { dispatchExtensionEvent } from "../extensions/clientEvents";
 import { invalidateWorldSettingsCache } from "../extensions/worldSettingsCache";
 import { closeDocument } from "../state/ui";
@@ -90,8 +97,28 @@ export function connectSocket(): Socket {
     }
   });
 
-  socket.on("you", (payload: { userId: string }) => {
+  socket.on("you", (payload: { userId: string; coreVersion?: string }) => {
     myUserId.value = payload.userId;
+    if (
+      !versionSkewWarned &&
+      typeof payload.coreVersion === "string" &&
+      payload.coreVersion !== CLIENT_CORE_VERSION
+    ) {
+      versionSkewWarned = true;
+      addToast({
+        kind: "warn",
+        persistent: true,
+        text: "Nueva versión del servidor disponible — recarga la página.",
+      });
+    }
+  });
+
+  socket.on("sessionRevoked", (payload: { reason?: string }) => {
+    const msg =
+      payload?.reason === "password-changed"
+        ? "Tu contraseña ha cambiado. Inicia sesión de nuevo."
+        : "Tu sesión fue revocada.";
+    addToast({ kind: "warn", persistent: true, text: msg });
   });
 
   socket.on("event", (ev: SceneEvent) => {
@@ -384,6 +411,23 @@ export function moveSceneRequest(sceneId: string, folder: string | null, index: 
 
 export function sendIntent(intent: Intent): void {
   connectSocket().emit("intent", intent);
+}
+
+export function sendIntentWithAck(intent: Intent, timeoutMs = 5000): Promise<IntentAck> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      resolve({ ok: false, reason: "timeout" });
+    }, timeoutMs);
+    connectSocket().emit("intent", intent, (ack: IntentAck) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(ack ?? { ok: true });
+    });
+  });
 }
 
 export function createTokenRequest(

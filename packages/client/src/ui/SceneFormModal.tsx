@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { effect } from "@preact/signals";
 import { FaMap } from "react-icons/fa6";
 import {
   LuGrid3X3,
@@ -10,7 +11,13 @@ import {
   LuUpload,
   LuX,
 } from "react-icons/lu";
-import { sceneAlignmentPreview, sceneFormModal } from "../state/ui";
+import {
+  sceneAlignmentInteractive,
+  sceneAlignmentOffsetOverride,
+  sceneAlignmentPreview,
+  sceneFormModal,
+} from "../state/ui";
+import { registerKeybinding } from "../extensions/clientKeybindings";
 import { currentUser } from "../state/auth";
 import { scenes } from "../state/scenes";
 import { viewedScene } from "../state/scene";
@@ -230,7 +237,62 @@ function SceneForm({
     bgOffsetY,
   ]);
 
+  const alignOnMap = sceneAlignmentInteractive.value;
+
+  // Apply click-on-map grid alignment updates coming from App.tsx
+  useEffect(() => {
+    return effect(() => {
+      const next = sceneAlignmentOffsetOverride.value;
+      if (!next) return;
+      setGridOffsetX(String(next.x));
+      setGridOffsetY(String(next.y));
+      sceneAlignmentOffsetOverride.value = null;
+    });
+  }, []);
+
+  // Arrow-key nudge (1px, or 10px with Shift) while "Alinear en mapa" is active
+  useEffect(() => {
+    if (!alignOnMap) return;
+    const nudge = (dx: number, dy: number) => {
+      setGridOffsetX((v) => String((Number(v) || 0) + dx));
+      setGridOffsetY((v) => String((Number(v) || 0) + dy));
+    };
+    const dirs: Array<{ key: string; dx: number; dy: number }> = [
+      { key: "ArrowLeft", dx: -1, dy: 0 },
+      { key: "ArrowRight", dx: 1, dy: 0 },
+      { key: "ArrowUp", dx: 0, dy: -1 },
+      { key: "ArrowDown", dx: 0, dy: 1 },
+    ];
+    const offs: Array<() => void> = [];
+    for (const d of dirs) {
+      offs.push(
+        registerKeybinding({
+          key: d.key,
+          handler: (e) => {
+            e.preventDefault();
+            nudge(d.dx, d.dy);
+          },
+        }),
+      );
+      offs.push(
+        registerKeybinding({
+          key: d.key,
+          shift: true,
+          handler: (e) => {
+            e.preventDefault();
+            nudge(d.dx * 10, d.dy * 10);
+          },
+        }),
+      );
+    }
+    return () => {
+      for (const off of offs) off();
+    };
+  }, [alignOnMap]);
+
   useEffect(() => () => {
+    sceneAlignmentInteractive.value = false;
+    sceneAlignmentOffsetOverride.value = null;
     sceneAlignmentPreview.value = null;
   }, []);
 
@@ -468,8 +530,55 @@ function SceneForm({
   ];
 
   return (
-    <div class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs">
-      <div class="flex max-h-[88vh] w-full max-w-xl flex-col rounded-xl border border-white/10 bg-[#16191f] text-xs text-[#e7e9ee] shadow-2xl">
+    <div
+      class={
+        alignOnMap
+          ? "pointer-events-none fixed inset-0 z-50 flex items-end justify-end p-4"
+          : "fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      }
+    >
+      <div
+        class={
+          alignOnMap
+            ? "pointer-events-auto flex w-80 flex-col rounded-xl border border-accent/50 bg-[#16191f]/95 text-xs text-[#e7e9ee] shadow-2xl p-4 gap-3"
+            : "flex max-h-[88vh] w-full max-w-xl flex-col rounded-xl border border-white/10 bg-[#16191f] text-xs text-[#e7e9ee] shadow-2xl"
+        }
+      >
+        {alignOnMap ? (
+          <>
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-white">Alinear rejilla en mapa</span>
+              <span class="font-mono text-[10px] text-muted">
+                X: {gridOffsetX} · Y: {gridOffsetY}
+              </span>
+            </div>
+            <p class="text-[11px] text-muted">
+              Haz clic en el mapa para fijar el origen de la rejilla o usa flechas (Shift = 10 px).
+            </p>
+            <div class="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setGridOffsetX("0");
+                  setGridOffsetY("0");
+                }}
+                class="rounded-md border border-white/10 px-2.5 py-1 text-[11px] text-muted hover:bg-white/5 hover:text-white cursor-pointer"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  sceneAlignmentInteractive.value = false;
+                }}
+                class="rounded-md bg-accent px-3 py-1 text-[11px] font-semibold text-black hover:opacity-90 cursor-pointer"
+              >
+                Listo
+              </button>
+            </div>
+          </>
+        ) : (
+        <>
         {/* Header */}
         <header class="flex items-center justify-between rounded-t-xl border-b border-white/10 bg-[#12151a] px-5 py-3.5">
           <div class="flex items-center gap-2.5">
@@ -828,6 +937,19 @@ function SceneForm({
                 />
               </div>
 
+              {mode === "edit" && livePreview && scene && viewedScene.value?.id === scene.id && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    sceneAlignmentInteractive.value = true;
+                  }}
+                  class="flex w-full items-center justify-center gap-1.5 rounded-md border border-accent/40 bg-accent/10 px-3 py-1.5 text-[11px] font-medium text-accent hover:bg-accent/20 transition cursor-pointer"
+                >
+                  <LuGrid3X3 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Alinear en mapa (clic / flechas)
+                </button>
+              )}
+
               {/* Interactive drag-to-align preview */}
               <GridAlignmentPreview
                 gridType={gridType}
@@ -968,6 +1090,8 @@ function SceneForm({
             </button>
           </div>
         </footer>
+        </>
+        )}
       </div>
 
       {galleryTarget && (

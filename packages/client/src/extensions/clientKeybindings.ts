@@ -16,12 +16,17 @@ export function registerKeybinding(reg: ClientKeybindingRegistration): () => voi
   };
 }
 
+export function listKeybindings(): readonly ClientKeybindingRegistration[] {
+  return [...bindings];
+}
+
 export function dispatchKeybinding(e: KeyboardEvent): boolean {
   if (bindings.size === 0) return false;
   const keyLower = e.key.toLowerCase();
   let handled = false;
   for (const reg of [...bindings]) {
     if (reg.ignoreInputs !== false && isEditableTarget(e.target)) continue;
+    if (reg.when && !reg.when()) continue;
     if (reg.key.toLowerCase() !== keyLower) continue;
     if (Boolean(reg.ctrl) !== e.ctrlKey) continue;
     if (Boolean(reg.shift) !== e.shiftKey) continue;

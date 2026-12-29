@@ -4,6 +4,7 @@ export interface ToastItem {
   id: string;
   text: string;
   kind?: "info" | "chat" | "warn";
+  persistent?: boolean | undefined;
   createdAt: number;
 }
 
@@ -11,12 +12,17 @@ export const toasts = signal<ToastItem[]>([]);
 
 let toastSeq = 0;
 
-export function addToast(input: { text: string; kind?: "info" | "chat" | "warn" }): string {
+export function addToast(input: {
+  text: string;
+  kind?: "info" | "chat" | "warn";
+  persistent?: boolean | undefined;
+}): string {
   const id = `toast-${++toastSeq}`;
   const item: ToastItem = {
     id,
     text: input.text,
     kind: input.kind ?? "info",
+    ...(input.persistent !== undefined ? { persistent: input.persistent } : {}),
     createdAt: Date.now(),
   };
 

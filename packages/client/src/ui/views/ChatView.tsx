@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import { FaComments } from "react-icons/fa6";
-import { LuDices, LuSend } from "react-icons/lu";
+import { LuSend } from "react-icons/lu";
 import { messages, chatDraft, chatRollMode } from "../../state/chat";
 import { sendChatMessage } from "../../net/socket";
 import { lastError } from "../../state/scene";
@@ -83,13 +83,6 @@ export function ChatView() {
     }
     sendChatMessage(text, undefined, mode);
     chatDraft.value = "";
-  };
-
-  const quickRoll = () => {
-    const mode = chatRollMode.value;
-    const cmd =
-      mode === "gm" ? "/gmroll 1d20" : mode === "blind" ? "/broll 1d20" : mode === "self" ? "/selfroll 1d20" : "/roll 1d20";
-    sendChatMessage(cmd, undefined, mode);
   };
 
   const list = messages.value;
@@ -227,15 +220,6 @@ export function ChatView() {
         class="flex flex-col gap-2 bg-[var(--rf-surface-low)] p-3"
       >
         <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5">
-          <button
-            type="button"
-            onClick={quickRoll}
-            title="Tirada rápida 1d20"
-            class="inline-flex h-7 shrink-0 items-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary-container)] px-2.5 text-[10.5px] font-bold text-[var(--rf-on-primary-container)] hover:brightness-110 transition-all cursor-pointer"
-          >
-            <LuDices className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>1d20</span>
-          </button>
           {(
             [
               ["public", "Público"],
