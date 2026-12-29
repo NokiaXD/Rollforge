@@ -41,6 +41,7 @@ import { createNodeRecursionTracker } from "./extensions/recursionTracker";
 import { invocationStorage } from "./sync/invocationContext";
 import {
   isGmRole,
+  normalizeWorldPermissions,
   type ChatMessageEvent,
   type Document,
   type ExtensionRealtimeEvent,
@@ -577,6 +578,8 @@ const staticUploads = express.static(uploadsDir, {
       documents: store,
       extensionManager: extensions,
       hooks,
+      getWorldPermissions: () =>
+        normalizeWorldPermissions(extensionSettingsStore?.getWorld("core", "worldPermissions")),
       ...authCfg.sync,
     });
   } else {
@@ -608,6 +611,8 @@ const staticUploads = express.static(uploadsDir, {
       chatStore,
       extensionManager: extensions,
       hooks,
+      getWorldPermissions: () =>
+        normalizeWorldPermissions(extensionSettingsStore?.getWorld("core", "worldPermissions")),
       ...opts.sync,
     });
   }

@@ -69,6 +69,20 @@ export type SceneDrawing =
       points: Array<{ x: number; y: number }>;
       color: number;
       strokeWidth: number;
+      hidden?: boolean;
+      authorId?: string;
+    }
+  | {
+      id: string;
+      kind: "line";
+      x1: number;
+      y1: number;
+      x2: number;
+      y2: number;
+      color: number;
+      strokeWidth: number;
+      arrow?: boolean;
+      hidden?: boolean;
       authorId?: string;
     }
   | {
@@ -80,6 +94,9 @@ export type SceneDrawing =
       h: number;
       color: number;
       strokeWidth: number;
+      fill?: boolean;
+      fillAlpha?: number;
+      hidden?: boolean;
       authorId?: string;
     }
   | {
@@ -90,6 +107,20 @@ export type SceneDrawing =
       radius: number;
       color: number;
       strokeWidth: number;
+      fill?: boolean;
+      fillAlpha?: number;
+      hidden?: boolean;
+      authorId?: string;
+    }
+  | {
+      id: string;
+      kind: "text";
+      x: number;
+      y: number;
+      text: string;
+      color: number;
+      fontSize: number;
+      hidden?: boolean;
       authorId?: string;
     };
 
@@ -436,6 +467,15 @@ export interface PingCanvasIntent {
   zoom?: number;
 }
 
+export interface LaserCanvasIntent {
+  type: "LaserCanvas";
+  sceneId: string;
+  strokeId: string;
+  points: Array<{ x: number; y: number }>;
+  color: number;
+  done?: boolean;
+}
+
 export type SceneAnnotationTarget =
   | "drawings"
   | "templates"
@@ -447,6 +487,13 @@ export type SceneAnnotationTarget =
 
 export interface AddSceneAnnotationIntent {
   type: "AddSceneAnnotation";
+  sceneId: string;
+  target: SceneAnnotationTarget;
+  item: SceneDrawing | SceneTemplate | TileRecord | FogShape | WallSegment | SceneLight | SceneNote;
+}
+
+export interface UpdateSceneAnnotationIntent {
+  type: "UpdateSceneAnnotation";
   sceneId: string;
   target: SceneAnnotationTarget;
   item: SceneDrawing | SceneTemplate | TileRecord | FogShape | WallSegment | SceneLight | SceneNote;
@@ -560,7 +607,9 @@ export type Intent =
   | UpdateTokenIntent
   | SetTargetsIntent
   | PingCanvasIntent
+  | LaserCanvasIntent
   | AddSceneAnnotationIntent
+  | UpdateSceneAnnotationIntent
   | RemoveSceneAnnotationIntent
   | UpdateSceneLayerIntent
   | ToggleDoorIntent
@@ -744,6 +793,16 @@ export interface CanvasPingEvent {
   zoom?: number;
 }
 
+export interface CanvasLaserEvent {
+  type: "CanvasLaser";
+  sceneId: string;
+  strokeId: string;
+  userId: string;
+  points: Array<{ x: number; y: number }>;
+  color: number;
+  done?: boolean;
+}
+
 export interface TargetsUpdatedEvent {
   type: "TargetsUpdated";
   sceneId: string;
@@ -807,6 +866,7 @@ export type SceneEvent =
   | AudioStateEvent
   | AudioSfxEvent
   | CanvasPingEvent
+  | CanvasLaserEvent
   | TargetsUpdatedEvent
   | ChatMessageEvent
   | ChatHistoryEvent;

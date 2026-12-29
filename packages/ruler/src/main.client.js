@@ -1,67 +1,112 @@
 //  Served RAW at /api/extension-sources/ruler.js and parsed by the BROWSER as
-//  plain ESM, which forces two things (compendium's main.client.js is the same):
+//  plain ESM:
 //    - no JSX, only h() — the browser has no JSX transform;
-//    - no relative imports ("./panel.js" would 404) and no bare imports at all:
-//      the import map only covers @rollforge/*, and even for those it exists
-//      only under the Vite dev server. So preact comes from api.ui.preact (the
-//      host's own copy — importing "preact" through the import map yields a
-//      SECOND preact whose hooks are never rendered by) and every Pixi class
-//      from api.canvas.pixi, which also makes this file work when the BUILT
-//      client is served from Express, where the import map does not exist.
-//
-//  The ruler state is local to this client: a server chat command cannot switch
-//  the ruler on for one specific player, so there is no main.server.js at all.
+//    - no relative imports and no bare imports: preact comes from api.ui.preact
+//      and Pixi classes from api.canvas.pixi so this works both in Vite dev and
+//      in the Express-served production build.
 
-//  Assigned by activate() below. They are only read while a component renders,
-//  which cannot happen before the panel is registered.
 let h, useEffect, useState;
 
+const TOOL_ID = "ext:ruler:ruler";
 const FADE_MS = 400;
 const COLOR = 0xffe066;
-const WIDTH = 5; // outline of the shape / the measured line
-const THIN = 3; // the A-B guide drawn over the square and the circle
-const ARROW = 26; // arrowhead length on the line shape
-const NOSE = 12; // how far the arrowhead apex sticks out past the tip
+const WIDTH = 5;
+const THIN = 3;
+const ARROW = 26;
+const NOSE = 12;
+
 const SHAPES = [
-  ["line", "Linea"],
+  ["line", "Línea"],
   ["square", "Cuadrado"],
-  ["circle", "Circulo"],
+  ["circle", "Círculo"],
 ];
-//  Cycled by Shift+R, in this order.
+
 const SNAPS = [
   ["center", "Centro"],
   ["corner", "Esquina"],
-  ["off", "Sin ajuste"],
+  ["off", "Libre"],
 ];
 
-//  Extension-local options. Not persisted: the repo uses no localStorage yet.
 const opts = { on: false, shape: "line", snap: "center", fade: true };
-
-//  Panel subscribers, so the R / Shift+R keys repaint the sidebar tab.
 const subs = new Set();
 
 let api = null;
 let vp = null;
-let box = null; // Pixi Container
-let gfx = null; // Pixi Graphics
-let tag = null; // Pixi Text (the distance label)
-let bound = []; // [event, handler] pairs hung on the current viewport
-let anchor = null; // world point the measurement starts from
-let tip = null; // world point it currently ends at
+let box = null;
+let gfx = null;
+let tag = null;
+let bound = [];
+let anchor = null;
+let tip = null;
 let drawing = false;
 let fadeAt = 0;
 let fadeRaf = 0;
 
-//  Pure, so test/measure.test.js can check the scale maths without a browser.
-//  Snapped, the cell is counted as a whole instead of as a fraction: from a
-//  cell CENTRE the next cell is 1 away, from a CORNER the very next pixel
-//  inside the same cell already is 1. Unsnapped keeps the exact euclidean
-//  count (1.4 casillas across a diagonal), which is what you want while free
-//  drawing and useless once both ends sit on grid marks.
-export function measure(ax, ay, bx, by, cell, cellLength, units, snap = "off") {
-  const dist = cell > 0 ? Math.hypot(bx - ax, by - ay) : 0;
+function computeHexCells(dxSigned, dySigned, cell, gridType) {
+  const radius = cell / Math.sqrt(3);
+  const sx = gridType === "hex" ? dxSigned : dySigned;
+  const sy = gridType === "hex" ? dySigned : dxSigned;
+  const q = ((2 / 3) * sx) / radius;
+  const r = ((-1 / 3) * sx + (Math.sqrt(3) / 3) * sy) / radius;
+  const rq = Math.round(q);
+  const rr = Math.round(r);
+  const rs = Math.round(-q - r);
+  const qDiff = Math.abs(rq - q);
+  const rDiff = Math.abs(rr - r);
+  const sDiff = Math.abs(rs - (-q - r));
+  let aq = rq;
+  let ar = rr;
+  let as = rs;
+  if (qDiff > rDiff && qDiff > sDiff) {
+    aq = -ar - as;
+  } else if (rDiff > sDiff) {
+    ar = -aq - as;
+  } else {
+    as = -aq - ar;
+  }
+  return Math.max(Math.abs(aq), Math.abs(ar), Math.abs(as));
+}
+
+//  Pure, tested by test/measure.test.js without a browser.
+//  Default gridType="square" and diagonalRule=undefined keep classic euclidean
+//  behaviour when no diagonalRule is passed; when the scene specifies "5-5-5",
+//  "5-10-5", or a hex grid, snapped measurements honour the scene's tactical rule.
+export function measure(
+  ax,
+  ay,
+  bx,
+  by,
+  cell,
+  cellLength,
+  units,
+  snap = "off",
+  gridType = "square",
+  diagonalRule = undefined,
+) {
+  const dxSigned = bx - ax;
+  const dySigned = by - ay;
+  const dx = Math.abs(dxSigned);
+  const dy = Math.abs(dySigned);
+  const dist = cell > 0 ? Math.hypot(dx, dy) : 0;
   const raw = cell > 0 ? dist / cell : 0;
-  const cells = snap === "center" ? Math.round(raw) : snap === "corner" ? (dist > 0 ? Math.ceil(raw - 1e-9) : 0) : raw;
+
+  let cells;
+  if (!(cell > 0) || dist === 0) {
+    cells = 0;
+  } else if (gridType === "gridless" || snap === "off" || diagonalRule === "euclidean") {
+    cells = raw;
+  } else if (gridType === "hex" || gridType === "hex-pointy") {
+    cells = computeHexCells(dxSigned, dySigned, cell, gridType);
+  } else if (diagonalRule === "5-5-5" || diagonalRule === "5-10-5") {
+    const cx = snap === "corner" ? (dx > 0 ? Math.ceil(dx / cell - 1e-9) : 0) : Math.round(dx / cell);
+    const cy = snap === "corner" ? (dy > 0 ? Math.ceil(dy / cell - 1e-9) : 0) : Math.round(dy / cell);
+    const diag = Math.min(cx, cy);
+    const straight = Math.abs(cx - cy);
+    cells = diagonalRule === "5-10-5" ? straight + diag + Math.floor(diag / 2) : straight + diag;
+  } else {
+    cells = snap === "center" ? Math.round(raw) : snap === "corner" ? (dist > 0 ? Math.ceil(raw - 1e-9) : 0) : raw;
+  }
+
   const value = cells * cellLength;
   const amount = units === "m" ? `${value.toFixed(1)} m` : `${Math.round(value)} ft`;
   const round = Math.round(cells * 10) / 10;
@@ -72,22 +117,21 @@ export function measure(ax, ay, bx, by, cell, cellLength, units, snap = "off") {
 export function snapPoint(p, cell, mode) {
   if (mode === "off" || !(cell > 0)) return p;
   const off = mode === "center" ? 0.5 : 0;
-  return { x: (Math.round(p.x / cell - off) + off) * cell, y: (Math.round(p.y / cell - off) + off) * cell };
+  return {
+    x: (Math.round(p.x / cell - off) + off) * cell,
+    y: (Math.round(p.y / cell - off) + off) * cell,
+  };
 }
 
-//  A PERFECT square born from the anchor's CENTRE, looking straight at the tip:
-//  the tip is the MIDDLE of the facing side, not a vertex, so AB is that side's
-//  perpendicular and the cross line through the centre ends exactly on the tip.
-//  Side is 2 * radius. Null when A and B coincide (nothing to build on).
 export function squarePoints(ax, ay, bx, by) {
   const dx = bx - ax;
   const dy = by - ay;
   const r = Math.hypot(dx, dy);
   if (!(r > 0)) return null;
   const ux = dx / r;
-  const uy = dy / r; // from the centre towards the tip
+  const uy = dy / r;
   const vx = -uy;
-  const vy = ux; // along the facing side
+  const vy = ux;
   return [
     { x: ax + ux * r + vx * r, y: ay + uy * r + vy * r },
     { x: ax + ux * r - vx * r, y: ay + uy * r - vy * r },
@@ -96,13 +140,10 @@ export function squarePoints(ax, ay, bx, by) {
   ];
 }
 
-//  Roll20 measures from the token's middle, not from the pixel that was grabbed
-//  — the grab point can be half a cell off and the number would be wrong. Read at
-//  pointerdown, before anything has moved, so the ~50ms server lag of the token
-//  signal does not matter here.
 function anchorFor(p) {
   const cell = api.scene.cellSize();
   for (const t of api.scene.tokens()) {
+    if (t.hidden && api.context.role !== "GM") continue;
     const hw = (t.w * cell) / 2;
     const hh = (t.h * cell) / 2;
     if (p.x >= t.x - hw && p.x <= t.x + hw && p.y >= t.y - hh && p.y <= t.y + hh) {
@@ -113,6 +154,8 @@ function anchorFor(p) {
 }
 
 function clear() {
+  cancelAnimationFrame(fadeRaf);
+  fadeRaf = 0;
   anchor = null;
   tip = null;
   drawing = false;
@@ -122,13 +165,34 @@ function clear() {
   }
 }
 
+function currentGridRules() {
+  const vs = api && api.scene.viewedScene ? api.scene.viewedScene() : null;
+  return {
+    gridType: (vs && vs.grid && vs.grid.type) || "square",
+    diagonalRule: (vs && vs.diagonalRule) || "5-5-5",
+  };
+}
+
 function draw() {
+  if (!gfx || !tag) return;
   gfx.clear();
   if (!anchor || !tip) {
     tag.text = "";
     return;
   }
-  const m = measure(anchor.x, anchor.y, tip.x, tip.y, api.scene.cellSize(), api.scene.cellLength(), api.scene.units(), opts.snap);
+  const rules = currentGridRules();
+  const m = measure(
+    anchor.x,
+    anchor.y,
+    tip.x,
+    tip.y,
+    api.scene.cellSize(),
+    api.scene.cellLength(),
+    api.scene.units(),
+    opts.snap,
+    rules.gridType,
+    rules.diagonalRule,
+  );
   tag.text = m.text;
 
   if (opts.shape === "square") {
@@ -138,8 +202,6 @@ function draw() {
       .poly(q.flatMap((p) => [p.x, p.y]))
       .fill({ color: COLOR, alpha: 0.15 })
       .stroke({ color: COLOR, width: WIDTH })
-      //  A-B on top: the square is twice the measured distance wide, so without
-      //  it there is nothing to see that says where the number came from.
       .moveTo(anchor.x, anchor.y)
       .lineTo(tip.x, tip.y)
       .stroke({ color: COLOR, width: THIN });
@@ -159,11 +221,6 @@ function draw() {
     return;
   }
   gfx.moveTo(anchor.x, anchor.y).lineTo(tip.x, tip.y).stroke({ color: COLOR, width: WIDTH });
-  //  Arrowhead on the tip. The apex sticks out half the shaft width PAST the
-  //  tip: the line is stroked with a flat cap, so without that overhang the
-  //  visible end of the drawing is the cap and the head looks like it stops
-  //  short of the point. A narrow head does the same thing — the sliver near the
-  //  apex is thinner than the shaft and disappears inside it.
   const ang = Math.atan2(tip.y - anchor.y, tip.x - anchor.x);
   gfx
     .poly([
@@ -180,11 +237,10 @@ function draw() {
 
 function onDown(e) {
   if (!opts.on || e.button !== 0) return;
+  if (vp && (vp.cursor === "grab" || vp.cursor === "grabbing")) return;
   cancelAnimationFrame(fadeRaf);
   fadeRaf = 0;
   drawing = true;
-  //  Both ends snap: the anchor too, otherwise a snapped run would start half a
-  //  cell off and every count would be off by that much.
   anchor = snapPoint(anchorFor(vp.toWorld(e.global)), api.scene.cellSize(), opts.snap);
   tip = anchor;
   box.alpha = 1;
@@ -198,9 +254,6 @@ function onMove(e) {
   draw();
 }
 
-//  One handler covers both cases: pressed on a token it measures how far the
-//  token travelled (TokenSprite's own handlers do the moving), pressed on empty
-//  space it is a free measurement. Nothing needs to know which it was.
 function onUp() {
   if (!drawing) return;
   drawing = false;
@@ -220,7 +273,10 @@ function isTyping(e) {
   const t = e.target;
   return (
     !!t &&
-    (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable === true)
+    (t.tagName === "INPUT" ||
+      t.tagName === "TEXTAREA" ||
+      t.tagName === "SELECT" ||
+      t.isContentEditable === true)
   );
 }
 
@@ -228,47 +284,52 @@ function emit() {
   for (const fn of [...subs]) fn();
 }
 
-//  Both halves of an option change, or it looks broken: emit() repaints the
-//  panel buttons and draw() repaints the line already on the canvas, which would
-//  otherwise keep the old count until the next pointermove.
 function setSnap(id) {
   opts.snap = id;
   emit();
   if (box) draw();
 }
 
+function toggleRulerTool() {
+  if (api && api.ui.getActiveCanvasTool && api.ui.setActiveCanvasTool) {
+    const cur = api.ui.getActiveCanvasTool();
+    api.ui.setActiveCanvasTool(cur === TOOL_ID ? "select" : TOOL_ID);
+    return;
+  }
+  opts.on = !opts.on;
+  if (!opts.on) clear();
+  emit();
+}
+
 function onKey(e) {
-  //  The host's own key handler (ui/App.tsx) does not filter inputs, so a bare
-  //  letter would fire while typing in chat or in any sheet field.
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (isTyping(e)) return;
   if (e.key === "Escape") {
-    clear();
+    if (anchor || tip) {
+      clear();
+    } else if (opts.on && api && api.ui.setActiveCanvasTool) {
+      api.ui.setActiveCanvasTool("select");
+    }
     return;
   }
   if (e.key !== "r" && e.key !== "R") return;
   e.preventDefault();
-  if (e.shiftKey) setSnap(SNAPS[(SNAPS.findIndex(([id]) => id === opts.snap) + 1) % SNAPS.length][0]);
-  else {
-    opts.on = !opts.on;
-    if (!opts.on) clear();
+  if (e.shiftKey) {
+    if (!opts.on && api && api.ui.setActiveCanvasTool) {
+      api.ui.setActiveCanvasTool(TOOL_ID);
+    }
+    setSnap(SNAPS[(SNAPS.findIndex(([id]) => id === opts.snap) + 1) % SNAPS.length][0]);
+  } else {
+    toggleRulerTool();
   }
-  emit();
 }
 
-//  onReady fires for EVERY viewport, not once: ui/App.tsx is HMR'd in dev and that
-//  recreates Pixi from scratch. Detach from the old one before adopting the new
-//  one, or these listeners stay hung on a destroyed viewport forever.
 function attach(next) {
   if (vp) for (const [ev, fn] of bound) vp.off(ev, fn);
   if (vp && box) vp.removeChild(box);
   if (box) box.destroy({ children: true });
 
   vp = next;
-  //  The grid (canvas/grid.ts) and the token sprites are plain siblings of this
-  //  box at zIndex 0, and the grid is re-added on the TOP of the viewport every
-  //  time it redraws — without this the lines vanish under the malla. Everything
-  //  else keeps its insertion order, so nothing else moves.
   vp.sortableChildren = true;
   box = new api.canvas.pixi.Container();
   box.zIndex = 1000;
@@ -296,58 +357,7 @@ function attach(next) {
   clear();
 }
 
-function Toggle({ label, hint, on, onChange }) {
-  return h(
-    "button",
-    {
-      type: "button",
-      onClick: onChange,
-      class:
-        "flex w-full items-center justify-between gap-2 rounded border border-white/5 bg-black/30 px-2 py-1.5 text-left transition-colors hover:border-white/15",
-    },
-    h("span", { class: on ? "text-white" : "text-muted" }, label),
-    h(
-      "span",
-      { class: "flex items-center gap-1.5" },
-      hint ? h("kbd", { class: "rounded border border-white/20 bg-white/5 px-1 font-mono text-[10px] text-muted" }, hint) : null,
-      h("span", { class: `h-3 w-3 rounded-full border border-white/20 ${on ? "bg-accent" : "bg-white/10"}` }),
-    ),
-  );
-}
-
-//  Same markup for "Forma" and for the grid fit, so both are one call.
-function Choice({ label, hint, options, value, onChange }) {
-  return h(
-    "div",
-    { class: "space-y-1.5" },
-    h(
-      "span",
-      { class: "flex items-center gap-1.5 text-muted" },
-      label,
-      hint ? h("kbd", { class: "rounded border border-white/20 bg-white/5 px-1 font-mono text-[10px] text-muted" }, hint) : null,
-    ),
-    h(
-      "div",
-      { class: "flex gap-1" },
-      options.map(([id, text]) =>
-        h(
-          "button",
-          {
-            key: id,
-            type: "button",
-            onClick: () => onChange(id),
-            class: `flex-1 rounded px-1.5 py-1 text-[11px] transition-colors ${
-              value === id ? "bg-accent text-white" : "bg-white/5 text-muted hover:text-white"
-            }`,
-          },
-          text,
-        ),
-      ),
-    ),
-  );
-}
-
-function Panel() {
+function Subbar() {
   const [, bump] = useState(0);
   useEffect(() => {
     const fn = () => bump((n) => n + 1);
@@ -357,52 +367,88 @@ function Panel() {
     };
   }, []);
 
+  const rules = currentGridRules();
+
   return h(
     "div",
-    { class: "space-y-3 p-3 text-xs" },
-    h(Toggle, {
-      label: "Regla activa",
-      hint: "R",
-      on: opts.on,
-      onChange: () => {
-        opts.on = !opts.on;
-        if (!opts.on) clear();
-      },
-    }),
-    h(Choice, {
-      label: "Forma",
-      options: SHAPES,
-      value: opts.shape,
-      onChange: (id) => {
-        opts.shape = id;
-        emit();
-      },
-    }),
-    h(Choice, {
-      label: "Ajuste a la cuadrícula",
-      hint: "Shift + R",
-      options: SNAPS,
-      value: opts.snap,
-      onChange: (id) => {
-        setSnap(id);
-      },
-    }),
-    h(Toggle, {
-      label: "Desvanecer al soltar",
-      on: opts.fade,
-      onChange: () => {
-        opts.fade = !opts.fade;
-      },
-    }),
+    {
+      class:
+        "flex flex-wrap items-center gap-1.5 text-[11px] text-[var(--rf-on-surface)]",
+    },
     h(
-      "p",
-      { class: "rounded border border-white/5 bg-black/30 p-2 text-[11px] text-muted" },
-      "Esta escena: ",
-      h("strong", { class: "text-white" }, `1 casilla = ${api.scene.cellLength()} ${api.scene.units() === "m" ? "m" : "ft"}`),
-      h("br"),
-      "Se cambia en el formulario de edición de la escena.",
+      "div",
+      { class: "flex items-center gap-0.5 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-low)] p-0.5" },
+      SHAPES.map(([id, text]) =>
+        h(
+          "button",
+          {
+            key: id,
+            type: "button",
+            onClick: () => {
+              opts.shape = id;
+              emit();
+              if (box) draw();
+            },
+            class: `rounded-[var(--rf-r-pill)] px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+              opts.shape === id
+                ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)]"
+                : "text-[var(--rf-on-surface-variant)] hover:text-[var(--rf-on-surface)]"
+            }`,
+          },
+          text,
+        ),
+      ),
     ),
-    h("p", { class: "text-[10px] text-muted" }, "Esc borra la línea."),
+    h("span", { class: "h-4 w-px bg-[var(--rf-outline-variant)]" }),
+    h(
+      "div",
+      {
+        title: "Ajuste a cuadrícula (Shift+R)",
+        class: "flex items-center gap-0.5 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-low)] p-0.5",
+      },
+      SNAPS.map(([id, text]) =>
+        h(
+          "button",
+          {
+            key: id,
+            type: "button",
+            onClick: () => setSnap(id),
+            class: `rounded-[var(--rf-r-pill)] px-2 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+              opts.snap === id
+                ? "bg-[var(--rf-secondary-container)] text-[var(--rf-on-secondary-container)]"
+                : "text-[var(--rf-on-surface-variant)] hover:text-[var(--rf-on-surface)]"
+            }`,
+          },
+          text,
+        ),
+      ),
+    ),
+    h(
+      "button",
+      {
+        type: "button",
+        title: "Desvanecer línea al soltar el clic",
+        onClick: () => {
+          opts.fade = !opts.fade;
+          if (opts.fade && !drawing && anchor) clear();
+          emit();
+        },
+        class: `rounded-[var(--rf-r-pill)] px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+          opts.fade
+            ? "bg-[var(--rf-tertiary-container)] text-[var(--rf-on-tertiary-container)]"
+            : "bg-[var(--rf-surface-low)] text-[var(--rf-on-surface-variant)] hover:text-[var(--rf-on-surface)]"
+        }`,
+      },
+      opts.fade ? "Auto-borrar" : "Fijar trazo",
+    ),
+    h(
+      "span",
+      {
+        class:
+          "hidden sm:inline-flex items-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-low)] px-2.5 py-1 font-mono text-[10px] text-[var(--rf-on-surface-variant)]",
+      },
+      `1 cas = ${api.scene.cellLength()} ${api.scene.units() === "m" ? "m" : "ft"} · ${rules.diagonalRule}`,
+    ),
   );
 }
 
@@ -411,5 +457,28 @@ export default function activate(host) {
   ({ h, useEffect, useState } = api.ui.preact);
   api.canvas.onReady(attach);
   window.addEventListener("keydown", onKey);
-  host.ui.registerPanel({ id: "ruler", title: "Regla", icon: "nf-fa-ruler_vertical", component: Panel });
+
+  if (host.ui.registerCanvasTool) {
+    host.ui.registerCanvasTool({
+      id: "ruler",
+      label: "Regla",
+      title: "Medir distancia (Shift+R cambia ajuste)",
+      icon: "nf-fa-ruler_vertical",
+      group: "interact",
+      order: 30,
+      kind: "tool",
+      shortcut: "R",
+      showOnMobile: true,
+      onActivate: () => {
+        opts.on = true;
+        emit();
+      },
+      onDeactivate: () => {
+        opts.on = false;
+        clear();
+        emit();
+      },
+      subbar: Subbar,
+    });
+  }
 }

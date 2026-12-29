@@ -1,6 +1,7 @@
 import { computed, effect, signal } from "@preact/signals";
 import { isGmRole } from "@rollforge/protocol";
 import type {
+  CanvasLaserEvent,
   CanvasPingEvent,
   OwnershipLevel,
   Scene,
@@ -15,20 +16,20 @@ import { currentUser } from "./auth";
 import { emitClientHook } from "../extensions/clientHooks";
 import { removeFolder, upsertFolder } from "./folders";
 
-export type CanvasTool =
+export type CoreCanvasTool =
   | "select"
-  | "tiles"
+  | "pan"
   | "ping"
-  | "draw-freehand"
-  | "draw-rect"
-  | "draw-circle"
-  | "template-circle"
-  | "template-cone"
-  | "template-line"
-  | "fog-reveal"
-  | "fog-hide"
+  | "template"
+  | "draw"
+  | "eraser"
+  | "note"
+  | "tiles"
   | "wall"
-  | "note";
+  | "light"
+  | "fog";
+
+export type CanvasTool = CoreCanvasTool | `ext:${string}` | (string & {});
 
 export interface Token {
   id: string;
@@ -175,6 +176,7 @@ export function applyTargetsSnapshot(snapshot?: Record<string, string[]>): void 
 }
 export const activeCanvasTool = signal<CanvasTool>("select");
 export const lastCanvasPing = signal<CanvasPingEvent | null>(null);
+export const lastCanvasLaser = signal<CanvasLaserEvent | null>(null);
 
 const tokenHandledPointerEvents = new WeakSet<object>();
 
@@ -392,6 +394,10 @@ export function applyEvent(ev: SceneEvent): void {
     }
     case "CanvasPing": {
       lastCanvasPing.value = ev;
+      return;
+    }
+    case "CanvasLaser": {
+      lastCanvasLaser.value = ev;
       return;
     }
     case "SceneCreated":

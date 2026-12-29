@@ -25,6 +25,7 @@ import {
   RollActorRef,
   PreChatMessagePayload,
   UserRole,
+  type WorldPermissions,
 } from "@rollforge/protocol";
 import type { SceneState, TokenRecord } from "./sceneState";
 import type { ChatStore } from "../db/chatStore";
@@ -74,6 +75,7 @@ export interface SyncDeps {
   documents?: DocumentStore | null;
   extensionManager?: ExtensionManager;
   hooks?: HooksEngine;
+  getWorldPermissions?: (() => WorldPermissions) | undefined;
 }
 
 interface ClientMoveBucket {
@@ -118,6 +120,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
     documents = null,
     extensionManager,
     hooks,
+    getWorldPermissions,
   } = deps;
   const moveBuckets = new Map<string, ClientMoveBucket>();
   const chatBuckets = new Map<string, ChatBucket>();
@@ -327,6 +330,7 @@ export function attachSync(io: SocketIOServer, deps: SyncDeps): void {
             isGM,
             state,
             gateSceneActive,
+            getWorldPermissions,
           })
         ) {
           reply?.({ ok: true });

@@ -286,6 +286,9 @@ export interface ClientUIAPI {
   registerChatAccessory?(opts: ClientChatAccessoryRegistration): void;
   registerChatCardRenderer?(opts: ClientChatCardRegistration): void;
   registerTokenHudButton?(opts: ClientTokenHudRegistration): () => void;
+  registerCanvasTool?(opts: ClientCanvasToolRegistration): () => void;
+  getActiveCanvasTool?(): string;
+  setActiveCanvasTool?(toolId: string): void;
   registerHudOverlay?(opts: ClientHudOverlayRegistration): () => void;
   registerKeybinding?(opts: ClientKeybindingRegistration): () => void;
   /** Register an application-wide visual theme (colors, typography, shape hooks, optional CSS). */
@@ -527,6 +530,45 @@ export interface ClientTokenHudRegistration {
   when?: (token: ClientSceneToken) => boolean;
   onClick?: (token: ClientSceneToken) => void;
   component?: ComponentType<{ token: ClientSceneToken }>;
+}
+
+export type ClientCanvasToolGroup = "interact" | "tactical" | "gm" | "utility";
+export type ClientCanvasToolKind = "tool" | "toggle" | "action";
+
+export interface ClientCanvasToolSubbarProps {
+  api: ClientExtensionAPI;
+  active: boolean;
+}
+
+export interface ClientCanvasToolRegistration {
+  /** Unique id within the extension (e.g. "ruler"). For kind="tool", active tool id becomes `ext:<extensionId>:<id>`. */
+  id: string;
+  label: string;
+  title?: string;
+  /** Icon key (`nf-*` / Icon map) or short glyph. */
+  icon: string;
+  /** Island group; defaults to "interact". */
+  group?: ClientCanvasToolGroup;
+  /** Sort order within its group (lower first, defaults to 100). */
+  order?: number;
+  /** Defaults to "tool" (mutually exclusive canvas tool). */
+  kind?: ClientCanvasToolKind;
+  /** Display shortcut hint (e.g. "R") shown in the button tooltip. */
+  shortcut?: string;
+  /** Restrict visibility to GM role (also hidden during Player Preview). */
+  gmOnly?: boolean;
+  /** Whether to show in the mobile compact map strip (defaults to true for non-GM tools). */
+  showOnMobile?: boolean;
+  /** For kind="toggle", returns current pressed state. */
+  isActive?: () => boolean;
+  /** For kind="action" or "toggle", runs on click. For kind="tool", optional extra click hook. */
+  onClick?: () => void;
+  /** Called when this kind="tool" becomes the active canvas tool. */
+  onActivate?: () => void;
+  /** Called when another tool replaces this kind="tool". */
+  onDeactivate?: () => void;
+  /** Optional contextual sub-bar rendered directly above the bottom island while active. */
+  subbar?: ComponentType<ClientCanvasToolSubbarProps>;
 }
 
 export interface ClientKeybindingRegistration {

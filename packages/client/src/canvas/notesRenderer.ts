@@ -2,7 +2,8 @@ import { Container, Graphics, Text } from "pixi.js";
 import { effect } from "@preact/signals";
 import type { SceneNote } from "@rollforge/protocol";
 import { isGmRole } from "@rollforge/protocol";
-import { currentSceneId, viewedScene } from "../state/scene";
+import { activeCanvasTool, currentSceneId, myUserId, viewedScene } from "../state/scene";
+import { activeNotePopover, effectiveIsGM } from "../state/canvasToolbar";
 import { currentUser } from "../state/auth";
 import { journalModal } from "../state/ui";
 import { documents } from "../state/documents";
@@ -17,9 +18,11 @@ export class NotesRenderer {
     this.layer = layer;
     this.dispose = effect(() => {
       const scene = viewedScene.value;
-      const isGM = isGmRole(currentUser.value?.role);
+      const showGm = effectiveIsGM.value;
+      const rawIsGm = isGmRole(currentUser.value?.role);
+      const me = myUserId.value;
       const notes = scene?.system.notes ?? [];
-      this.render(scene?.id ?? currentSceneId.value, notes, isGM);
+      this.render(scene?.id ?? currentSceneId.value, notes, showGm, rawIsGm, me);
     });
   }
 
@@ -30,13 +33,21 @@ export class NotesRenderer {
     }
   }
 
-  private render(sceneId: string, notes: SceneNote[], isGM: boolean): void {
+  private render(
+    sceneId: string,
+    notes: SceneNote[],
+    showGm: boolean,
+    rawIsGm: boolean,
+    me: string,
+  ): void {
     for (const child of this.layer.removeChildren()) {
       child.destroy({ children: true });
     }
 
     for (const note of notes) {
-      if (note.hidden && !isGM) continue;
+      if (note.hidden && !showGm) continue;
+      const noteWithAuthor = note as SceneNote & { authorId?: string };
+      const canEdit = rawIsGm || (Boolean(me) && noteWithAuthor.authorId === me);
 
       const pin = new Container();
       pin.position.set(note.x, note.y);
@@ -89,7 +100,9 @@ export class NotesRenderer {
 
       pin.on("pointertap", (e) => {
         e.stopPropagation();
-        if (e.button === 2 && isGM) {
+        const tool = activeCanvasTool.value;
+
+        if (tool === "eraser" && canEdit) {
           sendIntent({
             type: "RemoveSceneAnnotation",
             sceneId,
@@ -98,10 +111,28 @@ export class NotesRenderer {
           });
           return;
         }
+
+        if ((e.button === 2 || tool === "note" || e.shiftKey) && canEdit) {
+          activeNotePopover.value = {
+            mode: "edit",
+            note,
+            screenX: e.global.x,
+            screenY: e.global.y,
+          };
+          return;
+        }
+
         if (note.journalId && documents.value.has(note.journalId)) {
           journalModal.value = { mode: "view", journalId: note.journalId };
         } else if (note.text) {
           addToast({ text: note.text, kind: "info" });
+        } else if (canEdit) {
+          activeNotePopover.value = {
+            mode: "edit",
+            note,
+            screenX: e.global.x,
+            screenY: e.global.y,
+          };
         }
       });
 

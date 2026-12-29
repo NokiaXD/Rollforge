@@ -9,6 +9,7 @@ import {
   viewedScene,
 } from "../state/scene";
 import { currentUser } from "../state/auth";
+import { effectiveIsGM } from "../state/canvasToolbar";
 import { sendIntent } from "../net/socket";
 import { replaceTile, resizeTileRect, type TileHandle } from "./tileMath";
 
@@ -64,11 +65,11 @@ export class TilesRenderer {
 
     this.dispose = effect(() => {
       const scene = viewedScene.value;
-      const isGM = currentUser.value?.role === "GM";
-      const tilesToolActive = isGM && activeCanvasTool.value === "tiles";
+      const showGm = effectiveIsGM.value;
+      const tilesToolActive = showGm && activeCanvasTool.value === "tiles";
       const selectedId = selectedTileId.value;
       const tiles = scene?.system.tiles ?? [];
-      this.reconcile(tiles, isGM, tilesToolActive);
+      this.reconcile(tiles, showGm, tilesToolActive);
       this.renderSelection(tiles, tilesToolActive ? selectedId : null);
     });
   }
@@ -350,7 +351,7 @@ export class TilesRenderer {
           sprite.height = tile.h;
           sprite.alpha = tile.hidden ? 0.45 : 1;
           const stillInteractive =
-            currentUser.value?.role === "GM" && activeCanvasTool.value === "tiles";
+            effectiveIsGM.value && activeCanvasTool.value === "tiles";
           this.applySpriteInteractivity(sprite, tile.id, stillInteractive);
           this.spriteContainer.addChild(sprite);
           this.sprites.set(tile.id, { sprite, img: tile.img });

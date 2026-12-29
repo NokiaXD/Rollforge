@@ -1,19 +1,20 @@
 import { io, type Socket } from "socket.io-client";
 import { effect } from "@preact/signals";
-import type {
-  AudioControlIntent,
-  ChatHistoryEvent,
-  ChatMessageDeletedEvent,
-  ChatMessageEvent,
-  CombatDoc,
-  ExtensionRealtimeEvent,
-  Intent,
-  IntentAck,
-  RollActorRef,
-  RollMode,
-  SceneEvent,
-  SceneSystem,
-  UpdateTokenIntent,
+import {
+  normalizeWorldPermissions,
+  type AudioControlIntent,
+  type ChatHistoryEvent,
+  type ChatMessageDeletedEvent,
+  type ChatMessageEvent,
+  type CombatDoc,
+  type ExtensionRealtimeEvent,
+  type Intent,
+  type IntentAck,
+  type RollActorRef,
+  type RollMode,
+  type SceneEvent,
+  type SceneSystem,
+  type UpdateTokenIntent,
 } from "@rollforge/protocol";
 import {
   activeSceneId,
@@ -42,6 +43,7 @@ const CLIENT_CORE_VERSION =
 let versionSkewWarned = false;
 import { dispatchExtensionEvent } from "../extensions/clientEvents";
 import { invalidateWorldSettingsCache } from "../extensions/worldSettingsCache";
+import { worldPermissions } from "../state/permissions";
 import { closeDocument } from "../state/ui";
 import { shouldShowChatToast, formatChatToastText } from "../state/layoutTransitions";
 import {
@@ -304,9 +306,12 @@ export function connectSocket(): Socket {
     replaceMessages(h.messages);
   });
 
-  socket.on("worldSettingsUpdated", (ev: { extensionId?: string }) => {
+  socket.on("worldSettingsUpdated", (ev: { extensionId?: string; key?: string; value?: unknown }) => {
     if (ev && typeof ev.extensionId === "string") {
       invalidateWorldSettingsCache(ev.extensionId);
+      if (ev.extensionId === "core" && ev.key === "worldPermissions") {
+        worldPermissions.value = normalizeWorldPermissions(ev.value);
+      }
     }
   });
 

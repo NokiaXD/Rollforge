@@ -1,4 +1,4 @@
-import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientHudOverlayRegistration, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientSceneToken, type ClientSettingsTabRegistration, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
+import { DocumentUpdateRejection, deepFreeze, freezeClientAPI, type ClientCanvasToolRegistration, type ClientChatAccessoryRegistration, type ClientChatCardRegistration, type ClientExtensionAPI, type ClientHudOverlayRegistration, type ClientKeybindingRegistration, type ClientPanelRegistration, type ClientSceneToken, type ClientSettingsTabRegistration, type ClientTokenHudRegistration, type ClientViewportLike } from "@rollforge/extension-api";
 import { effect } from "@preact/signals";
 import { Fragment, createContext, h } from "preact";
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -10,6 +10,7 @@ import { registerPanel, registerCorePanel } from "./clientPanels";
 import { registerChatAccessory } from "./clientChatAccessories";
 import { registerChatCardRenderer } from "./clientChatCards";
 import { registerTokenHudButton } from "./clientTokenHud";
+import { registerCanvasTool } from "./clientCanvasTools";
 import { registerHudOverlay } from "./clientHudOverlays";
 import { subscribeExtensionEvent, unsubscribeExtensionEvent } from "./clientEvents";
 import { registerKeybinding } from "./clientKeybindings";
@@ -29,7 +30,7 @@ import { JournalsView } from "../ui/views/JournalsView";
 import { RollTablesView } from "../ui/views/RollTablesView";
 import { AudioView } from "../ui/views/AudioView";
 import { documents, listDocumentChildren, listDocumentsByType, removeDocument, upsertDocument } from "../state/documents";
-import { myUserId, currentSceneId, cellSize, hoveredTokenId, selectedTokenIds, targetedTokenIds, tokens, type Token } from "../state/scene";
+import { activeCanvasTool, myUserId, currentSceneId, cellSize, hoveredTokenId, selectedTokenIds, targetedTokenIds, tokens, type Token } from "../state/scene";
 import { playSfx } from "../state/campaign";
 import {
   activeCombat,
@@ -216,6 +217,12 @@ export function buildClientAPI(extensionId: string = "client-extension"): Client
       },
       registerTokenHudButton: (opts: ClientTokenHudRegistration) =>
         registerTokenHudButton(extensionId, opts),
+      registerCanvasTool: (opts: ClientCanvasToolRegistration) =>
+        registerCanvasTool(extensionId, opts, api),
+      getActiveCanvasTool: () => activeCanvasTool.value,
+      setActiveCanvasTool: (toolId: string) => {
+        activeCanvasTool.value = toolId;
+      },
       registerHudOverlay: (opts: ClientHudOverlayRegistration) =>
         registerHudOverlay(extensionId, opts, api),
       registerKeybinding: (opts: ClientKeybindingRegistration) =>

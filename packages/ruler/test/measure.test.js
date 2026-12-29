@@ -114,3 +114,40 @@ describe("squarePoints", () => {
     expect(squarePoints(20, 20, 20, 20)).toBeNull();
   });
 });
+
+describe("measure with scene diagonal rules", () => {
+  it("5-5-5: a diagonal costs one cell", () => {
+    const m = measure(0, 0, 150, 150, 50, 5, "ft", "center", "square", "5-5-5");
+    expect(m.cells).toBe(3);
+    expect(m.value).toBe(15);
+  });
+
+  it("5-10-5: every second diagonal costs two cells", () => {
+    const m = measure(0, 0, 200, 200, 50, 5, "ft", "center", "square", "5-10-5");
+    expect(m.cells).toBe(6);
+    const odd = measure(0, 0, 150, 150, 50, 5, "ft", "center", "square", "5-10-5");
+    expect(odd.cells).toBe(4);
+  });
+
+  it("combines straight and diagonal steps", () => {
+    const m = measure(0, 0, 200, 100, 50, 5, "ft", "center", "square", "5-5-5");
+    expect(m.cells).toBe(4);
+  });
+
+  it("euclidean rule and free snap keep the straight-line distance", () => {
+    const m = measure(0, 0, 50, 50, 50, 5, "ft", "center", "square", "euclidean");
+    expect(m.cells).toBeCloseTo(Math.SQRT2, 6);
+    const free = measure(0, 0, 150, 150, 50, 5, "ft", "off", "square", "5-5-5");
+    expect(free.cells).toBeCloseTo(3 * Math.SQRT2, 6);
+  });
+
+  it("hex grids count hex steps, not euclidean cells", () => {
+    const cell = 50;
+    const step = Math.sqrt(3) * (cell / Math.sqrt(3)) * 1.5; // 1.5 * radius * sqrt(3)... one hex ring
+    const m = measure(0, 0, 0, 0, cell, 5, "ft", "center", "hex");
+    expect(m.cells).toBe(0);
+    const far = measure(0, 0, step * 2, 0, cell, 5, "ft", "center", "hex");
+    expect(Number.isInteger(far.cells)).toBe(true);
+    expect(far.cells).toBeGreaterThan(0);
+  });
+});

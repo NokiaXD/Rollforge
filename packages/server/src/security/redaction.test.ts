@@ -206,6 +206,22 @@ describe("redaction allowlists", () => {
     expect(gmSys.notes).toHaveLength(2);
   });
 
+  it("filters hidden drawings from SceneSystem for players and strips the flag", () => {
+    const sys = {
+      ...makeSceneSystem(),
+      drawings: [
+        { id: "d1", kind: "line", x1: 0, y1: 0, x2: 10, y2: 10, color: 1, strokeWidth: 2 },
+        { id: "d2", kind: "line", x1: 0, y1: 0, x2: 5, y2: 5, color: 1, strokeWidth: 2, hidden: true },
+      ],
+    } as unknown as SceneSystem;
+    const playerSys = redactSceneSystemForRecipient(sys, false);
+    expect(playerSys.drawings?.map((d) => d.id)).toEqual(["d1"]);
+    expect(playerSys.drawings?.[0]).not.toHaveProperty("hidden");
+
+    const gmSys = redactSceneSystemForRecipient(sys, true);
+    expect(gmSys.drawings?.map((d) => d.id)).toEqual(["d1", "d2"]);
+  });
+
   it("redacts hidden combatants and sets turn=-1 when the active combatant is hidden", () => {
     const combat: CombatDoc = {
       id: "c1",

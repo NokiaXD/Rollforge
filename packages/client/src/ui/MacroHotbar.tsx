@@ -1,7 +1,9 @@
 import { useEffect, useState } from "preact/hooks";
 import { roleHasPermission, type Macro } from "@rollforge/protocol";
+import { LuX } from "react-icons/lu";
 import { fetchDocuments, listDocumentsByType, documents } from "../state/documents";
 import { currentUser } from "../state/auth";
+import { macroHotbarPreference, toggleMacroHotbar } from "../state/canvasToolbar";
 import { currentSceneId, tokens, viewedScene } from "../state/scene";
 import { httpDeleteDocument, httpPatchDocument, httpPostDocument } from "../extensions/documentTransport";
 import { sendChatMessage } from "../net/socket";
@@ -143,8 +145,11 @@ export function MacroHotbar() {
     }
   };
 
+  const visible = macroHotbarPreference.value ?? bySlot.size > 0;
+  if (!visible) return null;
+
   return (
-    <div class="rf-island pointer-events-auto relative flex items-center gap-1 rounded-[var(--rf-r-pill)] px-2 py-1.5">
+    <div class="rf-island pointer-events-auto relative flex max-w-[calc(100vw-24px)] items-center gap-1 rounded-[var(--rf-r-pill)] px-2 py-1">
       {SLOTS.map((slot) => {
         const m = bySlot.get(slot);
         return (
@@ -168,6 +173,14 @@ export function MacroHotbar() {
           </button>
         );
       })}
+      <button
+        type="button"
+        title="Ocultar barra de macros (M)"
+        onClick={() => toggleMacroHotbar(bySlot.size > 0)}
+        class="ml-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-[var(--rf-r-pill)] text-[var(--rf-on-surface-variant)] hover:bg-[var(--rf-surface-highest)] hover:text-[var(--rf-on-surface)] cursor-pointer"
+      >
+        <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+      </button>
 
       {editingSlot !== null && (
         <div class="rf-island-strong absolute bottom-12 left-1/2 -translate-x-1/2 w-72 rounded-[var(--rf-r-lg)] p-3.5 text-xs space-y-2.5">

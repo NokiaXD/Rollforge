@@ -9,6 +9,7 @@ import {
   type FolderUpdatedEvent,
   type OwnershipLevel,
   type SceneCreatedEvent,
+  type SceneDrawing,
   type SceneNote,
   type SceneSystem,
   type SceneTemplate,
@@ -84,10 +85,10 @@ export const SCENE_SYSTEM_KEY_POLICY = {
   diagonalRule: "public",
   cellLength: "public",
   units: "public",
-  drawings: "public",
   fog: "public",
   walls: "public",
   lights: "public",
+  drawings: "filtered_collection",
   tiles: "filtered_collection",
   templates: "filtered_collection",
   notes: "filtered_collection",
@@ -311,6 +312,12 @@ function projectNote(n: SceneNote): SceneNote {
   return out;
 }
 
+function projectDrawing(d: SceneDrawing): SceneDrawing {
+  const copy = { ...d };
+  delete copy.hidden;
+  return copy;
+}
+
 function projectTile(t: TileRecord): TileRecord {
   const out: TileRecord = {
     id: t.id,
@@ -336,6 +343,9 @@ export function redactSceneSystemForRecipient(
     if (val !== undefined) out[key] = val;
   }
 
+  if (system.drawings !== undefined) {
+    out.drawings = system.drawings.filter((d) => !d.hidden).map(projectDrawing);
+  }
   if (system.tiles !== undefined) {
     out.tiles = system.tiles.filter((t) => !t.hidden).map(projectTile);
   }

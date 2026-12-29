@@ -29,6 +29,7 @@ import {
   viewedScene,
 } from "../state/scene";
 import { currentUser } from "../state/auth";
+import { effectiveIsGM } from "../state/canvasToolbar";
 import { documents } from "../state/documents";
 import { activeCombatTokenId } from "../state/combat";
 import { openDocument } from "../state/ui";
@@ -263,6 +264,7 @@ export class TokenSprite {
       activeCombatTokenId.value;
       cellSize.value;
       currentUser.value?.role;
+      effectiveIsGM.value;
       if (this.token.actorId) documents.value.get(this.token.actorId);
       this.draw();
     });
@@ -434,7 +436,12 @@ export class TokenSprite {
     const focused = focusedTokenId.value === this.token.id;
     const selected = selectedTokenIds.value.has(this.token.id);
     const isActiveTurn = activeCombatTokenId.value === this.token.id;
-    const isGM = currentUser.value?.role === "GM";
+    const isGM = effectiveIsGM.value;
+    if (this.token.hidden && !isGM) {
+      this.container.visible = false;
+      return;
+    }
+    this.container.visible = true;
     const cell = cellSize.value;
     const w = this.token.w * cell;
     const h = this.token.h * cell;

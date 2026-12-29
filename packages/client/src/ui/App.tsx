@@ -25,7 +25,11 @@ import { Sidebar } from "./layout/Sidebar";
 import { RightSidebar } from "./layout/RightSidebar";
 import { StatusBar } from "./layout/StatusBar";
 import { MobileShell } from "./layout/MobileShell";
-import { QuickActionsFab } from "./layout/QuickActionsFab";
+import {
+  gmPlayerPreview,
+  localShowGrid,
+  toggleGmPlayerPreview,
+} from "../state/canvasToolbar";
 import {
   isMobileViewport,
   toggleLeftSidebar,
@@ -76,6 +80,8 @@ import { FogRenderer } from "../canvas/fogRenderer";
 import { PingsRenderer } from "../canvas/pingsRenderer";
 import { CanvasToolsController } from "../canvas/canvasTools";
 import { CanvasToolbar } from "./CanvasToolbar";
+import { CanvasSubbar } from "./CanvasSubbar";
+import { NotePopover } from "./NotePopover";
 import { tokenConditions } from "../state/conditions";
 import { activeCombat, addTokenToCombat } from "../state/combat";
 import {
@@ -215,7 +221,8 @@ export function App() {
         const color = usePreview ? preview!.gridColor : (scene?.system.grid.color ?? themeGrid);
         const offsetX = usePreview ? preview!.gridOffsetX : (scene?.system.grid.offsetX ?? 0);
         const offsetY = usePreview ? preview!.gridOffsetY : (scene?.system.grid.offsetY ?? 0);
-        const alpha = usePreview ? preview!.gridAlpha : (scene?.system.grid.alpha ?? 0.6);
+        const rawAlpha = usePreview ? preview!.gridAlpha : (scene?.system.grid.alpha ?? 0.6);
+        const alpha = localShowGrid.value ? rawAlpha : 0;
         ctx.viewport.resize(ctx.viewport.screenWidth, ctx.viewport.screenHeight, width, height);
         runLayerSafe("grid", () => {
           if (grid) {
@@ -548,6 +555,18 @@ export function App() {
           <HudOverlays slot="center-overlay" />
         </div>
         <div class="pointer-events-none absolute left-1/2 top-[70px] -translate-x-1/2 z-20 flex flex-col items-center gap-2">
+          {gmPlayerPreview.value && (
+            <button
+              type="button"
+              onClick={toggleGmPlayerPreview}
+              class="pointer-events-auto flex items-center gap-2 rounded-[var(--rf-r-pill)] bg-[var(--rf-warning)] px-3.5 py-1 text-xs font-extrabold text-black shadow-[var(--rf-elev-island)] hover:brightness-105 cursor-pointer"
+            >
+              <span>Vista previa como jugador activa</span>
+              <span class="rounded-[var(--rf-r-pill)] bg-black/15 px-1.5 py-0.5 font-mono text-[10px]">
+                Salir (Esc)
+              </span>
+            </button>
+          )}
           <HudOverlays slot="top-center" />
         </div>
 
@@ -581,15 +600,11 @@ export function App() {
               <RightSidebar />
             </div>
 
-            {/* Desktop bottom floating toolbar + paired Expressive FAB */}
-            <div class="pointer-events-none fixed bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-2 rf-safe-bottom">
-              <div class="hidden xl:block">
-                <MacroHotbar />
-              </div>
-              <div class="flex items-center gap-2.5">
-                <CanvasToolbar />
-                <QuickActionsFab />
-              </div>
+            {/* Desktop bottom unified floating island + contextual sub-bar + toggleable MacroHotbar */}
+            <div class="pointer-events-none fixed bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 flex-col items-center gap-1.5 rf-safe-bottom">
+              <CanvasSubbar />
+              <MacroHotbar />
+              <CanvasToolbar />
             </div>
           </>
         ) : (
@@ -640,6 +655,7 @@ export function App() {
       <SceneFormModal />
       <FolderFormModal />
       <FolderDeleteModal />
+      <NotePopover />
       <ContextMenu />
       <ExtensionModals />
       <FloatingPanels />
