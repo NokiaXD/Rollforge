@@ -44,6 +44,10 @@ export function levelSatisfies(actual: OwnershipLevel, required: OwnershipLevel)
   return RANK[actual] >= RANK[required];
 }
 
+export function maxOwnershipLevel(a: OwnershipLevel, b: OwnershipLevel): OwnershipLevel {
+  return RANK[a] >= RANK[b] ? a : b;
+}
+
 export function requiredLevelFor(action: ActionType): OwnershipLevel {
   return REQUIRED[action];
 }

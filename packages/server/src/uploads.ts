@@ -1,7 +1,7 @@
 import express, { Router, type Request, type Response, type NextFunction } from "express";
 import { existsSync, mkdirSync, readdirSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { join, extname } from "node:path";
-import { randomBytes } from "node:crypto";
+import { createHash } from "node:crypto";
 import { requireAuth, requireGm } from "./auth/middleware";
 
 const IMAGE_TYPES = new Set(["png", "jpg", "jpeg", "gif", "webp"]);
@@ -182,10 +182,19 @@ export function createUploadsRouter(opts: UploadsOpts): Router {
       res.status(400).json({ error: "content-mismatch" });
       return;
     }
-    const hash = randomBytes(16).toString("hex");
+    const hash = createHash("sha256").update(buf).digest("hex").slice(0, 32);
     const filename = `${hash}.${ext}`;
-    writeFileSync(join(opts.dir, filename), buf);
-    res.json({ url: `/uploads/${filename}`, kind: isAudio ? "audio" : "image", size: buf.length });
+    const dest = join(opts.dir, filename);
+    const deduplicated = existsSync(dest);
+    if (!deduplicated) {
+      writeFileSync(dest, buf);
+    }
+    res.json({
+      url: `/uploads/${filename}`,
+      kind: isAudio ? "audio" : "image",
+      size: buf.length,
+      ...(deduplicated ? { deduplicated: true } : {}),
+    });
   });
 
   return router;

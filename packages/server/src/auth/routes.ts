@@ -1,4 +1,5 @@
 import { Router, type Request, type Response } from "express";
+import { timingSafeEqual } from "node:crypto";
 import { UsersStore, type Role } from "./usersStore";
 import { hashPassword, verifyPassword } from "./password";
 import { SESSION_COOKIE, type SessionsStore } from "./sessions";
@@ -21,6 +22,17 @@ export interface AuthDeps {
   rateLimiter: LoginRateLimiter;
   // test-only: skip secure-cookie check. Production sets it via NODE_ENV.
   cookieSecure?: boolean | undefined;
+  // When set and registering the first user, require req.body.setupToken to match.
+  setupToken?: string | null | undefined;
+  onUserRoleChanged?: ((username: string, role: UserRole) => void) | undefined;
+  onUserRevoked?: ((username: string, reason: "password-changed" | "deleted") => void) | undefined;
+}
+
+function safeTokenMatch(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided, "utf8");
+  const b = Buffer.from(expected, "utf8");
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
 }
 
 export function createAuthRouter(deps: AuthDeps): Router {
@@ -36,9 +48,10 @@ export function createAuthRouter(deps: AuthDeps): Router {
 
   // Register a new account. First user auto-becomes GM, rest default to Player.
   router.post("/register", async (req: Request, res: Response) => {
-    const { username, password } = (req.body ?? {}) as {
+    const { username, password, setupToken: providedToken } = (req.body ?? {}) as {
       username?: unknown;
       password?: unknown;
+      setupToken?: unknown;
     };
     if (typeof username !== "string" || !USERNAME_RE.test(username)) {
       res.status(400).json({ error: "invalid-username" });
@@ -48,7 +61,14 @@ export function createAuthRouter(deps: AuthDeps): Router {
       res.status(400).json({ error: "weak-password" });
       return;
     }
-    const role: Role = users.isFirstUser() ? "GM" : "Player";
+    const isFirst = users.isFirstUser();
+    if (isFirst && deps.setupToken) {
+      if (typeof providedToken !== "string" || !safeTokenMatch(providedToken, deps.setupToken)) {
+        res.status(403).json({ error: "invalid-setup-token" });
+        return;
+      }
+    }
+    const role: Role = isFirst ? "GM" : "Player";
     const hash = await hashPassword(password);
     try {
       users.createUser(username, hash, role);
@@ -170,6 +190,7 @@ export function createAuthRouter(deps: AuthDeps): Router {
     users.setPasswordHash(username, newHash);
     // Old sessions die with the old password.
     sessions.deleteAllFor(username);
+    deps.onUserRevoked?.(username, "password-changed");
     res.json({ ok: true });
   });
 
@@ -196,6 +217,7 @@ export function createAuthRouter(deps: AuthDeps): Router {
       return;
     }
     users.setRole(target, role as UserRole);
+    deps.onUserRoleChanged?.(target, role as UserRole);
     res.json({ ok: true, username: target, role });
   });
 
@@ -221,6 +243,7 @@ export function createAuthRouter(deps: AuthDeps): Router {
     }
     users.deleteUser(target);
     sessions.deleteAllFor(target);
+    deps.onUserRevoked?.(target, "deleted");
     res.json({ ok: true });
   });
 

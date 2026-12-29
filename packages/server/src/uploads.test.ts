@@ -225,7 +225,7 @@ describe("uploads HTTP integration", () => {
     ).toBe(false);
   });
 
-  it("serves stored images with nosniff", async () => {
+  it("serves stored images with nosniff and immutable cache headers", async () => {
     const r = await request(port, "POST", "/api/uploads", {
       data: `data:image/png;base64,${TINY_PNG_B64}`,
       name: "map.png",
@@ -233,6 +233,25 @@ describe("uploads HTTP integration", () => {
     const { url } = JSON.parse(r.body) as { url: string };
     const fetched = await request(port, "GET", url, undefined, undefined, true);
     expect(fetched.headers?.["x-content-type-options"]).toBe("nosniff");
+    expect(String(fetched.headers?.["cache-control"] ?? "")).toContain("immutable");
+  });
+
+  it("deduplicates identical uploads by SHA-256 hash", async () => {
+    const r1 = await request(port, "POST", "/api/uploads", {
+      data: `data:image/png;base64,${TINY_PNG_B64}`,
+      name: "first.png",
+    }, gmCookie);
+    const r2 = await request(port, "POST", "/api/uploads", {
+      data: `data:image/png;base64,${TINY_PNG_B64}`,
+      name: "second.png",
+    }, gmCookie);
+    expect(r1.status).toBe(200);
+    expect(r2.status).toBe(200);
+    const b1 = JSON.parse(r1.body) as { url: string; deduplicated?: boolean };
+    const b2 = JSON.parse(r2.body) as { url: string; deduplicated?: boolean };
+    expect(b2.url).toBe(b1.url);
+    expect(b1.deduplicated).toBeUndefined();
+    expect(b2.deduplicated).toBe(true);
   });
 
   it("rejects an oversized body on Content-Length before buffering it", async () => {
