@@ -441,24 +441,28 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
         onDragEnd={() => setDragOverTarget(null)}
         onClick={() => openDocument(doc.id)}
         onContextMenu={(e) => onRowContextMenu(e, doc)}
-        class="group flex cursor-pointer items-center gap-2 rounded border border-transparent bg-white/[0.03] px-2 py-1.5 transition hover:border-white/10 hover:bg-white/[0.07]"
+        class="rf-tonal-card group flex cursor-pointer items-center gap-2.5 px-2.5 py-2"
       >
         {doc.img ? (
           <img
             src={doc.img}
             alt=""
-            class="h-7 w-7 shrink-0 rounded object-cover"
+            class="h-8 w-8 shrink-0 rounded-[var(--rf-r-sm)] bg-[var(--rf-surface-low)] object-cover"
           />
         ) : (
-          <div class="flex h-7 w-7 shrink-0 items-center justify-center rounded bg-black/40 text-muted">
+          <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--rf-r-sm)] bg-[var(--rf-surface-low)] text-[var(--rf-primary)]">
             <Icon icon={baseFallbackIcon(docBase)} class="text-sm" />
           </div>
         )}
         <div class="min-w-0 flex-1">
-          <div class="truncate font-medium text-[#e7e9ee]">{doc.name}</div>
-          <div class="truncate text-[10px] text-muted">
+          <div class="truncate font-bold text-[var(--rf-on-surface)]">{doc.name}</div>
+          <div class="truncate text-[10px] text-[var(--rf-on-surface-variant)]">
             {typeLabel(doc.type)}
-            {doc.migrationStatus === "blocked" ? " · bloqueado" : ""}
+            {doc.migrationStatus === "blocked" ? (
+              <span class="text-[var(--rf-error)]"> · bloqueado</span>
+            ) : (
+              ""
+            )}
           </div>
         </div>
         {mode === "compendium" && isGM && (
@@ -470,7 +474,7 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
               e.stopPropagation();
               void handleImportOrDuplicate(doc);
             }}
-            class="rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px] text-muted opacity-0 transition hover:text-white group-hover:opacity-100"
+            class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary-container)] px-2.5 py-1 text-[10px] font-bold text-[var(--rf-on-primary-container)] opacity-0 transition-opacity hover:brightness-110 group-hover:opacity-100 cursor-pointer disabled:opacity-40"
           >
             Importar
           </button>
@@ -498,33 +502,35 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
             if (!canManageFolders) return;
             openContextMenu(e, folderContextItems(node.folder.id));
           }}
-          style={{ paddingLeft: `${depth * 10 + 6}px` }}
-          class={`flex w-full items-center gap-1.5 rounded border py-1.5 pr-2 text-left text-[11px] font-semibold text-[#e7e9ee] transition ${
+          style={{ paddingLeft: `${depth * 10 + 10}px` }}
+          class={`flex w-full items-center gap-1.5 rounded-[var(--rf-r-md)] py-1.5 pr-2.5 text-left text-[11px] font-bold transition-colors cursor-pointer ${
             isDropOver
-              ? "border-accent bg-accent/15"
-              : "border-white/5 bg-white/[0.04] hover:bg-white/[0.08]"
+              ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)] ring-1 ring-[var(--rf-primary)]"
+              : "bg-[var(--rf-surface-low)] text-[var(--rf-on-surface)] hover:bg-[var(--rf-surface-high)]"
           }`}
         >
           <Icon
             icon={isExpanded ? "nf-fa-chevron_down" : "nf-fa-chevron_right"}
-            class="shrink-0 text-[9px] text-muted"
+            class="shrink-0 text-[9px] text-[var(--rf-on-surface-variant)]"
           />
           {canManageFolders && (
-            <LuFolder className="h-3.5 w-3.5 shrink-0 text-amber-400/80" aria-hidden="true" />
+            <LuFolder className="h-3.5 w-3.5 shrink-0 text-[var(--rf-warning)]" aria-hidden="true" />
           )}
           <span class="min-w-0 flex-1 truncate">{node.folder.name}</span>
-          <span class="shrink-0 rounded bg-black/30 px-1.5 py-0.5 font-mono text-[10px] font-normal text-muted">
+          <span class="shrink-0 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-container)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--rf-on-surface-variant)] tabular-nums">
             {node.totalCount}
           </span>
         </button>
         {isExpanded && (
-          <div class="flex flex-col gap-1 pl-2">
+          <div class="flex flex-col gap-1.5 pl-2">
             {node.children.map((child) => renderFolderNode(child, depth + 1))}
             {node.docs.length > 0 && (
-              <ul class="flex flex-col gap-1">{node.docs.map(renderDocRow)}</ul>
+              <ul class="flex flex-col gap-1.5">{node.docs.map(renderDocRow)}</ul>
             )}
             {node.children.length === 0 && node.docs.length === 0 && !isFiltering && (
-              <div class="py-1 pl-2 text-[10px] italic text-muted/60">Carpeta vacía.</div>
+              <div class="py-1 pl-2 text-[10px] italic text-[var(--rf-on-surface-variant)] opacity-75">
+                Carpeta vacía.
+              </div>
             )}
           </div>
         )}
@@ -534,7 +540,7 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
 
   return (
     <div
-      class="flex h-full flex-col gap-2 p-2.5 text-xs text-[#e7e9ee]"
+      class="flex h-full flex-col gap-2.5 px-3 pb-3 pt-1 text-xs text-[var(--rf-on-surface)]"
       onContextMenu={(e) => {
         if (!canManageFolders || e.target !== e.currentTarget) return;
         openContextMenu(e, [
@@ -542,12 +548,12 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
         ]);
       }}
     >
-      <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-1.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-muted">
+          <span class="text-[10.5px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
             {title}
           </span>
-          <span class="rounded bg-white/5 px-1.5 py-0.5 font-mono text-[10px] text-muted">
+          <span class="rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--rf-on-surface-variant)] tabular-nums">
             {entries.length}
           </span>
         </div>
@@ -555,7 +561,7 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
           <button
             type="button"
             onClick={() => createFolder(folderScope)}
-            class="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2 py-1 text-[11px] text-white transition hover:bg-white/10"
+            class="inline-flex h-7 items-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-2.5 text-[11px] font-semibold text-[var(--rf-on-surface)] transition-colors hover:bg-[var(--rf-surface-highest)] cursor-pointer"
             title="Nueva carpeta"
           >
             <LuFolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -565,18 +571,21 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
       </div>
 
       {mode === "campaign" && isGM && matchingTypeIds.length > 0 && (
-        <form class="flex flex-col gap-1.5 rounded border border-white/10 bg-black/20 p-2" onSubmit={handleCreate}>
+        <form
+          class="flex flex-col gap-2 rounded-[var(--rf-r-md)] bg-[var(--rf-surface-low)] p-2.5 border border-[var(--rf-outline-variant)]"
+          onSubmit={handleCreate}
+        >
           <input
             ref={nameInputRef}
             type="text"
-            class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+            class="w-full rounded-[var(--rf-r-pill)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3 py-1.5 text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)] outline-none focus:border-[var(--rf-primary)]"
             placeholder="Nombre..."
             value={newName}
             onInput={(e) => setNewName((e.currentTarget as HTMLInputElement).value)}
           />
           {scopedFolders.length > 0 && (
             <select
-              class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+              class="custom-select w-full rounded-[var(--rf-r-pill)] border px-3 py-1.5 text-xs outline-none focus:border-[var(--rf-primary)]"
               value={newFolderId}
               onChange={(e) => setNewFolderId((e.currentTarget as HTMLSelectElement).value)}
             >
@@ -590,7 +599,7 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
           )}
           <div class="flex items-center gap-1.5">
             <select
-              class="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+              class="custom-select min-w-0 flex-1 rounded-[var(--rf-r-pill)] border px-3 py-1.5 text-xs outline-none focus:border-[var(--rf-primary)]"
               value={newType}
               onChange={(e) => setNewType((e.currentTarget as HTMLSelectElement).value)}
             >
@@ -603,7 +612,7 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
             <button
               type="submit"
               disabled={busy || !newType}
-              class="rounded bg-accent px-2.5 py-1 text-[11px] font-medium text-white transition hover:brightness-110 disabled:opacity-50"
+              class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-3.5 py-1.5 text-[11px] font-bold text-[var(--rf-on-primary)] transition-all hover:brightness-105 cursor-pointer disabled:opacity-50"
             >
               Crear
             </button>
@@ -614,45 +623,47 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
       <div class="flex flex-col gap-1.5">
         <input
           type="text"
-          class="w-full rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+          class="w-full rounded-[var(--rf-r-pill)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3 py-1.5 text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)] outline-none focus:border-[var(--rf-primary)]"
           placeholder="Buscar por nombre o tipo..."
           value={search}
           onInput={(e) => setSearch((e.currentTarget as HTMLInputElement).value)}
         />
-        <div class="flex items-center gap-1.5">
-          {mode === "compendium" && (
-            <select
-              class="rounded border border-white/10 bg-black/30 px-2 py-1 text-[11px] text-white outline-none focus:border-accent"
-              value={selectedBase}
-              onChange={(e) => {
-                setSelectedBase((e.currentTarget as HTMLSelectElement).value as "all" | "Actor" | "Item");
-                setSelectedType("all");
-              }}
-            >
-              <option value="all">Todos</option>
-              <option value="Actor">Actores</option>
-              <option value="Item">Ítems</option>
-            </select>
-          )}
-          {matchingTypes.length > 1 && (
-            <select
-              class="min-w-0 flex-1 rounded border border-white/10 bg-black/30 px-2 py-1 text-[11px] text-white outline-none focus:border-accent"
-              value={selectedType}
-              onChange={(e) => setSelectedType((e.currentTarget as HTMLSelectElement).value)}
-            >
-              <option value="all">Todos los tipos</option>
-              {matchingTypes.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label ?? t.id}
-                </option>
-              ))}
-            </select>
-          )}
-        </div>
+        {(mode === "compendium" || matchingTypes.length > 1) && (
+          <div class="flex items-center gap-1.5">
+            {mode === "compendium" && (
+              <select
+                class="custom-select rounded-[var(--rf-r-pill)] border px-3 py-1 text-[11px] outline-none focus:border-[var(--rf-primary)]"
+                value={selectedBase}
+                onChange={(e) => {
+                  setSelectedBase((e.currentTarget as HTMLSelectElement).value as "all" | "Actor" | "Item");
+                  setSelectedType("all");
+                }}
+              >
+                <option value="all">Todos</option>
+                <option value="Actor">Actores</option>
+                <option value="Item">Ítems</option>
+              </select>
+            )}
+            {matchingTypes.length > 1 && (
+              <select
+                class="custom-select min-w-0 flex-1 rounded-[var(--rf-r-pill)] border px-3 py-1 text-[11px] outline-none focus:border-[var(--rf-primary)]"
+                value={selectedType}
+                onChange={(e) => setSelectedType((e.currentTarget as HTMLSelectElement).value)}
+              >
+                <option value="all">Todos los tipos</option>
+                {matchingTypes.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.label ?? t.id}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+        )}
       </div>
 
       <div
-        class="flex-1 overflow-y-auto pr-0.5"
+        class="custom-scroll flex-1 overflow-y-auto pr-0.5"
         onContextMenu={(e) => {
           if (!canManageFolders || e.target !== e.currentTarget) return;
           openContextMenu(e, [
@@ -661,34 +672,34 @@ export function DocumentDirectoryView({ mode, base, title }: DocumentDirectoryVi
         }}
       >
         {matchingTypes.length === 0 ? (
-          <div class="rounded border border-dashed border-white/10 p-3 text-center text-[11px] text-muted">
+          <div class="rf-tonal-card p-5 text-center text-[11px] text-[var(--rf-on-surface-variant)]">
             {mode === "compendium"
               ? "No hay tipos de compendio registrados."
               : "No hay tipos registrados para este directorio."}
           </div>
         ) : entries.length === 0 && (isFiltering || folderTree.roots.length === 0) ? (
-          <div class="rounded border border-dashed border-white/10 p-3 text-center text-[11px] text-muted">
+          <div class="rf-tonal-card p-5 text-center text-[11px] text-[var(--rf-on-surface-variant)]">
             Sin documentos que coincidan.
           </div>
         ) : (
-          <div class="flex flex-col gap-1.5">
+          <div class="flex flex-col gap-2">
             {folderTree.roots.map((node) => renderFolderNode(node, 0))}
             {(folderTree.unfiled.length > 0 || (canManageFolders && folderTree.roots.length > 0)) && (
               <div
-                class={`flex flex-col gap-1 rounded transition ${
+                class={`flex flex-col gap-1.5 rounded-[var(--rf-r-md)] transition-colors ${
                   dragOverTarget === ROOT_DROP_ID
-                    ? "border border-dashed border-accent bg-accent/10 p-1"
+                    ? "bg-[color-mix(in_srgb,var(--rf-primary)_14%,transparent)] ring-1 ring-dashed ring-[var(--rf-primary)] p-1.5"
                     : ""
                 }`}
                 {...makeFolderDropHandlers(null, ROOT_DROP_ID)}
               >
                 {folderTree.roots.length > 0 && (
-                  <div class="px-1 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted/70">
+                  <div class="px-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)] opacity-80">
                     Sin carpeta
                   </div>
                 )}
                 {folderTree.unfiled.length > 0 && (
-                  <ul class="flex flex-col gap-1">
+                  <ul class="flex flex-col gap-1.5">
                     {folderTree.unfiled.map(renderDocRow)}
                   </ul>
                 )}

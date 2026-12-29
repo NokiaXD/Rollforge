@@ -16,7 +16,7 @@ export function JournalShareModal() {
 
   return (
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) journalShareModal.value = null;
       }}
@@ -89,32 +89,35 @@ function JournalShareInner({
   };
 
   return (
-    <div class="flex w-full max-w-sm flex-col rounded-xl border border-white/15 bg-[#181a1f] text-xs text-[#e7e9ee] shadow-2xl">
-      <header class="flex items-center justify-between gap-2 rounded-t-xl border-b border-white/10 bg-[#14171c] px-4 py-3">
+    <div class="rf-modal-surface flex w-full max-w-sm flex-col overflow-hidden text-xs text-[var(--rf-on-surface)]">
+      <div class="rf-stripe-top" />
+      <header class="flex items-center justify-between gap-2 border-b border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] px-5 py-3.5">
         <div class="min-w-0">
-          <h2 class="flex items-center gap-1.5 text-sm font-semibold text-white">
-            <LuEye className="h-4 w-4 text-accent" aria-hidden="true" />
+          <h2 class="rf-display-title flex items-center gap-2 text-sm font-bold text-[var(--rf-on-surface)]">
+            <LuEye className="h-4 w-4 text-[var(--rf-primary)]" aria-hidden="true" />
             Mostrar diario
           </h2>
-          <p class="truncate text-[11px] text-muted">{journalName}</p>
+          <p class="truncate text-[11px] text-[var(--rf-on-surface-variant)]">{journalName}</p>
         </div>
         <button
           type="button"
           onClick={close}
-          class="rounded p-1 text-muted hover:bg-white/10 hover:text-white"
+          class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer"
           title="Cerrar (Esc)"
         >
           <LuX className="h-4 w-4" aria-hidden="true" />
         </button>
       </header>
 
-      <div class="space-y-3 p-4">
-        <div class="grid grid-cols-2 gap-1.5 rounded-lg border border-white/10 bg-black/30 p-1">
+      <div class="space-y-3 p-5">
+        <div class="grid grid-cols-2 gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-low)] p-1">
           <button
             type="button"
             onClick={() => setMode("all")}
-            class={`flex items-center justify-center gap-1 rounded px-2 py-1.5 text-[11px] font-medium transition-colors ${
-              mode === "all" ? "bg-accent text-white" : "text-muted hover:text-white"
+            class={`flex items-center justify-center gap-1.5 rounded-[var(--rf-r-pill)] px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer ${
+              mode === "all"
+                ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)]"
+                : "text-[var(--rf-on-surface-variant)] hover:text-[var(--rf-on-surface)]"
             }`}
           >
             <LuUsers className="h-3.5 w-3.5" aria-hidden="true" />
@@ -123,8 +126,10 @@ function JournalShareInner({
           <button
             type="button"
             onClick={() => setMode("selected")}
-            class={`rounded px-2 py-1.5 text-[11px] font-medium transition-colors ${
-              mode === "selected" ? "bg-accent text-white" : "text-muted hover:text-white"
+            class={`rounded-[var(--rf-r-pill)] px-3 py-1.5 text-[11px] font-bold transition-colors cursor-pointer ${
+              mode === "selected"
+                ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)]"
+                : "text-[var(--rf-on-surface-variant)] hover:text-[var(--rf-on-surface)]"
             }`}
           >
             Específicos
@@ -132,19 +137,25 @@ function JournalShareInner({
         </div>
 
         {mode === "selected" && (
-          <div class="max-h-48 space-y-1 overflow-y-auto rounded-lg border border-white/10 bg-black/25 p-2">
+          <div class="custom-scroll max-h-48 space-y-1 overflow-y-auto rounded-[var(--rf-r-md)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] p-2">
             {loading ? (
-              <p class="py-3 text-center text-[11px] text-muted">Cargando jugadores…</p>
+              <p class="py-3 text-center text-[11px] text-[var(--rf-on-surface-variant)]">
+                Cargando jugadores…
+              </p>
             ) : players.length === 0 ? (
-              <p class="py-3 text-center text-[11px] text-muted">No hay otros jugadores registrados.</p>
+              <p class="py-3 text-center text-[11px] text-[var(--rf-on-surface-variant)]">
+                No hay otros jugadores registrados.
+              </p>
             ) : (
               players.map((u) => {
                 const checked = selected.has(u.username);
                 return (
                   <label
                     key={u.username}
-                    class={`flex cursor-pointer items-center justify-between gap-2 rounded px-2 py-1.5 transition-colors ${
-                      checked ? "bg-accent/15 text-white" : "hover:bg-white/5"
+                    class={`flex cursor-pointer items-center justify-between gap-2 rounded-[var(--rf-r-sm)] px-2.5 py-1.5 transition-colors ${
+                      checked
+                        ? "bg-[var(--rf-primary-container)] text-[var(--rf-on-primary-container)]"
+                        : "hover:bg-[var(--rf-surface-high)]"
                     }`}
                   >
                     <span class="flex items-center gap-2 truncate">
@@ -152,11 +163,11 @@ function JournalShareInner({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleUser(u.username)}
-                        class="accent-accent"
+                        class="accent-[var(--rf-primary)]"
                       />
-                      <span class="truncate font-medium">{u.username}</span>
+                      <span class="truncate font-semibold">{u.username}</span>
                     </span>
-                    <span class="text-[10px] text-muted">{u.role}</span>
+                    <span class="text-[10px] opacity-75">{u.role}</span>
                   </label>
                 );
               })
@@ -165,11 +176,11 @@ function JournalShareInner({
         )}
       </div>
 
-      <footer class="flex justify-end gap-2 rounded-b-xl border-t border-white/10 bg-[#14171c] px-4 py-2.5">
+      <footer class="flex justify-end gap-2 border-t border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] px-5 py-3">
         <button
           type="button"
           onClick={close}
-          class="rounded border border-white/15 px-3 py-1.5 text-xs hover:bg-white/10"
+          class="rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-4 py-1.5 text-xs font-semibold text-[var(--rf-on-surface)] transition-colors hover:bg-[var(--rf-surface-highest)] cursor-pointer"
         >
           Cancelar
         </button>
@@ -177,7 +188,7 @@ function JournalShareInner({
           type="button"
           disabled={mode === "selected" && selected.size === 0}
           onClick={handleSend}
-          class="inline-flex items-center gap-1 rounded bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-4 py-1.5 text-xs font-bold text-[var(--rf-on-primary)] transition-all hover:brightness-105 cursor-pointer disabled:opacity-50"
         >
           <LuEye className="h-3.5 w-3.5" aria-hidden="true" />
           Mostrar

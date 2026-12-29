@@ -172,7 +172,7 @@ export function JournalsView() {
     return (
       <div key={node.folder.id} class={depth > 0 ? "pl-3" : ""}>
         <div
-          class="flex items-center gap-1 rounded px-1.5 py-1 hover:bg-white/5"
+          class="flex items-center gap-1 rounded-[var(--rf-r-md)] bg-[var(--rf-surface-low)] px-2 py-1.5 transition-colors hover:bg-[var(--rf-surface-high)]"
           onContextMenu={(e) => {
             if (!isGM) return;
             openContextMenu(e, folderContextItems(node.folder.id));
@@ -181,21 +181,23 @@ export function JournalsView() {
           <button
             type="button"
             onClick={() => toggleFolder(node.folder.id)}
-            class="flex flex-1 items-center gap-1.5 truncate text-left text-[11px] font-semibold text-muted hover:text-white"
+            class="flex flex-1 items-center gap-1.5 truncate text-left text-[11px] font-bold text-[var(--rf-on-surface)] cursor-pointer"
           >
             {isCollapsed ? (
-              <LuChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <LuChevronRight className="h-3 w-3 shrink-0 text-[var(--rf-on-surface-variant)]" aria-hidden="true" />
             ) : (
-              <LuChevronDown className="h-3 w-3 shrink-0" aria-hidden="true" />
+              <LuChevronDown className="h-3 w-3 shrink-0 text-[var(--rf-on-surface-variant)]" aria-hidden="true" />
             )}
-            <LuFolder className="h-3.5 w-3.5 shrink-0 text-amber-400/80" aria-hidden="true" />
+            <LuFolder className="h-3.5 w-3.5 shrink-0 text-[var(--rf-warning)]" aria-hidden="true" />
             <span class="truncate">{node.folder.name}</span>
-            <span class="ml-auto text-[10px] font-normal text-muted/70">{node.totalCount}</span>
+            <span class="ml-auto rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-container)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--rf-on-surface-variant)] tabular-nums">
+              {node.totalCount}
+            </span>
           </button>
         </div>
 
         {!isCollapsed && (
-          <div class="mt-0.5 space-y-1 pl-2 border-l border-white/10 ml-2.5">
+          <div class="mt-1.5 space-y-1.5 pl-2 border-l border-[var(--rf-outline-variant)] ml-2.5">
             {node.children.map((child) => renderFolder(child, depth + 1))}
             {node.docs.map((j) => (
               <JournalRow
@@ -220,7 +222,9 @@ export function JournalsView() {
               />
             ))}
             {node.children.length === 0 && node.docs.length === 0 && (
-              <p class="py-1 pl-2 text-[10px] italic text-muted/60">Carpeta vacía.</p>
+              <p class="py-1 pl-2 text-[10px] italic text-[var(--rf-on-surface-variant)] opacity-75">
+                Carpeta vacía.
+              </p>
             )}
           </div>
         )}
@@ -232,7 +236,7 @@ export function JournalsView() {
 
   return (
     <div
-      class="flex h-full flex-col gap-2 p-2.5 text-xs text-[#e7e9ee]"
+      class="flex h-full flex-col gap-2.5 px-3 pb-3 pt-1 text-xs text-[var(--rf-on-surface)]"
       onContextMenu={(e) => {
         if (!isGM || e.target !== e.currentTarget) return;
         openContextMenu(e, [
@@ -247,14 +251,14 @@ export function JournalsView() {
           value={search}
           onInput={(e) => setSearch((e.target as HTMLInputElement).value)}
           placeholder="Buscar por título o texto..."
-          class="flex-1 rounded border border-white/10 bg-black/30 px-2 py-1 text-xs text-white placeholder:text-muted focus:border-accent focus:outline-none"
+          class="flex-1 min-w-0 rounded-[var(--rf-r-pill)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3 py-1.5 text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)] focus:border-[var(--rf-primary)] focus:outline-none"
         />
         {isGM && (
           <>
             <button
               type="button"
               onClick={() => createFolder("Journal")}
-              class="inline-flex h-7 w-7 items-center justify-center rounded border border-white/15 bg-white/5 text-white hover:bg-white/10"
+              class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] text-[var(--rf-on-surface)] transition-colors hover:bg-[var(--rf-surface-highest)] cursor-pointer"
               title="Nueva carpeta"
             >
               <LuFolderPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -264,7 +268,7 @@ export function JournalsView() {
               onClick={() => {
                 journalModal.value = { mode: "create" };
               }}
-              class="inline-flex items-center gap-1 rounded bg-accent px-2.5 py-1 text-[11px] font-semibold text-white hover:opacity-90"
+              class="inline-flex h-8 shrink-0 items-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-3 text-[11px] font-bold text-[var(--rf-on-primary)] transition-all hover:brightness-105 cursor-pointer"
             >
               <LuPlus className="h-3.5 w-3.5" aria-hidden="true" />
               Diario
@@ -273,13 +277,13 @@ export function JournalsView() {
         )}
       </div>
 
-      <div class="custom-scroll flex-1 space-y-1.5 overflow-y-auto">
+      <div class="custom-scroll flex-1 space-y-2 overflow-y-auto pr-0.5">
         {tree.roots.map((node) => renderFolder(node))}
 
         {tree.unfiled.length > 0 && (
-          <div class="space-y-1">
+          <div class="space-y-1.5">
             {tree.roots.length > 0 && (
-              <div class="px-1.5 pt-1 text-[10px] font-semibold uppercase tracking-wide text-muted/70">
+              <div class="px-1 pt-1 text-[10px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)] opacity-80">
                 Sin carpeta
               </div>
             )}
@@ -309,9 +313,9 @@ export function JournalsView() {
         )}
 
         {!hasAny && (
-          <p class="py-8 text-center text-muted">
+          <div class="rf-tonal-card p-6 text-center text-[11px] text-[var(--rf-on-surface-variant)]">
             {query ? "Sin resultados para la búsqueda." : "No hay diarios disponibles."}
-          </p>
+          </div>
         )}
       </div>
     </div>
@@ -342,33 +346,33 @@ function JournalRow({
 
   return (
     <div
-      class="group flex items-center gap-1.5 rounded border border-white/10 bg-black/20 px-2 py-1.5 hover:border-white/25"
+      class="rf-tonal-card group flex items-center gap-2 px-2.5 py-2"
       onContextMenu={onContextMenu}
     >
       {thumb && isImageUrl(thumb) && (
         <img
           src={thumb}
           alt=""
-          class="h-6 w-6 shrink-0 rounded border border-white/10 bg-black/40 object-cover"
+          class="h-7 w-7 shrink-0 rounded-[var(--rf-r-sm)] bg-[var(--rf-surface-low)] object-cover"
         />
       )}
       <button
         type="button"
         onClick={onView}
-        class="flex min-w-0 flex-1 items-center gap-1.5 text-left"
+        class="flex min-w-0 flex-1 items-center gap-1.5 text-left cursor-pointer"
       >
-        <span class="truncate font-medium text-white group-hover:text-accent">
+        <span class="truncate font-bold text-[var(--rf-on-surface)] group-hover:text-[var(--rf-primary)] transition-colors">
           {journal.name}
         </span>
         {isGM && (
           <span
-            class="shrink-0 text-muted/70"
+            class="shrink-0 text-[var(--rf-on-surface-variant)]"
             title={publicVisible ? "Visible para jugadores" : "Solo GM"}
           >
             {publicVisible ? (
-              <LuGlobe className="h-3 w-3 text-emerald-400/80" aria-hidden="true" />
+              <LuGlobe className="h-3 w-3 text-[var(--rf-success)]" aria-hidden="true" />
             ) : (
-              <LuLock className="h-2.5 w-2.5" aria-hidden="true" />
+              <LuLock className="h-2.5 w-2.5 opacity-75" aria-hidden="true" />
             )}
           </span>
         )}
@@ -378,7 +382,7 @@ function JournalRow({
           <button
             type="button"
             onClick={onShow}
-            class="rounded p-1 text-accent hover:bg-accent/20"
+            class="rf-icon-btn grid h-6 w-6 place-items-center text-[var(--rf-primary)] cursor-pointer"
             title="Mostrar a jugadores…"
           >
             <LuEye className="h-3 w-3" aria-hidden="true" />
@@ -386,7 +390,7 @@ function JournalRow({
           <button
             type="button"
             onClick={() => openOwnershipModal({ kind: "document", documentId: journal.id })}
-            class="rounded p-1 text-muted hover:bg-white/10 hover:text-white"
+            class="rf-icon-btn grid h-6 w-6 place-items-center cursor-pointer"
             title="Permisos"
           >
             <LuShield className="h-3 w-3" aria-hidden="true" />
@@ -394,7 +398,7 @@ function JournalRow({
           <button
             type="button"
             onClick={onEdit}
-            class="rounded p-1 text-muted hover:bg-white/10 hover:text-white"
+            class="rf-icon-btn grid h-6 w-6 place-items-center cursor-pointer"
             title="Editar"
           >
             <LuPen className="h-3 w-3" aria-hidden="true" />
@@ -402,7 +406,7 @@ function JournalRow({
           <button
             type="button"
             onClick={onDuplicate}
-            class="hidden rounded p-1 text-muted hover:bg-white/10 hover:text-white sm:inline-flex"
+            class="rf-icon-btn hidden h-6 w-6 place-items-center cursor-pointer sm:grid"
             title="Duplicar"
           >
             <LuCopy className="h-3 w-3" aria-hidden="true" />
@@ -410,7 +414,7 @@ function JournalRow({
           <button
             type="button"
             onClick={onDelete}
-            class="rounded p-1 text-red-400/80 hover:bg-red-500/15 hover:text-red-300"
+            class="rf-icon-btn grid h-6 w-6 place-items-center cursor-pointer hover:text-[var(--rf-error)]"
             title="Eliminar"
           >
             <LuTrash2 className="h-3 w-3" aria-hidden="true" />

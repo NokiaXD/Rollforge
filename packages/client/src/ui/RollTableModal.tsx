@@ -31,7 +31,7 @@ export function RollTableModal() {
 
   return (
     <div
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) close();
       }}
@@ -137,57 +137,58 @@ function RollTableModalInner({
   };
 
   return (
-    <div class="flex max-h-[85vh] w-full max-w-2xl flex-col rounded-lg border border-white/10 bg-[#181a1f] text-xs text-[#e7e9ee] shadow-2xl">
-      <header class="flex items-center justify-between rounded-t-lg border-b border-white/10 bg-[#14171c] px-5 py-3.5">
+    <div class="rf-modal-surface flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden text-xs text-[var(--rf-on-surface)]">
+      <div class="rf-stripe-top" />
+      <header class="flex items-center justify-between border-b border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] px-5 py-3.5">
         <div class="flex items-center gap-2">
-          <LuListOrdered className="h-4 w-4 text-accent" aria-hidden="true" />
-          <h2 class="text-sm font-semibold tracking-wide text-white">
+          <LuListOrdered className="h-4 w-4 text-[var(--rf-primary)]" aria-hidden="true" />
+          <h2 class="rf-display-title text-sm font-bold text-[var(--rf-on-surface)]">
             {mode === "create" ? "Nueva tabla aleatoria" : `Configurar tabla: ${table?.name ?? ""}`}
           </h2>
         </div>
         <button
           type="button"
           onClick={onClose}
-          class="rounded p-1 text-muted hover:bg-white/10 hover:text-white"
+          class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer"
           title="Cerrar (Esc)"
         >
-          <LuX className="h-3.5 w-3.5" aria-hidden="true" />
+          <LuX className="h-4 w-4" aria-hidden="true" />
         </button>
       </header>
 
-      <form onSubmit={(e) => void save(e)} class="flex flex-1 flex-col gap-4 overflow-y-auto p-5">
+      <form onSubmit={(e) => void save(e)} class="custom-scroll flex flex-1 flex-col gap-4 overflow-y-auto p-5">
         <div class="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_10rem]">
           <label class="flex flex-col gap-1 text-[11px]">
-            <span class="font-medium text-muted">Nombre</span>
+            <span class="font-semibold text-[var(--rf-on-surface-variant)]">Nombre</span>
             <input
               type="text"
               value={name}
               onInput={(e) => setName(e.currentTarget.value)}
               placeholder="Nombre de la tabla"
-              class="rounded border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white outline-none focus:border-accent"
+              class="rounded-[var(--rf-r-md)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3 py-2 text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)] outline-none focus:border-[var(--rf-primary)]"
             />
           </label>
           <label class="flex flex-col gap-1 text-[11px]">
-            <span class="font-medium text-muted">Fórmula</span>
+            <span class="font-semibold text-[var(--rf-on-surface-variant)]">Fórmula</span>
             <input
               type="text"
               value={formula}
               onInput={(e) => setFormula(e.currentTarget.value)}
               placeholder="1d100"
-              class="rounded border border-white/10 bg-black/40 px-2.5 py-1.5 font-mono text-xs text-white outline-none focus:border-accent"
+              class="rounded-[var(--rf-r-md)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-3 py-2 font-mono text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)] outline-none focus:border-[var(--rf-primary)]"
             />
           </label>
         </div>
 
         <label class="flex flex-col gap-1 text-[11px]">
-          <span class="flex items-center gap-1.5 font-medium text-muted">
-            <LuFolder className="h-3 w-3" aria-hidden="true" />
+          <span class="flex items-center gap-1.5 font-semibold text-[var(--rf-on-surface-variant)]">
+            <LuFolder className="h-3 w-3 text-[var(--rf-warning)]" aria-hidden="true" />
             Carpeta
           </span>
           <select
             value={folderId}
             onChange={(e) => setFolderId(e.currentTarget.value)}
-            class="rounded border border-white/10 bg-black/40 px-2.5 py-1.5 text-xs text-white outline-none focus:border-accent"
+            class="custom-select rounded-[var(--rf-r-md)] border px-3 py-2 text-xs outline-none focus:border-[var(--rf-primary)]"
           >
             <option value="">Sin carpeta</option>
             {tableFolders.map((f) => (
@@ -200,30 +201,30 @@ function RollTableModalInner({
 
         <div class="flex flex-col gap-2">
           <div class="flex items-center justify-between">
-            <span class="text-[11px] font-medium text-muted">
+            <span class="text-[11px] font-semibold text-[var(--rf-on-surface-variant)]">
               Resultados ({rows.length})
             </span>
             <button
               type="button"
               onClick={addRow}
-              class="inline-flex items-center gap-1 rounded border border-white/15 bg-white/5 px-2.5 py-1 text-[11px] text-white hover:bg-white/10"
+              class="inline-flex items-center gap-1 rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-3 py-1.5 text-[11px] font-semibold text-[var(--rf-on-surface)] transition-colors hover:bg-[var(--rf-surface-highest)] cursor-pointer"
             >
               <LuPlus className="h-3 w-3" aria-hidden="true" />
               Añadir fila
             </button>
           </div>
 
-          <div class="rounded border border-white/10 bg-black/20 p-2">
+          <div class="rounded-[var(--rf-r-md)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] p-3">
             {rows.length > 0 ? (
-              <div class="space-y-1.5">
-                <div class="grid grid-cols-[4rem_0.75rem_4rem_1fr_1.75rem] items-center gap-1.5 px-0.5 text-[10px] font-medium uppercase tracking-wide text-muted">
+              <div class="space-y-2">
+                <div class="grid grid-cols-[4rem_0.75rem_4rem_1fr_1.75rem] items-center gap-1.5 px-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--rf-on-surface-variant)]">
                   <span>Mín</span>
                   <span />
                   <span>Máx</span>
                   <span>Resultado</span>
                   <span />
                 </div>
-                <div class="max-h-[42vh] space-y-1.5 overflow-y-auto pr-1">
+                <div class="custom-scroll max-h-[42vh] space-y-1.5 overflow-y-auto pr-1">
                   {rows.map((r, idx) => (
                     <div
                       key={idx}
@@ -233,26 +234,26 @@ function RollTableModalInner({
                         type="number"
                         value={r.min}
                         onInput={(e) => updateRow(idx, { min: Number(e.currentTarget.value) })}
-                        class="w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+                        class="w-full rounded-[var(--rf-r-sm)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-2 py-1.5 font-mono text-xs text-[var(--rf-on-surface)] outline-none focus:border-[var(--rf-primary)] tabular-nums"
                       />
-                      <span class="text-center text-muted">-</span>
+                      <span class="text-center text-[var(--rf-on-surface-variant)]">-</span>
                       <input
                         type="number"
                         value={r.max}
                         onInput={(e) => updateRow(idx, { max: Number(e.currentTarget.value) })}
-                        class="w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+                        class="w-full rounded-[var(--rf-r-sm)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-2 py-1.5 font-mono text-xs text-[var(--rf-on-surface)] outline-none focus:border-[var(--rf-primary)] tabular-nums"
                       />
                       <input
                         type="text"
                         value={r.text}
                         onInput={(e) => updateRow(idx, { text: e.currentTarget.value })}
                         placeholder="Texto del resultado"
-                        class="w-full rounded border border-white/10 bg-black/40 px-2 py-1 text-xs text-white outline-none focus:border-accent"
+                        class="w-full rounded-[var(--rf-r-sm)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-2.5 py-1.5 text-xs text-[var(--rf-on-surface)] placeholder:text-[var(--rf-on-surface-variant)] outline-none focus:border-[var(--rf-primary)]"
                       />
                       <button
                         type="button"
                         onClick={() => removeRow(idx)}
-                        class="flex h-7 w-7 items-center justify-center rounded border border-red-500/20 text-red-400 hover:bg-red-500/10"
+                        class="rf-icon-btn grid h-7 w-7 place-items-center cursor-pointer hover:text-[var(--rf-error)]"
                         title="Eliminar fila"
                       >
                         <LuTrash2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -262,7 +263,7 @@ function RollTableModalInner({
                 </div>
               </div>
             ) : (
-              <p class="py-6 text-center text-[11px] text-muted">
+              <p class="py-6 text-center text-[11px] text-[var(--rf-on-surface-variant)]">
                 No hay filas configuradas. Pulsa «Añadir fila» para agregar resultados.
               </p>
             )}
@@ -270,11 +271,11 @@ function RollTableModalInner({
         </div>
       </form>
 
-      <footer class="flex items-center justify-end gap-2 rounded-b-lg border-t border-white/10 bg-[#14171c] px-5 py-3">
+      <footer class="flex items-center justify-end gap-2 border-t border-[var(--rf-outline-variant)] bg-[var(--rf-surface-low)] px-5 py-3">
         <button
           type="button"
           onClick={onClose}
-          class="rounded border border-white/10 px-3 py-1.5 text-xs text-muted hover:text-white"
+          class="rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-4 py-1.5 text-xs font-semibold text-[var(--rf-on-surface)] transition-colors hover:bg-[var(--rf-surface-highest)] cursor-pointer"
         >
           Cancelar
         </button>
@@ -282,7 +283,7 @@ function RollTableModalInner({
           type="button"
           disabled={busy || !name.trim()}
           onClick={() => void save()}
-          class="rounded bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          class="rounded-[var(--rf-r-pill)] bg-[var(--rf-primary)] px-4 py-1.5 text-xs font-bold text-[var(--rf-on-primary)] transition-all hover:brightness-105 cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Guardando..." : "Guardar"}
         </button>

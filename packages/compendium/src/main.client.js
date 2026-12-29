@@ -41,15 +41,22 @@ function NumberField(props) {
 
   return h(
     "label",
-    { class: "flex items-center justify-between gap-2 text-[11px]" },
-    h("span", { class: "text-muted" }, props.label),
-    h("input", {
-      type: "number",
-      value: value ?? 0,
-      onInput,
-      class: "w-20 rounded border border-white/10 bg-black/30 px-1 py-0.5 text-right",
-    }),
-    status ? h("span", { class: "text-[10px] text-muted" }, status) : null,
+    { class: "flex items-center justify-between gap-2 text-xs text-[var(--rf-on-surface)]" },
+    h("span", { class: "text-[var(--rf-on-surface-variant)] font-medium" }, props.label),
+    h(
+      "div",
+      { class: "flex items-center gap-2" },
+      status
+        ? h("span", { class: "text-[10px] text-[var(--rf-on-surface-variant)]" }, status)
+        : null,
+      h("input", {
+        type: "number",
+        value: value ?? 0,
+        onInput,
+        class:
+          "w-20 rounded-[var(--rf-r-sm)] border border-[var(--rf-outline-variant)] bg-[var(--rf-surface-high)] px-2.5 py-1 text-right font-mono text-xs font-bold text-[var(--rf-on-surface)] outline-none focus:border-[var(--rf-primary)] tabular-nums",
+      }),
+    ),
   );
 }
 
@@ -61,36 +68,64 @@ function NumberField(props) {
  */
 export function MonsterSheet({ documentId, api }) {
   const doc = api.documents.get(documentId);
-  if (!doc) return h("p", { class: "text-muted text-xs" }, "Cargando…");
+  if (!doc) return h("p", { class: "p-4 text-xs text-[var(--rf-on-surface-variant)]" }, "Cargando…");
   const system = doc.system ?? {};
   const blocked = doc.migrationStatus === "blocked";
 
   return h(
     "div",
-    { class: "space-y-2" },
-    h("h2", { class: "text-sm font-semibold" }, doc.name),
-    h("p", { class: "text-[10px] font-mono text-muted" }, `${doc.type} · v${doc.schemaVersion}`),
+    { class: "space-y-3 p-4 text-xs text-[var(--rf-on-surface)]" },
+    h(
+      "div",
+      { class: "flex items-baseline justify-between gap-2" },
+      h("h2", { class: "rf-display-title text-base font-bold text-[var(--rf-on-surface)]" }, doc.name),
+      h(
+        "span",
+        {
+          class:
+            "shrink-0 rounded-[var(--rf-r-pill)] bg-[var(--rf-secondary-container)] px-2 py-0.5 font-mono text-[10px] font-semibold text-[var(--rf-on-secondary-container)]",
+        },
+        `${doc.type} · v${doc.schemaVersion}`,
+      ),
+    ),
     blocked
       ? h(
           "p",
-          { class: "rounded border border-red-500/40 bg-red-500/10 p-2 text-[11px] text-red-200" },
+          {
+            class:
+              "rounded-[var(--rf-r-md)] bg-[var(--rf-error-container)] p-2.5 text-[11px] text-[var(--rf-on-error-container)]",
+          },
           "Migración bloqueada: esta entrada no pudo migrarse a la versión actual. " +
             "El GM puede revisarla con /migrations review.",
         )
       : null,
-    h(NumberField, { api, documentId, path: "system.ac", value: system.ac, label: "CA" }),
-    h(NumberField, {
-      api,
-      documentId,
-      path: "system.hp.current",
-      value: system.hp && system.hp.current,
-      label: "PV",
-    }),
-    Array.isArray(system.traits)
+    h(
+      "div",
+      { class: "rf-tonal-card space-y-2.5 p-3" },
+      h(NumberField, { api, documentId, path: "system.ac", value: system.ac, label: "CA" }),
+      h(NumberField, {
+        api,
+        documentId,
+        path: "system.hp.current",
+        value: system.hp && system.hp.current,
+        label: "PV",
+      }),
+    ),
+    Array.isArray(system.traits) && system.traits.length > 0
       ? h(
-          "p",
-          { class: "text-[11px] text-muted" },
-          `Rasgos: ${system.traits.join(", ")}`,
+          "div",
+          { class: "flex flex-wrap gap-1.5" },
+          system.traits.map((trait) =>
+            h(
+              "span",
+              {
+                key: trait,
+                class:
+                  "rounded-[var(--rf-r-pill)] bg-[var(--rf-surface-high)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--rf-on-surface-variant)]",
+              },
+              trait,
+            ),
+          ),
         )
       : null,
   );
