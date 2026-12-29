@@ -187,6 +187,10 @@ export class DiceScene {
     this.setScene(dimensions);
   }
 
+  static diceScale({ width, height }: { width: number; height: number }, diceSize = 100): number {
+    return ((Math.hypot(width, height) * LEGACY_TO_METERS) / 13) * (diceSize / 100);
+  }
+
   setScene(dimensions?: SceneDimensions): void {
     if (!this.renderer || !this.scene) return;
     const w = dimensions?.width ?? (this.container.clientWidth || window.innerWidth);
@@ -198,9 +202,14 @@ export class DiceScene {
     this.display.containerWidth = this.display.currentWidth * LEGACY_TO_METERS;
     this.display.containerHeight = this.display.currentHeight * LEGACY_TO_METERS;
     this.display.innerWidth =
-      (this.display.containerWidth - (this.display.margin.left + this.display.margin.right) * LEGACY_TO_METERS) / 2;
+      this.display.containerWidth - (this.display.margin.left + this.display.margin.right) * LEGACY_TO_METERS;
     this.display.innerHeight =
-      (this.display.containerHeight - (this.display.margin.top + this.display.margin.bottom) * LEGACY_TO_METERS) / 2;
+      this.display.containerHeight - (this.display.margin.top + this.display.margin.bottom) * LEGACY_TO_METERS;
+    this.display.aspect = this.display.currentWidth / this.display.currentHeight;
+    this.display.scale = DiceScene.diceScale({
+      width: this.display.currentWidth,
+      height: this.display.currentHeight,
+    });
 
     this.renderer.setSize(this.display.currentWidth, this.display.currentHeight);
 
@@ -240,10 +249,10 @@ export class DiceScene {
     this.light.shadow.camera.far = maxwidth * 5;
     const halfW = this.display.containerWidth / 2;
     const halfH = this.display.containerHeight / 2;
-    this.light.shadow.camera.left = -halfW;
-    this.light.shadow.camera.right = halfW;
-    this.light.shadow.camera.top = halfH;
-    this.light.shadow.camera.bottom = -halfH;
+    this.light.shadow.camera.left = -halfW * 2;
+    this.light.shadow.camera.right = halfW * 2;
+    this.light.shadow.camera.top = halfH * 2;
+    this.light.shadow.camera.bottom = -halfH * 2;
     this.light.shadow.bias = -0.00005;
     const mapSize = { high: 4096, medium: 2048, low: 1024 }[this.diceFactory.shadowQuality] ?? 1024;
     this.light.shadow.mapSize.set(mapSize, mapSize);
@@ -251,7 +260,7 @@ export class DiceScene {
     this.scene.add(this.light.target);
 
     if (this.desk) this.scene.remove(this.desk);
-    const deskMat = new ShadowMaterial({ opacity: 0.38 });
+    const deskMat = new ShadowMaterial({ opacity: 0.38, depthWrite: false });
     this.desk = new Mesh(
       new PlaneGeometry(this.display.containerWidth * 2, this.display.containerHeight * 2),
       deskMat,

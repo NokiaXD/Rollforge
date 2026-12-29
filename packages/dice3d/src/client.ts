@@ -34,7 +34,18 @@ export function extractThrowRequests(result: DiceResult | undefined): ThrowDieRe
         const units = clamped % 10 === 0 ? 10 : clamped % 10;
         const tens = clamped === 100 ? 100 : Math.floor(clamped / 10) * 10 || 100;
         requests.push({ type: "d100", forcedResult: tens, kept });
-        requests.push({ type: "d10", forcedResult: units, kept });
+        requests.push({ type: "d10u", forcedResult: units, kept });
+      } else if (sides === 1000) {
+        const clamped = Math.max(1, Math.min(1000, Math.trunc(val)));
+        const units = clamped % 10 === 0 ? 10 : clamped % 10;
+        const rem = clamped === 1000 ? 0 : clamped;
+        const tensRaw = Math.floor((rem % 100) / 10) * 10;
+        const tens = tensRaw === 0 ? 100 : tensRaw;
+        const hundredsRaw = Math.floor(rem / 100) * 100;
+        const hundreds = hundredsRaw === 0 ? 1000 : hundredsRaw;
+        requests.push({ type: "d1000", forcedResult: hundreds, kept });
+        requests.push({ type: "d100", forcedResult: tens, kept });
+        requests.push({ type: "d10u", forcedResult: units, kept });
       } else {
         const type = [2, 3, 4, 5, 6, 8, 10, 12, 20].includes(sides) ? `d${sides}` : "d20";
         requests.push({ type, forcedResult: val, kept });
@@ -87,13 +98,20 @@ export async function activate(api: ClientExtensionAPI): Promise<void> {
 
       diceScene = new DiceScene(overlay, factory, resolveAssetUrl, config.postProcessing, config.bloom);
       await diceScene.initialize({ width: window.innerWidth, height: window.innerHeight });
+      factory.setScale(diceScene.display.scale);
 
       throwEngine = new ThrowEngine(diceScene, factory, soundManager, sfxManager);
-      await throwEngine.initPhysics();
+      await throwEngine.initPhysics(config.scale);
 
+      let resizeTimer: ReturnType<typeof setTimeout> | null = null;
       window.addEventListener("resize", () => {
-        diceScene?.setScene({ width: window.innerWidth, height: window.innerHeight });
-        void throwEngine?.initPhysics();
+        if (resizeTimer) clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (!diceScene) return;
+          diceScene.setScene({ width: window.innerWidth, height: window.innerHeight });
+          factory.setScale(diceScene.display.scale);
+          void throwEngine?.initPhysics(config.scale);
+        }, 120);
       });
     })();
     return initPromise;

@@ -8,10 +8,11 @@ import {
   Vec3,
   Cylinder,
   ConvexPolyhedron,
+  type ContactEquation,
   type Shape,
 } from "cannon-es";
 import { Vector3 } from "three";
-import { LEGACY_TO_METERS, METERS_TO_LEGACY } from "./constants.js";
+import { BARRIERS_SCALE, LEGACY_TO_METERS, METERS_TO_LEGACY } from "./constants.js";
 import type { DiceShapeDef } from "./diceModels.d.js";
 
 interface DiceBody extends Body {
@@ -31,7 +32,7 @@ class PhysicsSimulation {
   private desk_body_material!: Material;
   private barrier_body_material!: Material;
   private barriers: Body[] = [];
-  private barriersScale = 0.97;
+  private barriersScale = BARRIERS_SCALE;
   private shapeList = new Map<string, Shape>();
   private shapeDefs = new Map<string, DiceShapeDef>();
   private diceList = new Map<number, DiceBody>();
@@ -108,8 +109,8 @@ class PhysicsSimulation {
   ) {
     this.barriers = [];
     const barriersConfig = [
-      { axis: new Vec3(1, 0, 0), angle: Math.PI, position: new Vec3(0, 0, (height - margin.top * 2) * this.barriersScale) },
-      { axis: new Vec3(1, 0, 0), angle: 0, position: new Vec3(0, 0, (-height + margin.bottom * 2) * this.barriersScale) },
+      { axis: new Vec3(1, 0, 0), angle: Math.PI, position: new Vec3(0, 0, (height - margin.bottom * 2) * this.barriersScale) },
+      { axis: new Vec3(1, 0, 0), angle: 0, position: new Vec3(0, 0, (-height + margin.top * 2) * this.barriersScale) },
       { axis: new Vec3(0, 1, 0), angle: -Math.PI / 2, position: new Vec3((width - margin.right * 2) * this.barriersScale, 0, 0) },
       { axis: new Vec3(0, 1, 0), angle: Math.PI / 2, position: new Vec3((-width + margin.left * 2) * this.barriersScale, 0, 0) },
     ];
@@ -143,11 +144,31 @@ class PhysicsSimulation {
     const mb = margin.bottom * METERS_TO_LEGACY;
     const mr = margin.right * METERS_TO_LEGACY;
     const ml = margin.left * METERS_TO_LEGACY;
-    this.barriers[0]!.position.set(0, 0, (h - mt * 2) * this.barriersScale);
-    this.barriers[1]!.position.set(0, 0, (-h + mb * 2) * this.barriersScale);
+    this.barriers[0]!.position.set(0, 0, (h - mb * 2) * this.barriersScale);
+    this.barriers[1]!.position.set(0, 0, (-h + mt * 2) * this.barriersScale);
     this.barriers[2]!.position.set((w - mr * 2) * this.barriersScale, 0, 0);
     this.barriers[3]!.position.set((-w + ml * 2) * this.barriersScale, 0, 0);
     return { ok: true };
+  }
+
+  private _evenInertia(body: Body, axes: Array<"x" | "y" | "z">) {
+    if (!axes || axes.length < 2) return;
+    let sum = 0;
+    for (const axis of axes) sum += body.inertia[axis];
+    const avg = sum / axes.length;
+    if (avg <= 0) return;
+    for (const axis of axes) {
+      body.inertia[axis] = avg;
+      body.invInertia[axis] = 1 / avg;
+    }
+    body.updateInertiaWorld(true);
+  }
+
+  private forgetPreviousStep(body: Body) {
+    body.previousPosition.copy(body.position);
+    body.previousQuaternion.copy(body.quaternion);
+    body.interpolatedPosition.copy(body.position);
+    body.interpolatedQuaternion.copy(body.quaternion);
   }
 
   createShape({ name, radius, definition }: { name: string; radius: number; definition: DiceShapeDef & { type?: string; skipLastFaceIndex?: boolean; radiusTop?: number; radiusBottom?: number; height?: number; numSegments?: number } }) {
@@ -205,20 +226,35 @@ class PhysicsSimulation {
       body.quaternion.setFromAxisAngle(new Vec3(vd.axis.x, vd.axis.y, vd.axis.z), vd.axis.a * Math.PI * 2);
       body.angularVelocity.set(vd.angle.x, vd.angle.y, vd.angle.z);
       body.velocity.set(vd.velocity.x * METERS_TO_LEGACY, vd.velocity.y * METERS_TO_LEGACY, vd.velocity.z * METERS_TO_LEGACY);
+      const def = this.shapeDefs.get(spec.shape);
+      if (def?.evenInertia) {
+        this._evenInertia(body, def.evenInertia);
+      }
       body.linearDamping = 0.1;
       body.angularDamping = 0.1;
-      body.addEventListener("collide", (ev: { body: DiceBody; target: DiceBody }) => this.eventCollide(ev));
+      body.addEventListener("collide", (ev: { body: DiceBody; target: DiceBody; contact?: ContactEquation }) =>
+        this.eventCollide(ev),
+      );
       body.diceType = vd.type;
       body.diceShape = spec.shape;
       body.diceMaterial = spec.material;
       body.secretRoll = spec.options?.secret ?? false;
       body.persistent = spec.options?.persistent ?? false;
       body.startAtIteration = spec.startAtIteration;
+      this.forgetPreviousStep(body);
       this.diceList.set(spec.id, body);
       if (spec.startAtIteration === 0) {
         this.world.addBody(body);
       }
     }
+    return { ok: true };
+  }
+
+  clearDice() {
+    for (const [, dice] of this.diceList) {
+      this.world.removeBody(dice);
+    }
+    this.diceList.clear();
     return { ok: true };
   }
 
@@ -234,7 +270,12 @@ class PhysicsSimulation {
     return { ok: true };
   }
 
-  private eventCollide({ body, target }: { body: DiceBody; target: DiceBody }) {
+  private impactStrength(impact: number, min: number): number {
+    if (impact < min) return 0;
+    return Math.max(Math.min((impact - min) / 450, 1), 0.2);
+  }
+
+  private eventCollide({ body, target, contact }: { body: DiceBody; target: DiceBody; contact?: ContactEquation }) {
     if (!body || !target) return;
     if (body.collisionResponse === false || target.collisionResponse === false) return;
     const now = this.world.stepnumber;
@@ -243,18 +284,20 @@ class PhysicsSimulation {
       if (currentSoundType === "dice" && this.lastSoundType === "dice") return;
     }
 
+    const impact = contact
+      ? Math.abs(contact.getImpactVelocityAlongNormal())
+      : Math.max(body.velocity.length(), target.velocity.length());
+
     if (body.mass > 0) {
-      const speed = body.velocity.length();
-      if (speed < 250) return;
-      const strength = Math.max(Math.min(speed / 550, 1), 0.2);
+      const strength = this.impactStrength(impact, 100);
+      if (strength <= 0) return;
       if (this.animstate === "simulate") {
         this.detectedCollides[this.iteration] = ["dice", body.diceType ?? null, body.diceMaterial ?? null, strength];
       }
       this.lastSoundType = "dice";
     } else {
-      const speed = target.velocity.length();
-      if (speed < 100) return;
-      const strength = Math.max(Math.min(speed / 500, 1), 0.2);
+      const strength = this.impactStrength(impact, 50);
+      if (strength <= 0) return;
       if (this.animstate === "simulate") {
         this.detectedCollides[this.iteration] = ["table", null, null, strength];
       }
@@ -341,8 +384,8 @@ class PhysicsSimulation {
 
     const primaryDiceRefs: DiceBody[] = [];
     for (const [id, dice] of this.diceList) {
-      if (!dice.persistent) primaryDiceRefs.push(dice);
       if ((dice.startAtIteration ?? 0) > 0 || dice.mass === 0 || dice.sleepState >= 2) continue;
+      if (!dice.persistent) primaryDiceRefs.push(dice);
       startTracking(id, dice, 0);
     }
 

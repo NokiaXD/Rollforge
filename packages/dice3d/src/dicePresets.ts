@@ -31,14 +31,29 @@ export class DicePreset {
   setValues(min = 1, max = 20, step = 1): void {
     this.values = [];
     for (let i = min; i <= max; i += step) this.values.push(i);
-    if (min < 1) {
+    if (min !== 1 || step !== 1) {
       const map: Record<number, number> = {};
       let count = 1;
       for (let i = min; i <= max; i += step) {
         map[i] = count++;
       }
       this.valueMap = map;
+    } else {
+      this.valueMap = null;
     }
+  }
+
+  faceOf(result: number): number {
+    let r = Math.trunc(result);
+    if (this.shape === "d10" && r === 0) r = 10;
+    return this.valueMap ? (this.valueMap[r] ?? r) : r;
+  }
+
+  resultOf(face: number): number {
+    const shown = ((face - 1) % this.values.length) + 1;
+    if (!this.valueMap) return shown;
+    const entry = Object.entries(this.valueMap).find(([, v]) => v === shown);
+    return entry ? Number(entry[0]) : shown;
   }
 
   setLabels(labels: string[]): void {
@@ -159,6 +174,14 @@ export function createBasePresets(): Map<string, DicePreset> {
   add(d);
 
   d = new DicePreset("d10");
+  d.setLabels(["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]);
+  d.setValues(1, 10);
+  d.mass = 450;
+  d.inertia = 9;
+  d.scale = 0.9;
+  add(d);
+
+  d = new DicePreset("d10u", "d10");
   d.setLabels(["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]);
   d.setValues(1, 10);
   d.mass = 450;

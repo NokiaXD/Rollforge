@@ -118,6 +118,7 @@ export class DiceFactory {
   ambiance = "foyer_1k";
   physicsWorker: PhysicsWorkerClient | null = null;
   private shapesRegisteredInWorker = false;
+  private lastWorkerScaleMultiplier = 1;
 
   constructor(private readonly resolveAssetUrl: (rel: string) => string) {
     this.presets = createBasePresets();
@@ -128,8 +129,25 @@ export class DiceFactory {
     return this.presets.get(type) ?? this.presets.get("d6")!;
   }
 
-  async ensureWorkerShapes(worker: PhysicsWorkerClient): Promise<void> {
-    if (this.shapesRegisteredInWorker) return;
+  setScale(scale: number): void {
+    if (!Number.isFinite(scale) || scale <= 0) return;
+    if (Math.abs(this.baseScale - scale) < 1e-9) return;
+    this.baseScale = scale;
+    for (const key of Object.keys(this.geometries)) {
+      this.geometries[key]?.dispose();
+      delete this.geometries[key];
+    }
+    this.shapesRegisteredInWorker = false;
+  }
+
+  async ensureWorkerShapes(worker: PhysicsWorkerClient, scaleMultiplier = 1): Promise<void> {
+    if (
+      this.shapesRegisteredInWorker &&
+      this.physicsWorker === worker &&
+      Math.abs(this.lastWorkerScaleMultiplier - scaleMultiplier) < 1e-9
+    ) {
+      return;
+    }
     this.physicsWorker = worker;
     const seen = new Set<string>();
     for (const preset of this.presets.values()) {
@@ -137,9 +155,10 @@ export class DiceFactory {
       seen.add(preset.shape);
       const def = DiceShapeLibrary.getWorkerDefinition(preset.shape);
       if (!def) continue;
-      const radius = preset.scale * this.baseScale;
+      const radius = preset.scale * this.baseScale * scaleMultiplier;
       await worker.exec("createShape", { name: preset.shape, radius, definition: def });
     }
+    this.lastWorkerScaleMultiplier = scaleMultiplier;
     this.shapesRegisteredInWorker = true;
   }
 
@@ -308,8 +327,8 @@ export class DiceFactory {
     const rawModel = DICE_MODELS[preset.shape] ?? DICE_MODELS["d6"];
     const loader = new BufferGeometryLoader();
     const geometry = loader.parse(rawModel as Parameters<BufferGeometryLoader["parse"]>[0]);
-    const radius = preset.scale * this.baseScale * scaleMultiplier;
-    const modelScale = radius / 36; // Scaled for un-zoomed Rollforge viewport readability
+    const scopedScale = preset.scale * this.baseScale * scaleMultiplier;
+    const modelScale = scopedScale / 100;
     geometry.scale(modelScale, modelScale, modelScale);
     if (preset.shape === "d2") {
       geometry.rotateX(Math.PI / 2);
@@ -501,20 +520,35 @@ export class DiceFactory {
     ctxBump.textAlign = "center";
     ctxBump.textBaseline = "middle";
 
-    const fontScale = diceobj.fontScale ?? DICE_SCALE[diceobj.shape] ?? 1;
-    const baseFontSize = ts / (1 + 2 * 1.0);
+    const fontScale = diceobj.fontScale ?? DICE_SCALE[diceobj.type] ?? DICE_SCALE[diceobj.shape] ?? 1;
+    const baseFontSize = diceobj.shape === "d4" ? (ts / 128) * 24 : ts / (1 + 2 * 1.0);
     const fontSize = Math.round(baseFontSize * fontScale);
     const fontStr = `${fontSize}pt ${appearance.font || "Arial"}`;
     ctx.font = fontStr;
     ctxBump.font = fontStr;
 
+    const textYByShape: Record<string, number> = {
+      d6: 0.55,
+      d8: 0.55,
+      d10: 0.65,
+      d12: 0.54,
+      d20: 0.6,
+    };
+
     if (diceobj.shape === "d4" && Array.isArray(content)) {
       const hw = ts / 2;
       const hh = ts / 2;
-      const destX = hw + x;
-      const destY = y + hh - ts * 0.3;
+      const corners: ReadonlyArray<[number, number]> = [
+        [1, 1.13],
+        [1.13, 0.87],
+        [0.87, 0.87],
+      ];
+      const cornerOffset = 0.3;
       for (let i = 0; i < content.length; i++) {
         const val = String(content[i] ?? "");
+        const corner = corners[i] ?? [1, 1];
+        const destX = x + hw * corner[0];
+        const destY = y + hh * corner[1] - ts * cornerOffset;
         if (val !== "0") {
           if (outlinecolor && outlinecolor !== "none" && outlinecolor !== backcolor) {
             ctx.strokeStyle = outlinecolor;
@@ -546,12 +580,14 @@ export class DiceFactory {
       }
     } else {
       let text = String(content);
-      if (diceobj.shape === "d10" && (text === "6" || text === "9")) {
+      const hasBothSixAndNine =
+        diceobj.labels.includes("6") && diceobj.labels.includes("9");
+      if (hasBothSixAndNine && (text === "6" || text === "9")) {
         text = `${text}.`;
       }
       if (text.trim().length > 0) {
         const cx = x + ts / 2;
-        const cy = y + ts / 2;
+        const cy = y + ts * (textYByShape[diceobj.shape] ?? 0.5);
         if (outlinecolor && outlinecolor !== "none" && outlinecolor !== backcolor) {
           ctx.strokeStyle = outlinecolor;
           ctx.lineWidth = 5;

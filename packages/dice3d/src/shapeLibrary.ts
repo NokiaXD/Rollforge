@@ -19,10 +19,13 @@ export class DiceShapeLibrary {
     return this.shapes.has(name);
   }
 
-  static getWorkerDefinition(name: string): Omit<DiceShapeDef, "rotationCombinations"> | null {
+  static getWorkerDefinition(name: string): Omit<DiceShapeDef, "rotationCombinations" | "colliderVertices"> | null {
     const def = this.shapes.get(name);
     if (!def) return null;
-    const { rotationCombinations: _omit, ...workerDef } = def;
+    const { rotationCombinations: _omitRot, colliderVertices, ...workerDef } = def;
+    if (colliderVertices) {
+      workerDef.vertices = colliderVertices;
+    }
     return workerDef;
   }
 }
@@ -31,6 +34,12 @@ for (const [name, data] of Object.entries(DICE_SHAPE)) {
   const definition: DiceShapeDef = { ...data };
   if (definition.vertices) {
     definition.vertices = definition.vertices.map((v) => {
+      const n = new Vector3().fromArray(v).normalize();
+      return [n.x, n.y, n.z];
+    });
+  }
+  if (definition.colliderVertices) {
+    definition.colliderVertices = definition.colliderVertices.map((v) => {
       const n = new Vector3().fromArray(v).normalize();
       return [n.x, n.y, n.z];
     });
